@@ -2,11 +2,10 @@ import { randomInt, createHmac, timingSafeEqual } from 'node:crypto';
 import type { RowDataPacket, ResultSetHeader } from 'mysql2';
 import type { PoolConnection } from 'mysql2/promise';
 import { pool } from './db';
-import { enviarCodigo } from './correo';
+import { enviarCodigo, enviarConfirmacionRecarga } from './correo';
 
 const FEE_CLIENTE = 0.05;
 const FEE_TRABAJADOR = 0.05;
-const MAX_RECARGA = 5_000_000;
 const BANCOS = ['Bancolombia', 'Davivienda', 'Banco de Bogotá', 'BBVA', 'Nequi', 'Daviplata'];
 
 type Tipo = 'deposit' | 'withdraw' | 'payment' | 'refund';
@@ -88,20 +87,97 @@ export async function obtenerBilletera(userId: number, limite = 20) {
   return { saldo: Number(wallet.balance), movimientos: movs };
 }
 
-/* ---------- verificación por código ---------- */
-export async function solicitarCodigo(userId: number, accion: string, monto: number, banco: string) {
-  if (accion !== 'recargar' && accion !== 'retirar') throw new Error('RUTA_INVALIDA');
-  if (!Number.isFinite(monto) || monto <= 0 || (accion === 'recargar' && monto > MAX_RECARGA)) {
-    throw new Error('MONTO_INVALIDO');
+/* ---------- recarga con Wompi ---------- */
+// La referencia la crea /api/wompi/crear-pago (tabla wompi_referencias).
+// Aquí solo se acredita, y se hace UNA sola vez aunque lleguen webhook + redirección.
+const ESTADOS_FINALES = ['APPROVED', 'DECLINED', 'VOIDED', 'ERROR'];
+
+export async function acreditarRecargaWompi(
+  referencia: string,
+  wompiId: string,
+  status: string,
+  amountInCents: number
+) {
+  return conTransaccion(async (conn) => {
+    const [rows] = await conn.query<RowDataPacket[]>(
+      `SELECT id, user_id, monto, estado FROM wompi_referencias
+        WHERE referencia = ? AND tipo = 'RECARGA' FOR UPDATE`,
+      [referencia]
+    );
+    const r = rows[0];
+    if (!r) throw new Error('NO_EXISTE');
+
+    const base = {
+      userId: Number(r.user_id),
+      monto: Number(r.monto),
+      estado: String(r.estado),
+      nuevo: false,
+    };
+
+    // Ya procesada: no se acredita de nuevo
+    if (r.estado !== 'PENDING') return base;
+
+    // El monto que reporta Wompi debe coincidir con el que registramos
+    if (Math.round(base.monto * 100) !== Number(amountInCents)) throw new Error('MONTO_INVALIDO');
+
+    // Todavía no es final (ej. Nequi esperando aprobación)
+    if (!ESTADOS_FINALES.includes(status)) return base;
+
+    if (status === 'APPROVED') {
+      await mover(conn, base.userId, 'deposit', base.monto, 'Recarga vía Wompi');
+    }
+    await conn.query(
+      'UPDATE wompi_referencias SET estado = ?, wompi_id = ?, updated_at = NOW() WHERE id = ?',
+      [status, wompiId, r.id]
+    );
+    return { ...base, estado: status, nuevo: status === 'APPROVED' };
+  });
+}
+
+// Acredita + envía el correo (solo la primera vez). Lo usan el webhook y /confirmar.
+export async function finalizarRecargaWompi(tx: {
+  id: string;
+  reference: string;
+  status: string;
+  amount_in_cents: number;
+  payment_method_type?: string;
+}) {
+  const r = await acreditarRecargaWompi(tx.reference, tx.id, tx.status, tx.amount_in_cents);
+  const { saldo } = await obtenerBilletera(r.userId, 1);
+
+  if (r.nuevo) {
+    try {
+      const [u] = await pool.query<RowDataPacket[]>(
+        'SELECT Nombre, Correo FROM usuarios WHERE Id_Usuario = ? LIMIT 1', [r.userId]
+      );
+      if (u[0]?.Correo) {
+        await enviarConfirmacionRecarga({
+          para: u[0].Correo,
+          nombre: u[0].Nombre ?? '',
+          monto: r.monto,
+          referencia: tx.reference,
+          metodo: tx.payment_method_type ?? 'WOMPI',
+          saldoNuevo: saldo,
+          fecha: new Date(),
+        });
+      }
+    } catch (e) {
+      console.error('[correo recarga]', e); // un fallo del correo no debe deshacer la recarga
+    }
   }
+  return { ...r, saldo };
+}
+
+/* ---------- verificación por código (solo retiros) ---------- */
+export async function solicitarCodigo(userId: number, accion: string, monto: number, banco: string) {
+  if (accion !== 'retirar') throw new Error('RUTA_INVALIDA');
+  if (!Number.isFinite(monto) || monto <= 0) throw new Error('MONTO_INVALIDO');
   if (!BANCOS.includes(banco)) throw new Error('BANCO_INVALIDO');
 
-  if (accion === 'retirar') {
-    const [w] = await pool.query<RowDataPacket[]>(
-      'SELECT balance FROM wallets WHERE user_id = ?', [userId]
-    );
-    if (!w[0] || Number(w[0].balance) < monto) throw new Error('SALDO_INSUFICIENTE');
-  }
+  const [w] = await pool.query<RowDataPacket[]>(
+    'SELECT balance FROM wallets WHERE user_id = ?', [userId]
+  );
+  if (!w[0] || Number(w[0].balance) < monto) throw new Error('SALDO_INSUFICIENTE');
 
   const [reciente] = await pool.query<RowDataPacket[]>(
     'SELECT id FROM codigos_verificacion WHERE user_id = ? AND created_at > (NOW() - INTERVAL 60 SECOND) LIMIT 1',
@@ -163,18 +239,7 @@ async function consumirCodigo(
   if (r.affectedRows !== 1) throw new Error('CODIGO_INVALIDO');
 }
 
-/* ---------- recarga / retiro (con código) ---------- */
-export async function recargar(userId: number, monto: number, banco: string, codigo?: string) {
-  if (!Number.isFinite(monto) || monto <= 0 || monto > MAX_RECARGA) throw new Error('MONTO_INVALIDO');
-  if (!BANCOS.includes(banco)) throw new Error('BANCO_INVALIDO');
-  await consumirCodigo(userId, 'recargar', monto, banco, codigo);
-
-  return conTransaccion(async (conn) => {
-    await mover(conn, userId, 'deposit', monto, `Recarga vía PSE · ${banco}`);
-    return { monto };
-  });
-}
-
+/* ---------- retiro (simulado, con código) ---------- */
 export async function retirar(
   userId: number,
   monto: number,
@@ -198,9 +263,10 @@ export async function retirar(
 export async function pagarSolicitud(solicitudId: number, clienteId: number) {
   return conTransaccion(async (conn) => {
     const [rows] = await conn.query<RowDataPacket[]>(
-     `SELECT s.Id_Cliente, s.Id_Trabajador, s.Estado_Solicitudes, sv.Precio, sv.Titulo
-   FROM solicitudes s JOIN servicios sv ON sv.Id_Servicio = s.Id_Servicio
-  WHERE s.Id_Solicitud = ? FOR UPDATE`[solicitudId]
+      `SELECT s.Id_Cliente, s.Id_Trabajador, s.Estado_Solicitudes, sv.Precio, sv.Titulo
+         FROM solicitudes s JOIN servicios sv ON sv.Id_Servicio = s.Id_Servicio
+        WHERE s.Id_Solicitud = ? FOR UPDATE`,
+      [solicitudId]
     );
     const sol = rows[0];
     if (!sol) throw new Error('NO_EXISTE');
@@ -217,12 +283,13 @@ export async function pagarSolicitud(solicitudId: number, clienteId: number) {
     const netoTrabajador = r2(precio * (1 - FEE_TRABAJADOR));
 
     if ((await saldoDe(conn, clienteId)) < totalCliente) throw new Error('SALDO_INSUFICIENTE');
-await mover(conn, clienteId, 'payment', totalCliente, `Pago: ${sol.Titulo} (incluye 5% Hilf'e)`, solicitudId);
-await mover(conn, sol.Id_Trabajador, 'deposit', netoTrabajador, `Pago por: ${sol.Titulo} (−5% Hilf'e)`, solicitudId);
-await conn.query(
-  "UPDATE solicitudes SET Estado_Solicitudes = 'finalizado' WHERE Id_Solicitud = ?",
-  [solicitudId]
-);
+
+    await mover(conn, clienteId, 'payment', totalCliente, `Pago: ${sol.Titulo} (incluye 5% Hilf'e)`, solicitudId);
+    await mover(conn, sol.Id_Trabajador, 'deposit', netoTrabajador, `Pago por: ${sol.Titulo} (−5% Hilf'e)`, solicitudId);
+    await conn.query(
+      "UPDATE solicitudes SET Estado_Solicitudes = 'finalizado' WHERE Id_Solicitud = ?",
+      [solicitudId]
+    );
     return { totalCliente, netoTrabajador, comisionHilfe: r2(totalCliente - netoTrabajador) };
   });
 }
@@ -267,8 +334,8 @@ export async function cancelarSolicitud(solicitudId: number, usuarioId: number) 
 
     return { reembolso };
   });
-  
 }
+
 /* ---------- servicios pendientes de pago (cliente) ---------- */
 export async function obtenerPendientesPago(clienteId: number) {
   const [rows] = await pool.query<RowDataPacket[]>(

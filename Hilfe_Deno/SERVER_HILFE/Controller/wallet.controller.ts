@@ -165,3 +165,59 @@ export const withdraw = async (ctx: Context) => {
     ctx.response.body = { mensaje: "Error al retirar", error: String(error) };
   }
 };
+
+export const generarFirmaWompi = async (ctx: Context) => {
+  try {
+    const sesion = ctx.state.usuario as { id?: number; Id_Usuario?: number } | undefined;
+    const userId = sesion?.Id_Usuario ?? sesion?.id;
+
+    if (!userId) {
+      ctx.response.status = 401;
+      ctx.response.body = { ok: false, mensaje: "No autorizado" };
+      return;
+    }
+
+    const body = await ctx.request.body.json();
+    const amount = parseFloat(body.amount);
+
+    if (!amount || amount < 1500) {
+      ctx.response.status = 400;
+      ctx.response.body = { ok: false, mensaje: "El monto mínimo de prueba es $1.500 COP" };
+      return;
+    }
+
+    // Wompi exige el monto en centavos
+    const amountInCents = Math.round(amount * 100);
+    const currency = "COP";
+    const reference = `HILFE-W${userId}-${Date.now()}`;
+    const publicKey = Deno.env.get("WOMPI_PUBLIC_KEY") || "";
+    const integritySecret = Deno.env.get("WOMPI_INTEGRITY_SECRET") || "";
+
+    if (!publicKey || !integritySecret) {
+      ctx.response.status = 500;
+      ctx.response.body = { ok: false, mensaje: "Faltan llaves de Wompi en el .env del servidor" };
+      return;
+    }
+
+    // Firma SHA-256 obligatoria: "<Referencia><MontoEnCentavos><Moneda><SecretoIntegridad>"
+    const cadena = `${reference}${amountInCents}${currency}${integritySecret}`;
+    const hashBuffer = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(cadena));
+    const signature = Array.from(new Uint8Array(hashBuffer))
+      .map((b) => b.toString(16).padStart(2, "0"))
+      .join("");
+
+    ctx.response.status = 200;
+    ctx.response.body = {
+      ok: true,
+      publicKey,
+      reference,
+      amountInCents,
+      currency,
+      signature,
+    };
+  } catch (error) {
+    console.error(error);
+    ctx.response.status = 500;
+    ctx.response.body = { ok: false, mensaje: "Error generando firma de Wompi", error: String(error) };
+  }
+};

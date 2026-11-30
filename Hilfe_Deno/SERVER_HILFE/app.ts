@@ -11,6 +11,7 @@ import imagenesTrabajosRoutes from "./Routes/imagenesTrabajosRoutes.ts";
 import solicitudesRoutes from "./Routes/solicitudesRoutes.ts";
 import verificacionesRoutes from "./Routes/verificacionesRoutes.ts";
 import chatAyudaRoutes from "./Routes/chatAyudaRoutes.ts";
+import walletRoutes from "./Routes/wallet.routes.ts";
 import { sincronizarDocumentosLegales } from "./Models/legalesModel.ts";
 
 const app = new Application();
@@ -50,6 +51,9 @@ app.use(verificacionesRoutes.allowedMethods());
 
 app.use(chatAyudaRoutes.routes());
 app.use(chatAyudaRoutes.allowedMethods());
+
+app.use(walletRoutes.routes());
+app.use(walletRoutes.allowedMethods());
 
 try {
   await sincronizarDocumentosLegales();
