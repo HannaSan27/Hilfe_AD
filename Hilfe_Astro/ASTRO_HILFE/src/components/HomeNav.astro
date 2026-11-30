@@ -2,19 +2,27 @@
 import './styles/homenav.css';
 import UserMenu from './UserMenu.astro';
 import BotonBilletera from './BotonBilletera.astro';
+
+const rutaActual = Astro.url.pathname.replace(/\/+$/, '') || '/';
+const enCategorias = rutaActual === '/categorias' || rutaActual.startsWith('/categorias/');
+const enProfesionales = rutaActual === '/profesionales' || rutaActual.startsWith('/profesionales/');
 ---
 
 <nav class="navbar-hilfe" id="navbar">
 	<div class="nav-inner">
-		<a href="/" class="logo">
-			<span class="logo" style="font-size: 24px; font-weight: 800"
-				>Hilf<span class="logo-accent" style="color: var(--primary)">'e</span></span
-			>
+		<a href="/" class="logo" aria-label="Hilf'e inicio">
+			<span class="logo-mark" aria-hidden="true">
+				<svg width="24" height="24" viewBox="0 0 32 32" fill="none">
+					<rect width="32" height="32" rx="9" fill="currentColor" />
+					<path d="M16 9v14M9 16h14" stroke="#fff" stroke-width="2.8" stroke-linecap="round" />
+				</svg>
+			</span>
+			<span class="logo-wordmark">Hilf<span class="logo-accent">'e</span></span>
 		</a>
 		<ul class="nav-links">
-			<li><a href="/categorias/">Categorías</a></li>
+			<li><a href="/categorias/" class={enCategorias ? 'active' : undefined} aria-current={enCategorias ? 'page' : undefined}>Categorías</a></li>
+			<li><a href="/profesionales/" class={enProfesionales ? 'active' : undefined} aria-current={enProfesionales ? 'page' : undefined}>Profesionales</a></li>
 			<li><a href="/#como-funciona">Cómo funciona</a></li>
-			<li><a href="/#profesionales">Profesionales</a></li>
 			<li class="nav-has-dropdown">
 				<a href="#" class="nav-dropdown-trigger">Redes</a>
 				<div class="nav-dropdown">

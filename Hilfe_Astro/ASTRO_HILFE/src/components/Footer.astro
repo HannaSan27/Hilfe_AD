@@ -5,28 +5,30 @@ const year = new Date().getFullYear();
 <footer class="footer">
 	<div class="footer-inner">
 		<div class="footer-brand">
-			<div class="logo">
-				<svg width="28" height="28" viewBox="0 0 32 32" fill="none"><rect width="32" height="32" rx="8" fill="#2563eb"/><path d="M16 8v16M8 16h16" stroke="#fff" stroke-width="3" stroke-linecap="round"/></svg>
-				Hilf<span class="logo-accent">'e</span>
-			</div>
-			<p>Conectamos clientes con trabajadores independientes verificados. Sin intermediarios, sin complicaciones.</p>
+			<a href="/" class="logo">
+				<svg width="28" height="28" viewBox="0 0 32 32" fill="none"><rect width="32" height="32" rx="9" fill="currentColor"/><path d="M16 9v14M9 16h14" stroke="#fff" stroke-width="2.8" stroke-linecap="round"/></svg>
+				<span>Hilf<span class="logo-accent">'e</span></span>
+			</a>
+			<p>Conectamos clientes con trabajadores independientes verificados. Transparencia en tarifas, horarios y reputación real.</p>
 		</div>
 		<div class="footer-links">
 			<div class="footer-col">
 				<h5>Plataforma</h5>
-				<a href="/categorias/">Servicios</a>
+				<a href="/profesionales/">Profesionales</a>
+				<a href="/categorias/">Categorías y servicios</a>
 				<a href="/#como-funciona">Cómo funciona</a>
-				<a href="/login/registrartrabajador">Ser trabajador</a>
+				<a href="/login/registrartrabajador">Ofrecer mis servicios</a>
 			</div>
 			<div class="footer-col">
-				<h5>Soporte</h5>
-				<a href="#">Centro de ayuda</a>
-				<a href="#">Contacto</a>
-				<a href="#">Términos y condiciones</a>
+				<h5>Cuenta</h5>
+				<a href="/login/login">Iniciar sesión</a>
+				<a href="/login/registrar">Crear cuenta</a>
+				<a href="/billetera">Billetera Hilf'e</a>
 			</div>
 		</div>
 	</div>
 	<div class="footer-bottom">
 		<p>© {year} Hilf'e. Todos los derechos reservados.</p>
+		<span class="footer-meta">Marketplace de servicios independientes</span>
 	</div>
 </footer>
