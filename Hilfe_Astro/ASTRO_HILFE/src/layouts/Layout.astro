@@ -25,37 +25,40 @@ const {
 		<link rel="preconnect" href="https://fonts.googleapis.com" />
 		<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 		<link
-			href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap"
+			href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap"
 			rel="stylesheet"
 		/>
 		<title>{title}</title>
 		<style is:global>
 			:root {
 				color-scheme: light;
-				--app-page: #f5f7fb;
+				--app-page: #f6f8fc;
 				--app-surface: #ffffff;
-				--app-surface-alt: #edf2f8;
-				--app-ink: #172033;
-				--app-muted: #64748b;
-				--app-line: #d9e1ec;
-				--app-blue: #2856d8;
+				--app-surface-alt: #eef2f8;
+				--app-ink: #0f172a;
+				--app-muted: #55647a;
+				--app-line: #e2e8f0;
+				--app-blue: #2563eb;
+				--font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+				--font-display: 'Plus Jakarta Sans', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
 			}
 			:root[data-theme="dark"] {
 				color-scheme: dark;
-				--app-page: #111722;
-				--app-surface: #171f2b;
-				--app-surface-alt: #202b39;
-				--app-ink: #e8edf5;
-				--app-muted: #aab5c4;
-				--app-line: #344255;
-				--app-blue: #7ca5ff;
+				--app-page: #0c1220;
+				--app-surface: #131c2e;
+				--app-surface-alt: #1a263d;
+				--app-ink: #eef2f9;
+				--app-muted: #9aa8be;
+				--app-line: #24334d;
+				--app-blue: #6b9bff;
 			}
-			body { background-color: var(--app-page); color: var(--app-ink); }
-			*, *::before, *::after {
-				box-shadow: none !important;
-				text-shadow: none !important;
-				backdrop-filter: none !important;
-				-webkit-backdrop-filter: none !important;
+			body {
+				background-color: var(--app-page);
+				color: var(--app-ink);
+				font-family: var(--font-sans);
+			}
+			h1, h2, h3, .font-display {
+				font-family: var(--font-display);
 			}
 			:focus-visible { outline: 2px solid var(--app-blue); outline-offset: 3px; }
 			@media (prefers-reduced-motion: reduce) {
@@ -116,36 +119,42 @@ const {
 		<style is:global>
 			/* Shared surface and text tokens used by the marketing pages and role dashboards. */
 			:root {
-				--bg-body: var(--app-page) !important;
-				--bg-card: var(--app-surface) !important;
-				--bg-card-alt: var(--app-surface-alt) !important;
-				--bg-elevated: var(--app-surface) !important;
-				--bg-nav: var(--app-surface) !important;
-				--text: var(--app-ink) !important;
-				--text-secondary: var(--app-muted) !important;
-				--text-muted: var(--app-muted) !important;
-				--border: var(--app-line) !important;
-				--border-light: var(--app-line) !important;
-				--input-bg: var(--app-surface) !important;
-				--input-border: var(--app-line) !important;
-				--primary: var(--app-blue) !important;
-				--primary-dark: var(--app-blue) !important;
-				--primary-soft: var(--app-surface-alt) !important;
-				--shadow-sm: none !important;
-				--shadow: none !important;
-				--shadow-lg: none !important;
-				--shadow-xl: none !important;
+				--bg-body: var(--app-page);
+				--bg-card: var(--app-surface);
+				--bg-card-alt: var(--app-surface-alt);
+				--bg-elevated: var(--app-surface);
+				--bg-nav: rgba(255, 255, 255, 0.84);
+				--text: var(--app-ink);
+				--text-secondary: var(--app-muted);
+				--text-muted: var(--app-muted);
+				--border: var(--app-line);
+				--border-light: color-mix(in srgb, var(--app-line) 60%, transparent);
+				--input-bg: var(--app-surface);
+				--input-border: var(--app-line);
+				--primary: var(--app-blue);
+				--primary-dark: #1d4ed8;
+				--primary-soft: color-mix(in srgb, var(--app-blue) 10%, var(--app-surface));
+				--shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.05);
+				--shadow: 0 6px 20px -4px rgba(15, 23, 42, 0.08), 0 2px 6px -1px rgba(15, 23, 42, 0.04);
+				--shadow-lg: 0 18px 42px -12px rgba(15, 23, 42, 0.14), 0 4px 12px -2px rgba(15, 23, 42, 0.06);
+				--shadow-xl: 0 28px 64px -16px rgba(15, 23, 42, 0.18);
 			}
 			:root[data-theme="dark"] {
-				--success-soft: #183c31 !important;
-				--warning-soft: #443716 !important;
-				--danger-soft: #44272b !important;
-				--info-soft: #203751 !important;
-				--tag-bg: var(--app-surface-alt) !important;
-				--tag-color: var(--app-ink) !important;
-				--hover-bg: var(--app-surface-alt) !important;
+				--bg-nav: rgba(12, 18, 32, 0.86);
+				--primary-dark: #5484f5;
+				--success-soft: #14362a;
+				--warning-soft: #3d3012;
+				--danger-soft: #3e2025;
+				--info-soft: #1b314d;
+				--tag-bg: var(--app-surface-alt);
+				--tag-color: var(--app-ink);
+				--hover-bg: var(--app-surface-alt);
+				--shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.28);
+				--shadow: 0 8px 24px -4px rgba(0, 0, 0, 0.38);
+				--shadow-lg: 0 20px 48px -12px rgba(0, 0, 0, 0.5);
+				--shadow-xl: 0 28px 64px -16px rgba(0, 0, 0, 0.6);
 			}
-			body { background: var(--app-page) !important; color: var(--app-ink); }
+			body { background: var(--app-page); color: var(--app-ink); }
 			::selection { background: color-mix(in srgb, var(--app-blue) 24%, transparent); }
 			@media (prefers-reduced-motion: reduce) {
 				*, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }

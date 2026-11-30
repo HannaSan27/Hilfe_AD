@@ -1,40 +1,176 @@
 ---
+import { getWorkerColorVariant, getWorkerCssVars } from '../lib/category-palette';
+
 interface Props {
-	id: number;
+	id: string | number;
+	servicioId?: string | number;
 	nombre: string;
 	titulo: string;
-	precio: string;
+	categoria?: string;
+	categoriaId?: string | number;
+	precio: string | number;
 	ubicacion: string;
 	verificado: boolean;
-	inicial: string;
-	gradient: string;
+	inicial?: string;
+	avatarUrl?: string | null;
+	calificacion?: number;
+	totalResenas?: number;
+	experiencia?: string;
+	descripcion?: string;
+	disponible?: boolean;
+	variantIndex?: number | null;
+	animIndex?: number;
 }
 
-const { id, nombre, titulo, precio, ubicacion, verificado, inicial, gradient } = Astro.props;
-const animDelay = ((id % 6) * 0.1).toFixed(1);
+const {
+	id,
+	servicioId,
+	nombre,
+	titulo,
+	categoria = 'Servicios',
+	categoriaId = 1,
+	precio,
+	ubicacion,
+	verificado,
+	inicial,
+	avatarUrl = null,
+	calificacion = 0,
+	totalResenas = 0,
+	experiencia = 'Experiencia verificada',
+	descripcion = '',
+	disponible = true,
+	variantIndex = null,
+	animIndex = 0,
+} = Astro.props;
+
+const { variant } = getWorkerColorVariant({
+	workerId: id,
+	workerName: nombre,
+	categoryName: categoria,
+	categoryId: categoriaId,
+	explicitVariantIndex: variantIndex,
+});
+
+const cssVars = getWorkerCssVars({
+	workerId: id,
+	workerName: nombre,
+	categoryName: categoria,
+	categoryId: categoriaId,
+	explicitVariantIndex: variantIndex,
+});
+
+const initialChar = (inicial || nombre.trim().charAt(0) || 'P').toUpperCase();
+const priceFormatted =
+	typeof precio === 'number'
+		? `$${Math.round(precio).toLocaleString('es-CO')}`
+		: String(precio).startsWith('$')
+			? String(precio)
+			: `$${precio}`;
+
+const profileHref = `/trabajador/perfil/?id=${encodeURIComponent(String(id))}${servicioId ? `&servicioId=${encodeURIComponent(String(servicioId))}` : ''}`;
+
+const ratingDisplay = totalResenas > 0 ? calificacion.toFixed(1) : 'Nuevo';
+const reviewsDisplay = totalResenas > 0 ? `(${totalResenas})` : 'Sin reseñas aún';
+const animDelay = ((animIndex % 8) * 0.055).toFixed(3);
 ---
 
-<div class="worker-card profesional-card" style={`animation: fadeUp .5s ease both; animation-delay:${animDelay}s`}>
-	<div class="worker-banner" style={`background: linear-gradient(135deg, ${gradient}); overflow:hidden;`}>
-		{
-			verificado ? (
-				<span class="worker-badge">✓ Verificado</span>
-			) : (
-				<span class="worker-badge" style="background:rgba(239,68,68,0.15);color:#ef4444;">✗ Sin verificar</span>
-			)
-		}
-		<span class="worker-avatar"><span class="worker-avatar-initial">{inicial}</span><img class="worker-avatar-img" alt={`Foto de ${nombre}`} hidden /></span>
-	</div>
-	<div class="worker-info">
-		<h4>{nombre}</h4>
-		<span class="worker-service">{titulo}</span>
-		<div class="worker-meta">
-			<span>{ubicacion}</span>
-			<span class="worker-available">Disponible hoy</span>
+<article
+	class="pro-card"
+	data-card-style={String(variant.index % 3)}
+	data-tone={variant.name}
+	style={`${cssVars}; animation-delay: ${animDelay}s;`}
+>
+	<div>
+		<div class="pro-card-head">
+			<div class="pro-card-identity">
+				<div class="pro-avatar-wrap">
+					<div class="pro-avatar-inner">
+						<span class="pro-avatar-initial" style={avatarUrl ? 'display:none;' : undefined}>{initialChar}</span>
+						{avatarUrl ? (
+							<img class="pro-avatar-img" src={avatarUrl} alt={`Foto de ${nombre}`} loading="lazy" decoding="async" />
+						) : (
+							<img class="pro-avatar-img" alt={`Foto de ${nombre}`} hidden />
+						)}
+					</div>
+					<span
+						class={`pro-availability-dot ${disponible ? '' : 'is-offline'}`}
+						title={disponible ? 'Disponible hoy' : 'Consultar agenda'}
+					></span>
+				</div>
+				<div class="pro-card-title-group">
+					<h3 class="pro-card-name">{nombre}</h3>
+					<p class="pro-card-profession">{titulo}</p>
+				</div>
+			</div>
+			<div class="pro-card-badges">
+				{verificado ? (
+					<span class="pro-badge-verified" title="Identidad verificada en Hilf'e">
+						<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4">
+							<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+							<path d="m9 12 2 2 4-4"></path>
+						</svg>
+						Verificado
+					</span>
+				) : (
+					<span class="pro-badge-unverified">En verificación</span>
+				)}
+			</div>
 		</div>
-		<div class="worker-footer">
-			<strong>${precio}</strong>
-			<a href={`/trabajador/perfil/?id=${id}`} class="worker-btn">Ver perfil</a>
+
+		<div class="pro-card-body">
+			<div class="pro-card-pills">
+				<span class="pro-pill-category">
+					<span class="pro-pill-category-dot" aria-hidden="true"></span>
+					{categoria}
+				</span>
+				<span class="pro-pill-tone" title="Variación cromática asignada">{variant.name}</span>
+			</div>
+
+			{descripcion && <p class="pro-card-desc">{descripcion}</p>}
+
+			<div class="pro-card-metrics">
+				<span class="pro-metric-rating">
+					<svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true">
+						<polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon>
+					</svg>
+					{ratingDisplay}
+					<small>{reviewsDisplay}</small>
+				</span>
+				<span class="pro-metric-exp">
+					<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+						<rect x="2" y="7" width="20" height="14" rx="2"></rect>
+						<path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2"></path>
+					</svg>
+					{experiencia}
+				</span>
+			</div>
+
+			<div class="pro-card-meta-row">
+				<span class="pro-meta-item">
+					<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+						<path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path>
+						<circle cx="12" cy="10" r="3"></circle>
+					</svg>
+					<span>{ubicacion}</span>
+				</span>
+				<span class={`pro-meta-status ${disponible ? '' : 'is-scheduled'}`}>
+					{disponible ? 'Disponible hoy' : 'Ver agenda'}
+				</span>
+			</div>
 		</div>
 	</div>
-</div>
+
+	<div class="pro-card-footer">
+		<div class="pro-price">
+			<span class="pro-price-label">Tarifa base</span>
+			<strong class="pro-price-value">{priceFormatted}</strong>
+		</div>
+		<a href={profileHref} class="pro-card-cta">
+			Ver perfil
+			<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+				<line x1="5" y1="12" x2="19" y2="12"></line>
+				<polyline points="12 5 19 12 12 19"></polyline>
+			</svg>
+		</a>
+	</div>
+</article>
