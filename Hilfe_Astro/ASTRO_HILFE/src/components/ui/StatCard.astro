@@ -1,0 +1,21 @@
+---
+interface Props {
+  label: string;
+  value: string | number;
+  valueId?: string;
+  sub?: string;
+  tone?: 'primary' | 'success' | 'warning' | 'danger' | 'info' | 'teal';
+}
+const { label, value, valueId, sub, tone = 'primary' } = Astro.props;
+---
+
+<div class="h-stat-card">
+  <div class={`h-stat-icon ${tone}`} aria-hidden="true">
+    <slot name="icon" />
+  </div>
+  <div class="h-stat-body">
+    <div class="h-stat-value" id={valueId}>{value}</div>
+    <div class="h-stat-label">{label}</div>
+    {sub && <div class="h-stat-sub">{sub}</div>}
+  </div>
+</div>

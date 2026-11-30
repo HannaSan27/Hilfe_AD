@@ -1,71 +1,86 @@
 ---
-import Layout from '../../layouts/Layout.astro';
-import AdminSidebar from '../../components/adminsidebar.astro';
-import AdminTopbar from '../../components/admintopbar.astro';
-import '../../components/styles/admincategorias.css';
-import '../../components/styles/admin-polish.css';
-
-interface Categoria {
-  Id_Categoria: number;
-  Nombre_Categoria: string;
-  Descripcion: string;
-}
-
-const categorias: Categoria[] = [];
-
-const svg = (paths: string, size: number) =>
-  `<svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${paths}</svg>`;
-
-const tag = '<path d="M12 2H2v10l9.29 9.29c.94.94 2.48.94 3.42 0l6.58-6.58c.94-.94.94-2.48 0-3.42L12 2Z"/><path d="M7 7h.01"/>';
-const pencil = '<path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/><path d="m15 5 4 4"/>';
-const trash = '<path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/><line x1="10" y1="11" x2="10" y2="17"/><line x1="14" y1="11" x2="14" y2="17"/>';
-const plus = '<line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/>';
-
+import Layout from "../../layouts/Layout.astro";
+import AdminShell from "../../components/AdminShell.astro";
+import Skeleton from "../../components/ui/Skeleton.astro";
 ---
 
-<Layout title="Categorías">
-  <div class="admin-shell">
-    <AdminSidebar active="categoria" />
+<Layout title="Categorías — Panel Administrativo | Hilf'e">
+  <AdminShell
+    title="Categorías"
+    subtitle="Administra las verticales de servicio disponibles en la plataforma."
+    active="categoria"
+  >
+    <Fragment slot="topbar-extra">
+      <button type="button" class="h-btn h-btn-primary h-btn-sm" onclick="abrirModalCategoria(0,'','')">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+        Nueva categoría
+      </button>
+    </Fragment>
 
-    <div class="admin-main">
-      <AdminTopbar title="Categorías" subtitle="Gestiona las categorías de servicios" />
+    <section class="h-card">
+      <div class="h-card-head">
+        <div>
+          <h2 class="h-title-lg">Todas las categorías</h2>
+          <p class="h-subtitle">Organiza el catálogo de servicios para facilitar la búsqueda.</p>
+        </div>
+        <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+          <div class="h-search-box" style="width:min(100%, 240px);">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+            <input type="search" id="buscarCatInput" class="h-input" placeholder="Buscar categoría..." />
+          </div>
+          <button type="button" class="h-btn h-btn-primary" onclick="abrirModalCategoria(0,'','')">
+            + Nueva categoría
+          </button>
+        </div>
+      </div>
 
-      <div class="admin-content">
-        <div class="admin-card">
-          <div class="admin-card-header">
-            <h3>
-              <Fragment set:html={svg(tag, 18)} />
-              Todas las categorías
-            </h3>
-            <button class="btn btn-primary" onclick="abrirModalCategoria(0,'','')">
-              <Fragment set:html={svg(plus, 15)} />
-              Nueva categoría
+      <div class="h-card-body">
+        <div id="catsSkeleton" class="adm-cats-grid">
+          <Skeleton height="170px" radius="16px" />
+          <Skeleton height="170px" radius="16px" />
+          <Skeleton height="170px" radius="16px" />
+        </div>
+
+        <div class="adm-cats-grid" id="catsGrid" hidden></div>
+
+        <div id="catsVacio" class="h-empty" hidden>
+          <h3>No hay categorías registradas</h3>
+          <p>Crea tu primera categoría para que los trabajadores puedan publicar sus servicios.</p>
+          <button type="button" class="h-btn h-btn-primary" onclick="abrirModalCategoria(0,'','')">Crear categoría</button>
+        </div>
+      </div>
+    </section>
+
+    <Fragment slot="modals">
+      <div id="modalCat" class="h-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modalTitulo" hidden>
+        <div class="h-modal" style="max-width:440px;">
+          <div class="h-modal-head">
+            <h3 id="modalTitulo">Nueva categoría</h3>
+            <button type="button" class="h-btn h-btn-ghost h-btn-icon" onclick="cerrarModalCategoria()" aria-label="Cerrar">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
             </button>
           </div>
-
-          <div class="cats-admin-grid" id="catsGrid">
-            {categorias.map((c) => (
-              <div class="cat-admin-card" id={`cat-${c.Id_Categoria}`}>
-                <div class="cat-emoji"><Fragment set:html={svg(tag, 32)} /></div>
-                <h4>{c.Nombre_Categoria}</h4>
-                <p>{c.Descripcion}</p>
-                <div class="cat-actions">
-                  <button class="btn btn-secondary btn-sm js-editar" onclick={editar(c)}>
-                    <Fragment set:html={svg(pencil, 12)} />
-                    Editar
-                  </button>
-                  <button class="btn-tbl js-eliminar" style="color:var(--danger)" onclick={`eliminarCategoria(${c.Id_Categoria})`}>
-                    <Fragment set:html={svg(trash, 15)} />
-                  </button>
-                </div>
-              </div>
-            ))}
-            <p id="catsVacio" hidden={categorias.length > 0} style="color:var(--text-muted);padding:1.5rem;grid-column:1/-1">
-              No hay categorías registradas aún.
-            </p>
+          <div class="h-modal-body" style="display:grid;gap:14px;">
+            <input type="hidden" id="catId" />
+            <div class="h-field">
+              <label class="h-label" for="catNombre">Nombre de categoría</label>
+              <input type="text" id="catNombre" class="h-input" placeholder="Ej: Hogar y arreglos" required />
+            </div>
+            <div class="h-field">
+              <label class="h-label" for="catDesc">Descripción</label>
+              <textarea id="catDesc" class="h-textarea" rows="3" placeholder="Descripción breve de los servicios incluidos"></textarea>
+            </div>
+          </div>
+          <div class="h-modal-foot">
+            <button type="button" class="h-btn h-btn-secondary" onclick="cerrarModalCategoria()">Cancelar</button>
+            <button type="button" class="h-btn h-btn-primary" id="btnGuardarCat" onclick="guardarCategoria()">Guardar</button>
           </div>
         </div>
       </div>
+<<<<<<< HEAD
+    </Fragment>
+  </AdminShell>
+=======
     </div>
   </div>
 
@@ -207,4 +222,201 @@ const plus = '<line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19"
       cargarCategorias();
     })();
   </script>
+>>>>>>> 5f4bc8d5eea5dc5da665a8adf0af92dbee8c6e65
 </Layout>
+
+<style is:global>
+  .adm-cats-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 16px;
+  }
+  @media (max-width: 1100px) { .adm-cats-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (max-width: 600px) { .adm-cats-grid { grid-template-columns: 1fr; } }
+
+  .adm-cat-card {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding: 20px;
+    border: 1px solid var(--h-border);
+    border-radius: var(--h-radius-lg);
+    background: var(--h-surface-2);
+    transition: border-color 160ms ease, box-shadow 160ms ease, transform 160ms var(--ease-out);
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .adm-cat-card:hover {
+      border-color: var(--h-primary-border);
+      box-shadow: var(--h-shadow-sm);
+      transform: translateY(-2px);
+    }
+  }
+  .adm-cat-card h4 {
+    margin: 0;
+    font-size: 16px;
+    font-weight: 750;
+    color: var(--h-text);
+  }
+  .adm-cat-card p {
+    margin: 0;
+    font-size: 13px;
+    line-height: 1.5;
+    color: var(--h-text-3);
+  }
+</style>
+
+<script is:inline>
+  (function () {
+    const grid = document.getElementById("catsGrid");
+    const skeleton = document.getElementById("catsSkeleton");
+    const vacio = document.getElementById("catsVacio");
+    const modal = document.getElementById("modalCat");
+    const inId = document.getElementById("catId");
+    const inNombre = document.getElementById("catNombre");
+    const inDesc = document.getElementById("catDesc");
+    const buscar = document.getElementById("buscarCatInput");
+    const api = "http://127.0.0.1:8000/api";
+    const norm = (s) => String(s || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+
+    let categoriasCache = [];
+    let conteoServicios = new Map();
+
+    async function leerRespuesta(respuesta) {
+      const datos = await respuesta.json().catch(() => ({}));
+      if (!respuesta.ok) throw new Error(datos.mensaje || datos.error || "No fue posible completar la operación.");
+      return datos;
+    }
+
+    function renderCategorias() {
+      if (skeleton) skeleton.hidden = true;
+      const q = norm(buscar?.value).trim();
+      const filtradas = categoriasCache.filter((c) => !q || norm(`${c.Nombre_Categoria} ${c.Descripcion}`).includes(q));
+
+      grid.replaceChildren();
+      if (!filtradas.length) {
+        grid.hidden = true;
+        vacio.hidden = false;
+        return;
+      }
+      vacio.hidden = true;
+      grid.hidden = false;
+
+      filtradas.forEach((cat) => {
+        const card = document.createElement("article");
+        card.className = "adm-cat-card";
+        card.id = "cat-" + cat.Id_Categoria;
+
+        const count = conteoServicios.get(String(cat.Id_Categoria)) || 0;
+        card.innerHTML = `
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;">
+            <span class="h-stat-icon primary" style="width:40px;height:40px;border-radius:11px;">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2H2v10l9.29 9.29c.94.94 2.48.94 3.42 0l6.58-6.58c.94-.94.94-2.48 0-3.42L12 2Z"/><path d="M7 7h.01"/></svg>
+            </span>
+            <span class="h-badge h-badge-neutral h-tabular">${count} ${count === 1 ? "servicio" : "servicios"}</span>
+          </div>
+          <h4>${cat.Nombre_Categoria || "Categoría"}</h4>
+          <p>${cat.Descripcion || "Sin descripción."}</p>
+        `;
+
+        const actions = document.createElement("div");
+        actions.style.cssText = "display:flex;gap:8px;margin-top:auto;padding-top:10px;border-top:1px solid var(--h-border-light);";
+
+        const btnEdit = document.createElement("button");
+        btnEdit.type = "button";
+        btnEdit.className = "h-btn h-btn-secondary h-btn-sm";
+        btnEdit.textContent = "Editar";
+        btnEdit.addEventListener("click", () => window.abrirModalCategoria(cat.Id_Categoria, cat.Nombre_Categoria, cat.Descripcion));
+
+        const btnDel = document.createElement("button");
+        btnDel.type = "button";
+        btnDel.className = "h-btn h-btn-outline-danger h-btn-sm";
+        btnDel.textContent = "Eliminar";
+        btnDel.addEventListener("click", () => window.eliminarCategoria(cat.Id_Categoria));
+
+        actions.append(btnEdit, btnDel);
+        card.appendChild(actions);
+        grid.appendChild(card);
+      });
+    }
+
+    buscar?.addEventListener("input", renderCategorias);
+
+    window.abrirModalCategoria = function (id, nombre, desc) {
+      inId.value = id || "";
+      inNombre.value = nombre || "";
+      inDesc.value = desc || "";
+      document.getElementById("modalTitulo").textContent = id ? "Editar categoría" : "Nueva categoría";
+      modal.hidden = false;
+      requestAnimationFrame(() => modal.classList.add("open"));
+      inNombre.focus();
+    };
+
+    window.cerrarModalCategoria = function () {
+      modal.classList.remove("open");
+      window.setTimeout(() => { modal.hidden = true; }, 220);
+    };
+
+    window.guardarCategoria = async function () {
+      const id = Number(inId.value);
+      const nombre = inNombre.value.trim();
+      const desc = inDesc.value.trim();
+      if (!nombre) { window.hilfeToast?.("Ingresa un nombre para la categoría.", "warning"); inNombre.focus(); return; }
+      const botonGuardar = document.getElementById("btnGuardarCat");
+      botonGuardar.disabled = true;
+
+      try {
+        await leerRespuesta(await fetch(`${api}/categorias${id ? "/" + encodeURIComponent(id) : ""}`, {
+          method: id ? "PUT" : "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ Nombre_Categoria: nombre, Descripcion: desc || null })
+        }));
+        await cargarCategorias();
+        window.cerrarModalCategoria();
+        window.hilfeToast?.(id ? "Categoría actualizada." : "Categoría creada.", "success");
+      } catch (error) {
+        window.hilfeToast?.(error instanceof Error ? error.message : "No fue posible guardar la categoría.", "error");
+      } finally {
+        botonGuardar.disabled = false;
+      }
+    };
+
+    window.eliminarCategoria = async function (id) {
+      const ok = window.hilfeConfirm
+        ? await window.hilfeConfirm({ title: "Eliminar categoría", message: "¿Eliminar esta categoría? Esta acción no se puede deshacer.", confirmText: "Eliminar", variant: "danger" })
+        : window.confirm("¿Eliminar esta categoría?");
+      if (!ok) return;
+      try {
+        await leerRespuesta(await fetch(`${api}/categorias/${encodeURIComponent(id)}`, { method: "DELETE" }));
+        categoriasCache = categoriasCache.filter((c) => Number(c.Id_Categoria) !== Number(id));
+        renderCategorias();
+        window.hilfeToast?.("Categoría eliminada.", "success");
+      } catch (error) {
+        window.hilfeToast?.(error instanceof Error ? error.message : "No fue posible eliminar la categoría.", "error");
+      }
+    };
+
+    modal?.addEventListener("click", (e) => { if (e.target === modal) window.cerrarModalCategoria(); });
+    document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !modal.hidden) window.cerrarModalCategoria(); });
+
+    async function cargarCategorias() {
+      try {
+        const [cats, servs] = await Promise.all([
+          fetch(`${api}/categorias`).then(leerRespuesta),
+          fetch(`${api}/servicios`).then((r) => r.ok ? r.json() : []).catch(() => []),
+        ]);
+        categoriasCache = Array.isArray(cats) ? cats : [];
+        conteoServicios = new Map();
+        (Array.isArray(servs) ? servs : []).forEach((s) => {
+          const k = String(s.Id_Categoria);
+          conteoServicios.set(k, (conteoServicios.get(k) || 0) + 1);
+        });
+        renderCategorias();
+      } catch (error) {
+        if (skeleton) skeleton.hidden = true;
+        window.hilfeToast?.(error instanceof Error ? error.message : "No fue posible cargar las categorías.", "error");
+      }
+    }
+
+    cargarCategorias();
+  })();
+</script>

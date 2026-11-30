@@ -12,7 +12,9 @@ const {
 <html lang="es">
 	<head>
 		<meta charset="utf-8" />
-		<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+		<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content" />
+		<meta name="theme-color" media="(prefers-color-scheme: light)" content="#f4f7fb" />
+		<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0b1120" />
 		<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
 		<link rel="icon" href="/favicon.ico" />
 		<script is:inline>
@@ -25,7 +27,11 @@ const {
 		<link rel="preconnect" href="https://fonts.googleapis.com" />
 		<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 		<link
+<<<<<<< HEAD
+			href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+=======
 			href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap"
+>>>>>>> 5f4bc8d5eea5dc5da665a8adf0af92dbee8c6e65
 			rel="stylesheet"
 		/>
 		<title>{title}</title>
@@ -163,6 +169,14 @@ const {
 
 		<script is:inline>
 			(function () {
+<<<<<<< HEAD
+				var path = window.location.pathname || '/';
+				var esPanel = (path.indexOf('/admin') === 0 || path.indexOf('/cliente') === 0 || path.indexOf('/trabajador') === 0) && path.indexOf('/trabajador/perfil') !== 0;
+				var storageKey = esPanel ? 'hilfe-panel-theme' : 'theme';
+				var defaultTheme = esPanel ? 'dark' : 'light';
+				var current = defaultTheme;
+				try { current = localStorage.getItem(storageKey) || defaultTheme; } catch (e) {}
+=======
 				var mensajeLogin = null;
 				try {
 					mensajeLogin = sessionStorage.getItem('hilfe:loginToast');
@@ -185,7 +199,15 @@ const {
 
 				var current = 'light';
 				try { current = localStorage.getItem('theme') || 'light'; } catch (e) {}
+>>>>>>> 5f4bc8d5eea5dc5da665a8adf0af92dbee8c6e65
 				document.documentElement.setAttribute('data-theme', current);
+
+				function syncThemeColorMeta(theme) {
+					var color = theme === 'dark' ? '#090b0e' : '#f5f6f8';
+					document.querySelectorAll('meta[name="theme-color"]').forEach(function (meta) {
+						meta.setAttribute('content', color);
+					});
+				}
 
 				function updateAllThemeIcons(theme) {
 					document.querySelectorAll('.theme-toggle').forEach(function (btn) {
@@ -194,6 +216,7 @@ const {
 						if (light) light.style.display = theme === 'dark' ? 'none' : '';
 						if (dark) dark.style.display = theme === 'dark' ? '' : 'none';
 					});
+					syncThemeColorMeta(theme);
 				}
 
 				updateAllThemeIcons(current);
@@ -207,7 +230,7 @@ const {
 					var next =
 						document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
 					document.documentElement.setAttribute('data-theme', next);
-					try { localStorage.setItem('theme', next); } catch (e) {}
+					try { localStorage.setItem(storageKey, next); } catch (e) {}
 					updateAllThemeIcons(next);
 				}, true);
 			})();

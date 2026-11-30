@@ -1,12 +1,16 @@
 ---
+<<<<<<< HEAD
+import Layout from "../../layouts/Layout.astro";
+import AdminShell from "../../components/AdminShell.astro";
+=======
 import Layout from '../../layouts/Layout.astro';
 import AdminSidebar from '../../components/adminsidebar.astro';
 import AdminTopbar from '../../components/admintopbar.astro';
 import '../../components/styles/adminusuario.css';
 import '../../components/styles/admin-polish.css';
 export const prerender = false;
+>>>>>>> 5f4bc8d5eea5dc5da665a8adf0af92dbee8c6e65
 
-// Antes: @model List<Hilfe.Models.Usuario>. Reemplaza por tu backend.
 interface Usuario {
   Id_Usuario: number;
   Nombre: string;
@@ -18,6 +22,42 @@ interface Usuario {
   Fecha_Registro: string | Date | null;
 }
 
+<<<<<<< HEAD
+const usuarios: Usuario[] = [
+  { Id_Usuario: 1, Nombre: "Laura Gómez", Correo: "laura@correo.com", Id_Rol: 2, Rol: { Nombre_Rol: "Cliente" }, Ubicacion: "Bogotá", Activo: true },
+  { Id_Usuario: 2, Nombre: "Carlos Ruiz", Correo: "carlos@correo.com", Id_Rol: 3, Rol: { Nombre_Rol: "Trabajador" }, Ubicacion: "Medellín", Activo: true },
+  { Id_Usuario: 3, Nombre: "Andrés Peña", Correo: "andres@correo.com", Id_Rol: 2, Rol: null, Ubicacion: "Cali", Activo: false },
+  { Id_Usuario: 4, Nombre: "María Torres", Correo: "maria@correo.com", Id_Rol: 3, Rol: { Nombre_Rol: "Trabajador" }, Ubicacion: "Bogotá", Activo: true },
+];
+---
+
+<Layout title="Usuarios — Panel Administrativo | Hilf'e">
+  <AdminShell
+    title="Usuarios"
+    subtitle="Gestión de cuentas registradas, roles y estado de acceso."
+    active="usuario"
+  >
+    <section class="h-card">
+      <div class="h-card-head">
+        <div>
+          <h2 class="h-title-lg">Todos los usuarios</h2>
+          <p class="h-subtitle">Filtra por rol o estado y edita datos básicos.</p>
+        </div>
+        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+          <div class="h-chips" id="filtroEstadoChipsUsr" role="group" aria-label="Filtrar por estado">
+            <button type="button" class="h-chip active" data-estado="">Todos</button>
+            <button type="button" class="h-chip" data-estado="Activo">Activos</button>
+            <button type="button" class="h-chip" data-estado="Inactivo">Inactivos</button>
+          </div>
+          <select id="filtroRolUsr" class="h-select" style="width:auto;min-width:140px;" aria-label="Filtrar por rol">
+            <option value="">Todos los roles</option>
+            <option value="Cliente">Cliente</option>
+            <option value="Trabajador">Trabajador</option>
+          </select>
+          <div class="h-search-box" style="width:min(100%, 240px);">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+            <input type="search" id="buscarInput" placeholder="Buscar usuario..." class="h-input" onkeyup="buscarUsuario(this.value)" />
+=======
 const usuarios: Usuario[] = [];
 
 const svg = (paths: string, size: number) =>
@@ -110,31 +150,112 @@ const icons = {
           <div class="table-footer">
             <span><strong id="usrTotal">{usuarios.length}</strong> usuarios encontrados</span>
             <span id="usersFilterSummary">Todos los roles</span>
+>>>>>>> 5f4bc8d5eea5dc5da665a8adf0af92dbee8c6e65
           </div>
         </div>
       </div>
-    </div>
-  </div>
 
-  <div id="modalEditar" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:var(--z-modal,2000);align-items:center;justify-content:center;backdrop-filter:blur(4px)">
-    <div style="background:var(--bg-card);border-radius:var(--radius-lg);padding:0;width:420px;box-shadow:var(--shadow-xl);max-height:90vh;display:flex;flex-direction:column">
-      <div style="display:flex;align-items:center;justify-content:space-between;padding:20px 24px 0">
-        <h3 style="font-size:16px;font-weight:700;color:var(--text);margin:0">Editar usuario</h3>
-        <button onclick="cerrarModalUsuario()" style="width:32px;height:32px;border-radius:50%;border:none;background:var(--bg-card-alt);color:var(--text-secondary);cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:18px">&times;</button>
+      <div class="h-table-wrap">
+        <table class="h-table">
+          <thead>
+            <tr>
+              <th style="width:40px;"><input type="checkbox" id="usrCheckAll" class="h-check" aria-label="Seleccionar usuarios visibles" /></th>
+              <th>Usuario</th>
+              <th>Correo</th>
+              <th>Rol</th>
+              <th>Ciudad</th>
+              <th>Estado</th>
+              <th style="text-align:right">Acciones</th>
+            </tr>
+          </thead>
+          <tbody id="usrBody">
+            {usuarios.map((u) => {
+              const rolNombre = u.Rol?.Nombre_Rol ?? "Cliente";
+              return (
+                <tr id={`fila-${u.Id_Usuario}`} data-id={u.Id_Usuario} data-rol={rolNombre} data-estado={u.Activo ? "Activo" : "Inactivo"}>
+                  <td><input type="checkbox" class="h-check js-usr-check" aria-label={`Seleccionar a ${u.Nombre}`} /></td>
+                  <td class="js-nombre">
+                    <div style="display:flex;align-items:center;gap:10px;">
+                      <span class="h-avatar h-avatar-sm">{u.Nombre.charAt(0).toUpperCase()}</span>
+                      <strong style="color:var(--h-text);">{u.Nombre}</strong>
+                    </div>
+                  </td>
+                  <td class="js-correo">{u.Correo}</td>
+                  <td><span class={`h-badge ${u.Id_Rol === 3 ? "h-badge-primary" : "h-badge-info"}`}>{rolNombre}</span></td>
+                  <td class="js-ubic">{u.Ubicacion}</td>
+                  <td class="js-estado"><span class={`h-badge ${u.Activo ? "h-badge-success" : "h-badge-danger"}`}>{u.Activo ? "Activo" : "Inactivo"}</span></td>
+                  <td style="text-align:right;">
+                    <div class="h-row-actions">
+                      <button type="button" class="h-btn h-btn-secondary h-btn-sm js-editar" onclick={`abrirEditarUsuario(${u.Id_Usuario},${JSON.stringify(u.Nombre)},${JSON.stringify(u.Correo)},${JSON.stringify(u.Ubicacion)})`}>
+                        Editar
+                      </button>
+                      <button type="button" class={`h-btn h-btn-sm js-toggle ${u.Activo ? "h-btn-secondary" : "h-btn-success"}`} onclick={`toggleUsuario(${u.Id_Usuario}, this, ${!u.Activo})`}>
+                        {u.Activo ? "Deshabilitar" : "Habilitar"}
+                      </button>
+                      <button type="button" class="h-btn h-btn-outline-danger h-btn-sm" onclick={`eliminarUsuarioPermanente(${u.Id_Usuario}, this)`}>
+                        Eliminar
+                      </button>
+                    </div>
+                  </td>
+                </tr>
+              );
+            })}
+            <tr id="usrVacio" hidden={usuarios.length > 0}>
+              <td colspan="7" style="text-align:center;padding:36px 16px;color:var(--h-text-3);">
+                No hay usuarios que coincidan con la búsqueda.
+              </td>
+            </tr>
+          </tbody>
+        </table>
       </div>
-      <div style="padding:20px 24px">
-        <input type="hidden" id="editId" />
-        <label class="form-label">Nombre</label>
-        <input type="text" id="editNombre" class="form-input" style="margin-bottom:12px" />
-        <label class="form-label">Correo</label>
-        <input type="email" id="editCorreo" class="form-input" style="margin-bottom:12px" />
-        <label class="form-label">Ciudad</label>
-        <input type="text" id="editUbicacion" class="form-input" style="margin-bottom:4px" />
+
+      <div class="h-pagination">
+        <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+          <span id="usrPageLabel" class="h-tabular">Página 1 de 1</span>
+          <span class="h-subtitle" style="font-size:12px;">(<strong id="usrTotal" class="h-tabular">{usuarios.length}</strong> usuarios)</span>
+          <span class="h-badge h-badge-primary" id="usrBulkCount" hidden>0 seleccionados</span>
+        </div>
+        <div class="h-pagination-controls">
+          <button type="button" class="h-page-btn" id="usrPrevPage">Anterior</button>
+          <button type="button" class="h-page-btn" id="usrNextPage">Siguiente</button>
+        </div>
       </div>
-      <div style="display:flex;align-items:center;justify-content:flex-end;gap:8px;padding:16px 24px;border-top:1px solid var(--border)">
-        <button class="btn btn-secondary" onclick="cerrarModalUsuario()">Cancelar</button>
-        <button class="btn btn-primary" onclick="guardarUsuario()">Guardar</button>
+    </section>
+
+    <Fragment slot="modals">
+      <div id="modalEditar" class="h-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modalUsrTitulo" hidden>
+        <div class="h-modal" style="max-width:440px;">
+          <div class="h-modal-head">
+            <h3 id="modalUsrTitulo">Editar usuario</h3>
+            <button type="button" class="h-btn h-btn-ghost h-btn-icon" onclick="cerrarModalUsuario()" aria-label="Cerrar">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+            </button>
+          </div>
+          <div class="h-modal-body" style="display:grid;gap:14px;">
+            <input type="hidden" id="editId" />
+            <div class="h-field">
+              <label class="h-label" for="editNombre">Nombre</label>
+              <input type="text" id="editNombre" class="h-input" />
+            </div>
+            <div class="h-field">
+              <label class="h-label" for="editCorreo">Correo</label>
+              <input type="email" id="editCorreo" class="h-input" />
+            </div>
+            <div class="h-field">
+              <label class="h-label" for="editUbicacion">Ciudad</label>
+              <input type="text" id="editUbicacion" class="h-input" />
+            </div>
+          </div>
+          <div class="h-modal-foot">
+            <button type="button" class="h-btn h-btn-secondary" onclick="cerrarModalUsuario()">Cancelar</button>
+            <button type="button" class="h-btn h-btn-primary" onclick="guardarUsuario()">Guardar cambios</button>
+          </div>
+        </div>
       </div>
+<<<<<<< HEAD
+    </Fragment>
+  </AdminShell>
+=======
     </div>
   </div>
 
@@ -323,4 +444,158 @@ const icons = {
       cargarUsuarios();
     })();
   </script>
+>>>>>>> 5f4bc8d5eea5dc5da665a8adf0af92dbee8c6e65
 </Layout>
+
+<script is:inline>
+  (function () {
+    const body = document.getElementById("usrBody");
+    const vacio = document.getElementById("usrVacio");
+    const total = document.getElementById("usrTotal");
+    const input = document.getElementById("buscarInput");
+    const filtroRol = document.getElementById("filtroRolUsr");
+    const checkAll = document.getElementById("usrCheckAll");
+    const bulkCount = document.getElementById("usrBulkCount");
+    const pageLabel = document.getElementById("usrPageLabel");
+    const prevBtn = document.getElementById("usrPrevPage");
+    const nextBtn = document.getElementById("usrNextPage");
+    const modal = document.getElementById("modalEditar");
+
+    let estadoUsr = "";
+    let paginaActual = 1;
+    const POR_PAGINA = 10;
+
+    function normalizar(s) {
+      return String(s || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+    }
+
+    function actualizarSeleccionUI() {
+      const visibles = Array.from(body.querySelectorAll('tr[id^="fila-"]')).filter((tr) => !tr.hidden);
+      const marcados = Array.from(body.querySelectorAll(".js-usr-check")).filter((cb) => cb.checked).length;
+      if (bulkCount) {
+        bulkCount.textContent = `${marcados} seleccionados`;
+        bulkCount.hidden = marcados === 0;
+      }
+      if (checkAll) {
+        checkAll.checked = visibles.length > 0 && visibles.every((tr) => tr.querySelector(".js-usr-check")?.checked);
+      }
+    }
+
+    function filtrar(texto) {
+      const q = normalizar(texto !== undefined ? texto : input.value).trim();
+      const rol = filtroRol?.value || "";
+      const estado = estadoUsr;
+      const filasMatch = [];
+      body.querySelectorAll('tr[id^="fila-"]').forEach((tr) => {
+        const okTxt = !q || normalizar(tr.textContent).includes(q);
+        const okRol = !rol || tr.dataset.rol === rol;
+        const okEst = !estado || tr.dataset.estado === estado;
+        if (okTxt && okRol && okEst) filasMatch.push(tr);
+        tr.hidden = true;
+      });
+      const totalPaginas = Math.max(1, Math.ceil(filasMatch.length / POR_PAGINA));
+      if (paginaActual > totalPaginas) paginaActual = totalPaginas;
+      const inicio = (paginaActual - 1) * POR_PAGINA;
+      filasMatch.slice(inicio, inicio + POR_PAGINA).forEach((tr) => { tr.hidden = false; });
+
+      vacio.hidden = filasMatch.length > 0;
+      total.textContent = String(filasMatch.length);
+      if (pageLabel) pageLabel.textContent = `Página ${paginaActual} de ${totalPaginas}`;
+      if (prevBtn) prevBtn.disabled = paginaActual <= 1;
+      if (nextBtn) nextBtn.disabled = paginaActual >= totalPaginas;
+      actualizarSeleccionUI();
+    }
+
+    window.buscarUsuario = (v) => { paginaActual = 1; filtrar(v); };
+    filtroRol?.addEventListener("change", () => { paginaActual = 1; filtrar(); });
+    document.getElementById("filtroEstadoChipsUsr")?.addEventListener("click", (e) => {
+      const btn = e.target instanceof Element ? e.target.closest("[data-estado]") : null;
+      if (!btn) return;
+      estadoUsr = btn.dataset.estado || "";
+      document.querySelectorAll("#filtroEstadoChipsUsr .h-chip").forEach((c) => c.classList.remove("active"));
+      btn.classList.add("active");
+      paginaActual = 1;
+      filtrar();
+    });
+    prevBtn?.addEventListener("click", () => { if (paginaActual > 1) { paginaActual--; filtrar(); } });
+    nextBtn?.addEventListener("click", () => { paginaActual++; filtrar(); });
+    checkAll?.addEventListener("change", () => {
+      body.querySelectorAll('tr[id^="fila-"]').forEach((tr) => {
+        if (!tr.hidden) {
+          const cb = tr.querySelector(".js-usr-check");
+          if (cb) cb.checked = checkAll.checked;
+        }
+      });
+      actualizarSeleccionUI();
+    });
+    body.addEventListener("change", (e) => {
+      if (e.target instanceof Element && e.target.classList.contains("js-usr-check")) actualizarSeleccionUI();
+    });
+    filtrar();
+
+    const inicial = new URLSearchParams(location.search).get("buscar");
+    if (inicial) { input.value = inicial; filtrar(inicial); }
+
+    window.abrirEditarUsuario = function (id, nombre, correo, ubicacion) {
+      document.getElementById("editId").value = id;
+      document.getElementById("editNombre").value = nombre;
+      document.getElementById("editCorreo").value = correo;
+      document.getElementById("editUbicacion").value = ubicacion;
+      modal.hidden = false;
+      requestAnimationFrame(() => modal.classList.add("open"));
+      document.getElementById("editNombre").focus();
+    };
+
+    window.cerrarModalUsuario = function () {
+      modal.classList.remove("open");
+      window.setTimeout(() => { modal.hidden = true; }, 220);
+    };
+
+    window.guardarUsuario = function () {
+      const id = document.getElementById("editId").value;
+      const nombre = document.getElementById("editNombre").value.trim();
+      const correo = document.getElementById("editCorreo").value.trim();
+      const ubicacion = document.getElementById("editUbicacion").value.trim();
+      if (!nombre) { window.hilfeToast?.("El nombre no puede estar vacío.", "warning"); document.getElementById("editNombre").focus(); return; }
+
+      const fila = document.getElementById("fila-" + id);
+      fila.querySelector(".js-nombre strong").textContent = nombre;
+      fila.querySelector(".js-nombre .h-avatar").textContent = nombre.charAt(0).toUpperCase();
+      fila.querySelector(".js-correo").textContent = correo;
+      fila.querySelector(".js-ubic").textContent = ubicacion;
+      fila.querySelector(".js-editar").setAttribute(
+        "onclick",
+        `abrirEditarUsuario(${id},${JSON.stringify(nombre)},${JSON.stringify(correo)},${JSON.stringify(ubicacion)})`
+      );
+      window.cerrarModalUsuario();
+      window.hilfeToast?.("Datos de usuario actualizados.", "success");
+    };
+
+    window.toggleUsuario = function (id, btn, activo) {
+      const fila = document.getElementById("fila-" + id);
+      const badge = fila.querySelector(".js-estado .h-badge");
+      badge.className = "h-badge " + (activo ? "h-badge-success" : "h-badge-danger");
+      badge.textContent = activo ? "Activo" : "Inactivo";
+      fila.dataset.estado = activo ? "Activo" : "Inactivo";
+
+      btn.className = "h-btn h-btn-sm js-toggle " + (activo ? "h-btn-secondary" : "h-btn-success");
+      btn.textContent = activo ? "Deshabilitar" : "Habilitar";
+      btn.setAttribute("onclick", `toggleUsuario(${id}, this, ${!activo})`);
+      window.hilfeToast?.(activo ? "Usuario habilitado." : "Usuario deshabilitado.", "info");
+      filtrar();
+    };
+
+    window.eliminarUsuarioPermanente = async function (id, btn) {
+      const ok = window.hilfeConfirm
+        ? await window.hilfeConfirm({ title: "Eliminar usuario", message: "¿Eliminar este usuario permanentemente? Esta acción no se puede deshacer.", confirmText: "Eliminar", variant: "danger" })
+        : window.confirm("¿Eliminar este usuario permanentemente?");
+      if (!ok) return;
+      btn.closest("tr").remove();
+      filtrar();
+      window.hilfeToast?.("Usuario eliminado de la vista.", "success");
+    };
+
+    modal?.addEventListener("click", (e) => { if (e.target === modal) window.cerrarModalUsuario(); });
+    document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !modal.hidden) window.cerrarModalUsuario(); });
+  })();
+</script>

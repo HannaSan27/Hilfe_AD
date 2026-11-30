@@ -1,0 +1,290 @@
+---
+import Layout from "../../layouts/Layout.astro";
+import AdminShell from "../../components/AdminShell.astro";
+import Skeleton from "../../components/ui/Skeleton.astro";
+---
+
+<Layout title="Trabajadores — Panel Administrativo | Hilf'e">
+  <AdminShell
+    title="Trabajadores"
+    subtitle="Administra, filtra y verifica a los profesionales independientes de la plataforma."
+    active="trabajadores"
+  >
+    <section class="h-card">
+      <div class="h-card-head">
+        <div>
+          <h2 class="h-title-lg">Trabajadores registrados</h2>
+          <p class="h-subtitle">Gestiona el estado de verificación y consulta su calificación.</p>
+        </div>
+
+        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+          <div class="h-chips" id="filtroVerifChips">
+            <button type="button" class="h-chip active" data-verif="">Todos</button>
+            <button type="button" class="h-chip" data-verif="1">Verificados</button>
+            <button type="button" class="h-chip" data-verif="0">Sin verificar</button>
+          </div>
+          <div class="h-search-box" style="width:min(100%, 240px);">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+            <input type="search" id="buscarInput" placeholder="Buscar trabajador..." class="h-input" />
+          </div>
+        </div>
+      </div>
+
+      <div id="trabSkeleton" style="padding:20px 22px;display:grid;gap:10px;">
+        <Skeleton height="46px" />
+        <Skeleton height="46px" />
+        <Skeleton height="46px" />
+      </div>
+
+      <div class="h-table-wrap" id="trabTableWrap" hidden>
+        <table class="h-table">
+          <thead>
+            <tr>
+              <th style="width:40px;"><input type="checkbox" id="trabCheckAll" class="h-check" aria-label="Seleccionar trabajadores visibles" /></th>
+              <th>Trabajador</th>
+              <th>Servicio principal</th>
+              <th>Categoría</th>
+              <th>Ciudad</th>
+              <th>Calificación</th>
+              <th>Verificado</th>
+              <th style="text-align:right">Acciones</th>
+            </tr>
+          </thead>
+          <tbody id="trabBody"></tbody>
+        </table>
+      </div>
+
+      <div class="h-pagination">
+        <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+          <span id="trabPageLabel" class="h-tabular">Página 1 de 1</span>
+          <span class="h-subtitle" style="font-size:12px;">(<strong id="trabTotal" class="h-tabular">0</strong> trabajadores)</span>
+          <span class="h-badge h-badge-primary" id="trabBulkCount" hidden>0 seleccionados</span>
+        </div>
+        <div class="h-pagination-controls" id="trabPagination">
+          <button type="button" class="h-page-btn" id="trabPrevPage">Anterior</button>
+          <button type="button" class="h-page-btn" id="trabNextPage">Siguiente</button>
+        </div>
+      </div>
+    </section>
+  </AdminShell>
+</Layout>
+
+<script is:inline>
+  (function () {
+    const api = "http://127.0.0.1:8000/api";
+    const body = document.getElementById("trabBody");
+    const tableWrap = document.getElementById("trabTableWrap");
+    const skeleton = document.getElementById("trabSkeleton");
+    const totalEl = document.getElementById("trabTotal");
+    const input = document.getElementById("buscarInput");
+    const pageLabel = document.getElementById("trabPageLabel");
+    const prevBtn = document.getElementById("trabPrevPage");
+    const nextBtn = document.getElementById("trabNextPage");
+    const checkAll = document.getElementById("trabCheckAll");
+    const bulkCount = document.getElementById("trabBulkCount");
+
+    let trabajadores = [];
+    let servicios = [];
+    let filtroVerif = "";
+    let paginaActual = 1;
+    const POR_PAGINA = 10;
+    const seleccionados = new Set();
+
+    const normalizar = (s) => String(s || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+    const listaDe = (data) => Array.isArray(data) ? data : (data && Array.isArray(data.value) ? data.value : []);
+    const estaVerificado = (valor) => valor === true || Number(valor) === 1;
+
+    function getFiltrados() {
+      const q = normalizar(input?.value).trim();
+      return trabajadores.filter((w) => {
+        const verif = estaVerificado(w.Verificado);
+        if (filtroVerif === "1" && !verif) return false;
+        if (filtroVerif === "0" && verif) return false;
+        if (q) {
+          const own = servicios.filter((s) => Number(s.Id_Trabajador) === Number(w.Id_Usuario));
+          const text = normalizar(`${w.Nombre} ${w.Ubicacion} ${own.map((s) => `${s.Titulo} ${s.Nombre_Categoria}`).join(" ")}`);
+          if (!text.includes(q)) return false;
+        }
+        return true;
+      });
+    }
+
+    function actualizarSeleccionUI(pagina) {
+      if (bulkCount) {
+        bulkCount.textContent = `${seleccionados.size} seleccionados`;
+        bulkCount.hidden = seleccionados.size === 0;
+      }
+      if (checkAll) {
+        checkAll.checked = pagina.length > 0 && pagina.every((w) => seleccionados.has(String(w.Id_Usuario)));
+      }
+    }
+
+    function renderPagination(total) {
+      const totalPaginas = Math.max(1, Math.ceil(total / POR_PAGINA));
+      if (paginaActual > totalPaginas) paginaActual = totalPaginas;
+      if (pageLabel) pageLabel.textContent = `Página ${paginaActual} de ${totalPaginas}`;
+      if (prevBtn) prevBtn.disabled = paginaActual <= 1;
+      if (nextBtn) nextBtn.disabled = paginaActual >= totalPaginas;
+    }
+
+    prevBtn?.addEventListener("click", () => { if (paginaActual > 1) { paginaActual--; renderTabla(); } });
+    nextBtn?.addEventListener("click", () => { paginaActual++; renderTabla(); });
+
+    async function cambiarVerificacion(worker, btn) {
+      const token = localStorage.getItem("token");
+      let usuario = null;
+      try { usuario = JSON.parse(localStorage.getItem("usuario") || "null"); } catch {}
+      if (!token || Number(usuario?.rol) !== 1) {
+        window.hilfeToast?.("Inicia sesión como administrador para cambiar la verificación.", "warning");
+        return;
+      }
+      btn.disabled = true;
+      try {
+        const response = await fetch(`${api}/trabajadores/${encodeURIComponent(worker.Id_Usuario)}/verificacion`, {
+          method: "PUT",
+          headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
+          body: JSON.stringify({ verificado: !estaVerificado(worker.Verificado) })
+        });
+        const result = await response.json().catch(() => ({}));
+        if (!response.ok) throw new Error(result.mensaje || "No fue posible guardar la verificación.");
+        worker.Verificado = result.Verificado;
+        window.hilfeToast?.(estaVerificado(worker.Verificado) ? "Trabajador verificado." : "Verificación retirada.", "success");
+        renderTabla();
+      } catch (error) {
+        window.hilfeToast?.(error instanceof Error ? error.message : "No fue posible guardar la verificación.", "error");
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    function renderTabla() {
+      if (skeleton) skeleton.hidden = true;
+      if (tableWrap) tableWrap.hidden = false;
+
+      const filtrados = getFiltrados();
+      totalEl.textContent = String(filtrados.length);
+      body.replaceChildren();
+
+      if (!filtrados.length) {
+        body.innerHTML = `<tr><td colspan="8"><div class="h-empty" style="padding:30px 12px;"><h3>Sin trabajadores en esta vista</h3><p>No se encontraron trabajadores con esos filtros.</p></div></td></tr>`;
+        renderPagination(0);
+        actualizarSeleccionUI([]);
+        return;
+      }
+
+      const totalPaginas = Math.max(1, Math.ceil(filtrados.length / POR_PAGINA));
+      if (paginaActual > totalPaginas) paginaActual = totalPaginas;
+      const inicio = (paginaActual - 1) * POR_PAGINA;
+      const pagina = filtrados.slice(inicio, inicio + POR_PAGINA);
+
+      pagina.forEach((worker) => {
+        const idStr = String(worker.Id_Usuario);
+        const ownServices = servicios.filter((s) => Number(s.Id_Trabajador) === Number(worker.Id_Usuario));
+        const mainService = ownServices[0] || {};
+        const totalReviews = ownServices.reduce((sum, s) => sum + (Number(s.Total_Resenas) || 0), 0);
+        const average = totalReviews
+          ? ownServices.reduce((sum, s) => sum + (Number(s.Calificacion_Promedio) || 0) * (Number(s.Total_Resenas) || 0), 0) / totalReviews
+          : 0;
+        const pct = Math.max(0, Math.min(100, Math.round((average / 5) * 100)));
+        const verificado = estaVerificado(worker.Verificado);
+        const nombre = worker.Nombre || "Trabajador";
+
+        const tr = document.createElement("tr");
+        const tdCheck = document.createElement("td");
+        const cb = document.createElement("input");
+        cb.type = "checkbox";
+        cb.className = "h-check";
+        cb.checked = seleccionados.has(idStr);
+        cb.setAttribute("aria-label", `Seleccionar a ${nombre}`);
+        cb.addEventListener("change", () => {
+          if (cb.checked) seleccionados.add(idStr); else seleccionados.delete(idStr);
+          actualizarSeleccionUI(pagina);
+        });
+        tdCheck.appendChild(cb);
+
+        tr.innerHTML = `
+          <td>
+            <div style="display:flex;align-items:center;gap:10px;">
+              <span class="h-avatar h-avatar-sm">${nombre.charAt(0).toUpperCase()}</span>
+              <strong style="color:var(--h-text);">${nombre}</strong>
+            </div>
+          </td>
+          <td>${mainService.Titulo || "Sin servicio"}</td>
+          <td>${mainService.Nombre_Categoria ? `<span class="h-badge h-badge-primary">${mainService.Nombre_Categoria}</span>` : "—"}</td>
+          <td>${worker.Ubicacion || "—"}</td>
+          <td>
+            <div style="display:flex;align-items:center;gap:8px;">
+              <div class="h-prop-bar" style="width:64px;"><span style="width:${pct}%;"></span></div>
+              <span class="h-tabular"><span style="color:var(--h-star);">★</span> ${average.toFixed(1)} <span style="color:var(--h-text-muted);">(${totalReviews})</span></span>
+            </div>
+          </td>
+          <td><span class="h-badge ${verificado ? "h-badge-success" : "h-badge-danger"}">${verificado ? "Verificado" : "Sin verificar"}</span></td>
+        `;
+        tr.prepend(tdCheck);
+
+        const actionTd = document.createElement("td");
+        actionTd.style.textAlign = "right";
+        const wrapAct = document.createElement("div");
+        wrapAct.className = "h-row-actions";
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = `h-btn h-btn-sm ${verificado ? "h-btn-secondary" : "h-btn-success"}`;
+        btn.textContent = verificado ? "Quitar verif." : "Verificar";
+        btn.addEventListener("click", () => cambiarVerificacion(worker, btn));
+        wrapAct.appendChild(btn);
+        actionTd.appendChild(wrapAct);
+        tr.appendChild(actionTd);
+        body.appendChild(tr);
+      });
+
+      renderPagination(filtrados.length);
+      actualizarSeleccionUI(pagina);
+    }
+
+    checkAll?.addEventListener("change", () => {
+      const filtrados = getFiltrados();
+      const inicio = (paginaActual - 1) * POR_PAGINA;
+      const pagina = filtrados.slice(inicio, inicio + POR_PAGINA);
+      pagina.forEach((w) => {
+        const idStr = String(w.Id_Usuario);
+        if (checkAll.checked) seleccionados.add(idStr); else seleccionados.delete(idStr);
+      });
+      renderTabla();
+    });
+
+    window.buscarTrabajador = () => { paginaActual = 1; renderTabla(); };
+    input?.addEventListener("input", () => { paginaActual = 1; renderTabla(); });
+    document.getElementById("filtroVerifChips")?.addEventListener("click", (e) => {
+      const btn = e.target instanceof Element ? e.target.closest("[data-verif]") : null;
+      if (!btn) return;
+      filtroVerif = btn.dataset.verif || "";
+      document.querySelectorAll("#filtroVerifChips .h-chip").forEach((c) => c.classList.remove("active"));
+      btn.classList.add("active");
+      paginaActual = 1;
+      renderTabla();
+    });
+
+    const inicial = new URLSearchParams(location.search).get("buscar");
+    if (inicial && input) input.value = inicial;
+
+    async function cargarTrabajadores() {
+      try {
+        const [workersRes, servicesRes] = await Promise.all([
+          fetch(`${api}/trabajadores`),
+          fetch(`${api}/servicios`).catch(() => null),
+        ]);
+        const workersData = await workersRes.json().catch(() => ({}));
+        if (!workersRes.ok) throw new Error(workersData.mensaje || "No fue posible cargar los trabajadores.");
+        trabajadores = listaDe(workersData);
+        if (servicesRes && servicesRes.ok) servicios = listaDe(await servicesRes.json());
+        renderTabla();
+      } catch (error) {
+        if (skeleton) skeleton.hidden = true;
+        if (tableWrap) tableWrap.hidden = false;
+        body.innerHTML = `<tr><td colspan="8" style="text-align:center;padding:32px;color:var(--h-danger);">${error instanceof Error ? error.message : "Error cargando trabajadores."}</td></tr>`;
+      }
+    }
+
+    cargarTrabajadores();
+  })();
+</script>
