@@ -12,6 +12,7 @@ import solicitudesRoutes from "./Routes/solicitudesRoutes.ts";
 import verificacionesRoutes from "./Routes/verificacionesRoutes.ts";
 import healthRoutes from "./Routes/healthRoutes.ts";
 import chatAyudaRoutes from "./Routes/chatAyudaRoutes.ts";
+import walletRoutes from "./Routes/wallet.routes.ts";
 import { sincronizarDocumentosLegales } from "./Models/legalesModel.ts";
 import { aplicarMigraciones } from "./migrations/runner.ts";
 
@@ -56,6 +57,9 @@ app.use(healthRoutes.allowedMethods());
 app.use(chatAyudaRoutes.routes());
 app.use(chatAyudaRoutes.allowedMethods());
 
+app.use(walletRoutes.routes());
+app.use(walletRoutes.allowedMethods());
+
 try {
   await aplicarMigraciones();
 } catch (e) {
@@ -69,6 +73,11 @@ try {
 }
 
 const puerto = Number(Deno.env.get("PORT")) || 8000;
+<<<<<<< HEAD
+console.log(`Servidor corriendo por el puerto ${puerto}`);
+await app.listen({ port: puerto });
+=======
 const host = Deno.env.get("HOST") || "0.0.0.0";
 console.log(`Servidor corriendo en ${host}:${puerto}`);
 await app.listen({ hostname: host, port: puerto });
+>>>>>>> 2cd37c5597dbe498e135354863d09803c8a91253
