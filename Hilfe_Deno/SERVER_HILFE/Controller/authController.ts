@@ -431,6 +431,14 @@ export async function restablecerContrasena(ctx: Context) {
     return;
   }
 
+  // Validar fortaleza de la nueva contraseña
+  const valPw = validarFortalezaContrasena(nuevaContrasena);
+  if (!valPw.valido) {
+    ctx.response.status = 400;
+    ctx.response.body = { mensaje: valPw.mensaje };
+    return;
+  }
+
   const esValido = verificarCodigoGuardado(correo, codigo);
   if (!esValido) {
     ctx.response.status = 400;

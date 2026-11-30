@@ -2,7 +2,9 @@
 import Layout from "../../layouts/Layout.astro";
 import "../../components/styles/design-system.css";
 import "../../components/styles/auth-premium.css";
+import { DEPARTAMENTOS_COLOMBIA } from "../../lib/colombia";
 const apiBaseConfigurada = (import.meta.env.PUBLIC_API_BASE_URL || "http://127.0.0.1:8000/api").replace(/\/+$/, "");
+const departamentosLista = Object.keys(DEPARTAMENTOS_COLOMBIA);
 ---
 
 <Layout title="Registro de Cliente | Hilf'e Colombia">
@@ -389,20 +391,28 @@ const apiBaseConfigurada = (import.meta.env.PUBLIC_API_BASE_URL || "http://127.0
           </div>
 
           <div class="field-group">
-            <label class="field-label" for="ciudadInput">
-              Ciudad y Departamento <span class="required-dot">*</span>
+            <label class="field-label">
+              Departamento y Ciudad (Colombia) <span class="required-dot">*</span>
             </label>
-            <div class="input-container">
-              <i class="bi bi-geo-alt input-lead-icon"></i>
-              <input
-                type="text"
-                id="ciudadInput"
-                class="field-control"
-                placeholder="Ej. Bogotá D.C. / Medellín, Antioquia"
-                required
-              />
+            <div class="form-grid-2">
+              <div class="input-container">
+                <i class="bi bi-map input-lead-icon"></i>
+                <select id="departamentoSelect" class="field-control" required style="cursor:pointer;" aria-label="Departamento de Colombia">
+                  <option value="">Selecciona un departamento</option>
+                  {departamentosLista.map((depto) => (
+                    <option value={depto}>{depto}</option>
+                  ))}
+                </select>
+              </div>
+              <div class="input-container">
+                <i class="bi bi-geo-alt input-lead-icon"></i>
+                <select id="ciudadSelect" class="field-control" required disabled style="cursor:pointer;" aria-label="Ciudad o municipio">
+                  <option value="">Selecciona primero un departamento</option>
+                </select>
+              </div>
             </div>
             <div class="field-error-msg" id="err-ciudad" style="display:none;"></div>
+            <script type="application/json" id="colombiaData" set:html={JSON.stringify(DEPARTAMENTOS_COLOMBIA)}></script>
           </div>
 
           <!-- ACEPTACIÓN DE DOCUMENTOS LEGALES (COLOMBIA LEY 1581) -->
@@ -881,18 +891,63 @@ const apiBaseConfigurada = (import.meta.env.PUBLIC_API_BASE_URL || "http://127.0
         return valid;
       }
 
+      // Selector en cascada: Departamento -> Ciudad (Colombia)
+      const colombiaDataEl = document.getElementById("colombiaData");
+      const colombiaMap = colombiaDataEl ? JSON.parse(colombiaDataEl.textContent || "{}") : {};
+      const departamentoSelect = document.getElementById("departamentoSelect");
+      const ciudadSelect = document.getElementById("ciudadSelect");
+
+      departamentoSelect?.addEventListener("change", () => {
+        const depto = departamentoSelect.value;
+        ciudadSelect.innerHTML = "";
+        const errCiudad = document.getElementById("err-ciudad");
+        if (errCiudad) errCiudad.style.display = "none";
+
+        if (!depto || !colombiaMap[depto]) {
+          ciudadSelect.disabled = true;
+          const opt = document.createElement("option");
+          opt.value = "";
+          opt.textContent = "Selecciona primero un departamento";
+          ciudadSelect.appendChild(opt);
+          return;
+        }
+
+        const ciudades = colombiaMap[depto];
+        const placeholderOpt = document.createElement("option");
+        placeholderOpt.value = "";
+        placeholderOpt.textContent = "Selecciona una ciudad";
+        ciudadSelect.appendChild(placeholderOpt);
+
+        ciudades.forEach((c) => {
+          const opt = document.createElement("option");
+          opt.value = c;
+          opt.textContent = c;
+          ciudadSelect.appendChild(opt);
+        });
+
+        ciudadSelect.disabled = false;
+        if (ciudades.length === 1) {
+          ciudadSelect.value = ciudades[0];
+        }
+      });
+
       // Validaciones Paso 3
       function validarPaso3() {
         let valid = true;
-        const ciudad = document.getElementById("ciudadInput").value.trim();
+        const depto = departamentoSelect?.value.trim() || "";
+        const ciudad = ciudadSelect?.value.trim() || "";
         const errCiudad = document.getElementById("err-ciudad");
-        if (ciudad.length < 3) {
-          errCiudad.textContent = "Por favor ingresa tu ciudad o municipio.";
+        if (!depto) {
+          errCiudad.textContent = "Por favor selecciona tu departamento.";
+          errCiudad.style.display = "flex";
+          valid = false;
+        } else if (!ciudad) {
+          errCiudad.textContent = "Por favor selecciona tu ciudad o municipio.";
           errCiudad.style.display = "flex";
           valid = false;
         } else {
           errCiudad.style.display = "none";
-          state.ciudad = ciudad;
+          state.ciudad = ciudad === depto ? ciudad : `${ciudad}, ${depto}`;
         }
 
         const chkTerminos = document.getElementById("checkTerminos").checked;
