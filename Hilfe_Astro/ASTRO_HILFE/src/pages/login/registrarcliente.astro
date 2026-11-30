@@ -2,6 +2,9 @@
 import Layout from "../../layouts/Layout.astro";
 import "../../components/styles/design-system.css";
 import "../../components/styles/auth-premium.css";
+import { DEPARTAMENTOS_COLOMBIA } from "../../lib/colombia";
+const apiBaseConfigurada = (import.meta.env.PUBLIC_API_BASE_URL || "http://127.0.0.1:8000/api").replace(/\/+$/, "");
+const departamentosLista = Object.keys(DEPARTAMENTOS_COLOMBIA);
 ---
 
 <Layout title="Registro de Cliente | Hilf'e Colombia">
@@ -12,7 +15,7 @@ import "../../components/styles/auth-premium.css";
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" />
   </Fragment>
 
-  <div class="wizard-page-layout">
+  <div class="wizard-page-layout" data-api-base={apiBaseConfigurada}>
     <!-- BARRA SUPERIOR -->
     <header class="wizard-navbar">
       <a href="/" class="wizard-brand">
@@ -388,20 +391,28 @@ import "../../components/styles/auth-premium.css";
           </div>
 
           <div class="field-group">
-            <label class="field-label" for="ciudadInput">
-              Ciudad y Departamento <span class="required-dot">*</span>
+            <label class="field-label">
+              Departamento y Ciudad (Colombia) <span class="required-dot">*</span>
             </label>
-            <div class="input-container">
-              <i class="bi bi-geo-alt input-lead-icon"></i>
-              <input
-                type="text"
-                id="ciudadInput"
-                class="field-control"
-                placeholder="Ej. Bogotá D.C. / Medellín, Antioquia"
-                required
-              />
+            <div class="form-grid-2">
+              <div class="input-container">
+                <i class="bi bi-map input-lead-icon"></i>
+                <select id="departamentoSelect" class="field-control" required style="cursor:pointer;" aria-label="Departamento de Colombia">
+                  <option value="">Selecciona un departamento</option>
+                  {departamentosLista.map((depto) => (
+                    <option value={depto}>{depto}</option>
+                  ))}
+                </select>
+              </div>
+              <div class="input-container">
+                <i class="bi bi-geo-alt input-lead-icon"></i>
+                <select id="ciudadSelect" class="field-control" required disabled style="cursor:pointer;" aria-label="Ciudad o municipio">
+                  <option value="">Selecciona primero un departamento</option>
+                </select>
+              </div>
             </div>
             <div class="field-error-msg" id="err-ciudad" style="display:none;"></div>
+            <script type="application/json" id="colombiaData" set:html={JSON.stringify(DEPARTAMENTOS_COLOMBIA)}></script>
           </div>
 
           <!-- ACEPTACIÓN DE DOCUMENTOS LEGALES (COLOMBIA LEY 1581) -->
@@ -590,7 +601,7 @@ import "../../components/styles/auth-premium.css";
     (function () {
       let currentStep = 1;
       let formEnviado = false;
-      const apiBase = `${window.location.protocol}//${window.location.hostname}:8000/api`;
+      const apiBase = document.querySelector('.wizard-page-layout')?.dataset.apiBase || "http://127.0.0.1:8000/api";
       async function fetchConTiempoLimite(url, opciones, milisegundos = 20000) {
         const controlador = new AbortController();
         const temporizador = window.setTimeout(() => controlador.abort(), milisegundos);
@@ -880,18 +891,63 @@ import "../../components/styles/auth-premium.css";
         return valid;
       }
 
+      // Selector en cascada: Departamento -> Ciudad (Colombia)
+      const colombiaDataEl = document.getElementById("colombiaData");
+      const colombiaMap = colombiaDataEl ? JSON.parse(colombiaDataEl.textContent || "{}") : {};
+      const departamentoSelect = document.getElementById("departamentoSelect");
+      const ciudadSelect = document.getElementById("ciudadSelect");
+
+      departamentoSelect?.addEventListener("change", () => {
+        const depto = departamentoSelect.value;
+        ciudadSelect.innerHTML = "";
+        const errCiudad = document.getElementById("err-ciudad");
+        if (errCiudad) errCiudad.style.display = "none";
+
+        if (!depto || !colombiaMap[depto]) {
+          ciudadSelect.disabled = true;
+          const opt = document.createElement("option");
+          opt.value = "";
+          opt.textContent = "Selecciona primero un departamento";
+          ciudadSelect.appendChild(opt);
+          return;
+        }
+
+        const ciudades = colombiaMap[depto];
+        const placeholderOpt = document.createElement("option");
+        placeholderOpt.value = "";
+        placeholderOpt.textContent = "Selecciona una ciudad";
+        ciudadSelect.appendChild(placeholderOpt);
+
+        ciudades.forEach((c) => {
+          const opt = document.createElement("option");
+          opt.value = c;
+          opt.textContent = c;
+          ciudadSelect.appendChild(opt);
+        });
+
+        ciudadSelect.disabled = false;
+        if (ciudades.length === 1) {
+          ciudadSelect.value = ciudades[0];
+        }
+      });
+
       // Validaciones Paso 3
       function validarPaso3() {
         let valid = true;
-        const ciudad = document.getElementById("ciudadInput").value.trim();
+        const depto = departamentoSelect?.value.trim() || "";
+        const ciudad = ciudadSelect?.value.trim() || "";
         const errCiudad = document.getElementById("err-ciudad");
-        if (ciudad.length < 3) {
-          errCiudad.textContent = "Por favor ingresa tu ciudad o municipio.";
+        if (!depto) {
+          errCiudad.textContent = "Por favor selecciona tu departamento.";
+          errCiudad.style.display = "flex";
+          valid = false;
+        } else if (!ciudad) {
+          errCiudad.textContent = "Por favor selecciona tu ciudad o municipio.";
           errCiudad.style.display = "flex";
           valid = false;
         } else {
           errCiudad.style.display = "none";
-          state.ciudad = ciudad;
+          state.ciudad = ciudad === depto ? ciudad : `${ciudad}, ${depto}`;
         }
 
         const chkTerminos = document.getElementById("checkTerminos").checked;
@@ -1012,17 +1068,27 @@ import "../../components/styles/auth-premium.css";
           }
 
           if (registroConGoogle) sessionStorage.removeItem("googlePendiente");
-          localStorage.setItem("token", data.token);
-          localStorage.setItem("usuario", JSON.stringify(data.usuario || {
-            id: data.idUsuario,
-            nombre: payload.nombre,
-            correo: payload.correo,
-            rol: 3,
-          }));
+          // Registro crea la cuenta en Deno; abrir también la sesión de Astro para
+          // que el panel y la billetera tengan la misma identidad autenticada.
+          const sesionRes = await fetch("/api/auth/login", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            credentials: "same-origin",
+            body: JSON.stringify({ correo: payload.correo, contrasena: payload.contrasena }),
+          }).catch(() => null);
+          const sesion = sesionRes?.ok ? await sesionRes.json().catch(() => null) : null;
+          if (!sesion?.ok || !sesion.token || !sesion.usuario) {
+            // El registro quedó guardado en el servidor, pero no se debe entrar
+            // al panel con un JWT sin la cookie de sesión que usa Astro.
+            window.location.assign(`/login/login?registroExitoso=1&correoRecordado=${encodeURIComponent(payload.correo)}`);
+            return;
+          }
+          localStorage.setItem("token", sesion.token);
+          localStorage.setItem("usuario", JSON.stringify(sesion.usuario));
           window.location.assign("/cliente");
         } catch (error) {
           generalErrorText.textContent = error instanceof TypeError
-            ? "No se pudo conectar con la API de Hilf'e en el puerto 8000. Inicia el servidor Deno y verifica que XAMPP MySQL siga activo."
+            ? `No se pudo conectar con la API (${apiBase}). Verifica que Deno esté activo, que MySQL esté iniciado y que la API permita solicitudes desde este origen.`
             : error.message || "No fue posible completar el registro.";
           generalErrorAlert.style.display = "flex";
           window.scrollTo({ top: 0, behavior: "smooth" });

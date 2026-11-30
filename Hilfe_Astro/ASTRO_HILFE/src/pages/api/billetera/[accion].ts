@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 ---
 import Layout from "../layouts/Layout.astro";
 import { obtenerBilletera, obtenerPendientesPago } from "../lib/billetera";
@@ -8,6 +9,35 @@ export const prerender = false;
 
 const usuarioId = getUsuarioId(Astro.cookies);
 if (!usuarioId) return Astro.redirect("/login/login");
+=======
+import type { APIRoute } from 'astro';
+import type { RowDataPacket } from 'mysql2';
+import { getUsuarioId } from '../../../lib/sesion';
+import { pool } from '../../../lib/db';
+import {
+  recargar,
+  retirar,
+  pagarSolicitud,
+  cancelarSolicitud,
+} from '../../../lib/billetera';
+
+export const prerender = false;
+
+const STATUS: Record<string, number> = {
+  NO_SESION: 401,
+  NO_AUTORIZADO: 403,
+  NO_EXISTE: 404,
+  YA_PAGADA: 409,
+  YA_CANCELADA: 409,
+  NO_PAGABLE: 409,
+  MONTO_INVALIDO: 400,
+  SALDO_INSUFICIENTE: 400,
+  BANCO_INVALIDO: 400,
+  NO_CANCELABLE: 409,
+  DESTINO_INVALIDO: 400,
+  RECARGA_NO_PERMITIDA: 403,
+};
+>>>>>>> 2cd37c5597dbe498e135354863d09803c8a91253
 
 const { saldo, movimientos: filas } = await obtenerBilletera(usuarioId, 10);
 const pendientes = await obtenerPendientesPago(usuarioId);
@@ -537,6 +567,7 @@ document.getElementById("code-ok")?.addEventListener("click", async () => {
     const body: any = { monto: montoActual, banco: bancoActual, codigo };
     if (cuentaInput.value) body.ultimos = cuentaInput.value;
 
+<<<<<<< HEAD
     const res = await fetch("/api/billetera/retirar", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
@@ -551,6 +582,41 @@ document.getElementById("code-ok")?.addEventListener("click", async () => {
       btn.disabled = false;
       btn.textContent = "Confirmar";
       return;
+=======
+    switch (params.accion) {
+      case 'recargar':
+        {
+          const [usuarios] = await pool.query<RowDataPacket[]>(
+            'SELECT Id_Rol FROM usuarios WHERE Id_Usuario = ? LIMIT 1', [uid]
+          );
+          if (Number(usuarios[0]?.Id_Rol) === 1) throw new Error('RECARGA_NO_PERMITIDA');
+        }
+        res = await recargar(
+          uid,
+          Number(body.monto),
+          String(body.banco ?? '')
+        );
+        break;
+
+      case 'retirar':
+        res = await retirar(
+          uid,
+          Number(body.monto),
+          String(body.destino ?? '')
+        );
+        break;
+
+      case 'pagar':
+        res = await pagarSolicitud(Number(body.solicitudId), uid);
+        break;
+
+      case 'cancelar':
+        res = await cancelarSolicitud(Number(body.solicitudId), uid);
+        break;
+
+      default:
+        return Response.json({ ok: false, error: 'RUTA_INVALIDA' }, { status: 404 });
+>>>>>>> 2cd37c5597dbe498e135354863d09803c8a91253
     }
 
     cerrarModal();
@@ -561,6 +627,7 @@ document.getElementById("code-ok")?.addEventListener("click", async () => {
     btn.disabled = false;
     btn.textContent = "Confirmar";
   }
+<<<<<<< HEAD
 });
 
 document
@@ -1281,3 +1348,6 @@ if (location.hash === "#historial") abrirHistorial();
   }
 }
 </style>
+=======
+};
+>>>>>>> 2cd37c5597dbe498e135354863d09803c8a91253

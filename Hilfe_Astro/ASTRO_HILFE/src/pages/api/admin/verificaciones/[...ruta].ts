@@ -92,14 +92,67 @@ export const PUT: APIRoute = async ({ params, request, cookies }) => {
   const texto = String(body.notas ?? body.infoRequerida ?? body.motivo ?? '').trim().slice(0, 2000);
   if (def.exigeTexto && !texto) return json({ mensaje: 'Debes escribir la observación.' }, 400);
 
-  // El nombre de columna viene de una lista fija, no del usuario
-  const [r] = await pool.query<ResultSetHeader>(
-    `UPDATE solicitudes_verificacion
-        SET Estado = ?, ${def.campo} = ?, Revisado_Por = ?, Fecha_Revision = NOW()
-      WHERE Id_Solicitud_Verificacion = ?`,
-    [def.estado, texto || null, admin, Number(id)]
-  );
-  if (r.affectedRows === 0) return json({ mensaje: 'Solicitud no encontrada.' }, 404);
+  // La ruta de Astro se usa como BFF para el panel. Aprobación y rechazo pasan
+  // por Deno para guardar la decisión y enviar el correo correspondiente.
+  if (accion === 'aprobar' || accion === 'rechazar') {
+    const authorization = request.headers.get('authorization');
+    if (!authorization?.startsWith('Bearer ')) {
+      return json({ mensaje: 'La sesión del administrador venció. Inicia sesión otra vez.' }, 401);
+    }
 
-  return json({ ok: true, mensaje: def.msg });
+    const apiBase = (import.meta.env.PUBLIC_API_BASE_URL || 'http://127.0.0.1:8000/api').replace(/\/+$/, '');
+    try {
+      const respuesta = await fetch(`${apiBase}/admin/verificaciones/${id}/${accion}`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json', Authorization: authorization },
+        body: JSON.stringify(accion === 'rechazar' ? { motivo: texto } : { notas: texto }),
+      });
+      const resultado = await respuesta.json().catch(() => ({}));
+      return json(resultado, respuesta.status);
+    } catch (error) {
+      console.error('No se pudo conectar con el servicio de decisión y correo:', error);
+      return json({ mensaje: 'No se pudo conectar con el servidor de verificación. La decisión no fue registrada; intenta de nuevo.' }, 503);
+    }
+  }
+
+  // La decisión y el estado de la cuenta deben cambiar juntos. Si solo se
+  // actualiza la solicitud, el panel la muestra aprobada pero el usuario queda
+  // bloqueado como pendiente en el resto de la plataforma.
+  const conn = await pool.getConnection();
+  try {
+    await conn.beginTransaction();
+    const [solicitudes] = await conn.query<RowDataPacket[]>(
+      'SELECT Id_Usuario FROM solicitudes_verificacion WHERE Id_Solicitud_Verificacion = ? FOR UPDATE',
+      [Number(id)]
+    );
+    const solicitud = solicitudes[0];
+    if (!solicitud) {
+      await conn.rollback();
+      return json({ mensaje: 'Solicitud no encontrada.' }, 404);
+    }
+
+    const [r] = await conn.query<ResultSetHeader>(
+      `UPDATE solicitudes_verificacion
+          SET Estado = ?, ${def.campo} = ?, Revisado_Por = ?, Fecha_Revision = NOW()
+        WHERE Id_Solicitud_Verificacion = ?`,
+      [def.estado, texto || null, admin, Number(id)]
+    );
+    if (r.affectedRows === 0) {
+      await conn.rollback();
+      return json({ mensaje: 'Solicitud no encontrada.' }, 404);
+    }
+
+    await conn.query(
+      `UPDATE usuarios SET Verificado = ?, Estado_Verificacion = ? WHERE Id_Usuario = ?`,
+      [def.estado === 'aprobado' ? 1 : 0, def.estado, solicitud.Id_Usuario]
+    );
+    await conn.commit();
+    return json({ ok: true, mensaje: def.msg });
+  } catch (error) {
+    await conn.rollback().catch(() => {});
+    console.error('No se pudo guardar la decisión de verificación:', error);
+    return json({ mensaje: 'No se pudo guardar la decisión. Intenta de nuevo.' }, 500);
+  } finally {
+    conn.release();
+  }
 };
