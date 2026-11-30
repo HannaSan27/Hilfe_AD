@@ -1,7 +1,32 @@
 ---
+<<<<<<< HEAD
 import Layout from "../../layouts/Layout.astro";
 import AdminShell from "../../components/AdminShell.astro";
 import Skeleton from "../../components/ui/Skeleton.astro";
+=======
+import Layout from '../../layouts/Layout.astro';
+import UserMenu from '../../components/UserMenu.astro';
+import BotonBilletera from '../../components/BotonBilletera.astro';
+import '../../components/styles/admin.css';
+import '../../components/styles/admin-polish.css';
+
+interface DashboardCard {
+  icon: string;
+  color: string;
+  id?: string;
+  value?: string;
+  label: string;
+  trend: string;
+}
+
+const cards: DashboardCard[] = [
+  { icon: 'users', color: 'primary', id: 'adminTotalUsuarios', label: 'Usuarios registrados', trend: 'Cuentas de la plataforma' },
+  { icon: 'hard-hat', color: 'success', id: 'adminTotalTrabajadores', label: 'Trabajadores registrados', trend: 'Perfiles de trabajador' },
+  { icon: 'calendar-check', color: 'warning', id: 'adminCitasMes', label: 'Citas este mes', trend: 'Solicitudes por fecha de servicio' },
+  { icon: 'star', color: 'danger', id: 'adminCalificacionPromedio', label: 'Calificación promedio', trend: 'Reseñas registradas' },
+  { icon: 'wallet-cards', color: 'success', value: '—', label: 'Comisión acumulada', trend: 'Calculada desde pagos registrados' },
+];
+>>>>>>> 5f4bc8d5eea5dc5da665a8adf0af92dbee8c6e65
 ---
 
 <Layout title="Dashboard Administrativo — Hilf'e">
@@ -36,6 +61,7 @@ import Skeleton from "../../components/ui/Skeleton.astro";
         </div>
       </div>
 
+<<<<<<< HEAD
       <!-- Gráfica de línea animada con tooltip interactivo -->
       <div class="adm-line-chart-wrap" id="admLineChartWrap">
         <div class="adm-line-tooltip" id="admLineTooltip" hidden></div>
@@ -54,6 +80,33 @@ import Skeleton from "../../components/ui/Skeleton.astro";
           <button type="button" class="h-chip" data-tbl-filter="curso">En curso</button>
           <button type="button" class="h-chip" data-tbl-filter="finalizado">Finalizadas</button>
         </div>
+=======
+      <span class="sidebar-label">General</span>
+      <a href="/admin/admin" class="sidebar-item active">
+        <i data-lucide="layout-dashboard"></i> Dashboard
+      </a>
+      <a href="/admin/verificaciones" class="sidebar-item">
+        <i data-lucide="shield-check"></i> Verificaciones
+        <span class="admin-verification-alert" id="adminVerificationAlert" title="Solicitudes pendientes de revisión" aria-label="Solicitudes pendientes de revisión">
+          <i data-lucide="bell" aria-hidden="true"></i>
+          <span id="adminVerificationCount" aria-live="polite">0</span>
+        </span>
+      </a>
+      <a href="/admin/usuario" class="sidebar-item">
+        <i data-lucide="users"></i> Usuarios
+      </a>
+
+      <span class="sidebar-label">Plataforma</span>
+      <a href="/admin/citas" class="sidebar-item">
+        <i data-lucide="calendar-check"></i> Citas
+      </a>
+      <a href="/admin/categoria" class="sidebar-item">
+        <i data-lucide="tag"></i> Categorías
+      </a>
+      <a href="/billetera" class="sidebar-item">
+        <i data-lucide="wallet-cards"></i> Billetera
+      </a>
+>>>>>>> 5f4bc8d5eea5dc5da665a8adf0af92dbee8c6e65
 
         <div style="display:flex;align-items:center;gap:8px;flex:1;justify-content:flex-end;min-width:200px;">
           <span id="admBulkCount" class="h-badge h-badge-primary" hidden>0 seleccionadas</span>
@@ -64,6 +117,7 @@ import Skeleton from "../../components/ui/Skeleton.astro";
         </div>
       </div>
 
+<<<<<<< HEAD
       <div id="admTableSkeleton" style="padding:18px 20px;display:grid;gap:10px;">
         <Skeleton height="42px" />
         <Skeleton height="42px" />
@@ -165,12 +219,93 @@ import Skeleton from "../../components/ui/Skeleton.astro";
             </div>
             <button type="button" class="h-btn h-btn-ghost h-btn-icon" id="admDrawerClose" aria-label="Cerrar">
               <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+=======
+          <div class="nav-actions">
+            <BotonBilletera />
+            <button type="button" class="theme-toggle" aria-label="Cambiar tema">
+              <svg class="theme-icon-light" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
+              <svg class="theme-icon-dark" style="display:none" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+>>>>>>> 5f4bc8d5eea5dc5da665a8adf0af92dbee8c6e65
             </button>
           </div>
+<<<<<<< HEAD
           <div class="h-modal-body" id="admDrawerBody"></div>
           <div class="h-modal-foot">
             <a href="/admin/citas" class="h-btn h-btn-primary h-btn-sm">Ir a Citas</a>
             <button type="button" class="h-btn h-btn-secondary h-btn-sm" id="admDrawerCancel">Cerrar</button>
+=======
+        </div>
+      </nav>
+
+      <div class="admin-content">
+        <!-- Page header -->
+        <div class="content-header">
+          <h1>Dashboard</h1>
+          <p>Resumen general de la plataforma</p>
+        </div>
+
+        <!-- ====== METRICS GRID ====== -->
+        <div class="stats-grid stagger">
+          {cards.map((c) => (
+            <div class="stat-card">
+              <div class={`stat-card-icon ${c.color}`}>
+                <i data-lucide={c.icon} style="width:22px;height:22px"></i>
+              </div>
+              <div class="stat-card-body">
+                <div class="stat-card-value" id={c.id ?? (c.label === 'Comisión acumulada' ? 'adminComisionTotal' : undefined)}>{c.id ? '—' : c.value}</div>
+                <div class="stat-card-label">{c.label}</div>
+                <div class="stat-card-trend" id={c.label === 'Comisión acumulada' ? 'adminComisionDetalle' : undefined}>{c.trend}</div>
+              </div>
+            </div>
+          ))}
+        </div>
+
+        <!-- ====== BANNER VERIFICACIONES ====== -->
+        <div class="admin-card" style="margin-bottom:1.5rem;background:linear-gradient(135deg, var(--bg-card) 0%, var(--primary-soft) 100%);border:1.5px solid var(--border);">
+          <div style="padding:1.5rem;display:flex;align-items:center;justify-content:space-between;gap:1.5rem;flex-wrap:wrap;">
+            <div style="display:flex;align-items:center;gap:1rem;">
+              <div style="width:48px;height:48px;border-radius:12px;background:var(--primary);color:#fff;display:flex;align-items:center;justify-content:center;font-size:1.5rem;flex-shrink:0;">
+                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>
+              </div>
+              <div>
+                <h3 style="font-size:1.15rem;font-weight:700;color:var(--text);margin-bottom:0.25rem;">
+                  Gestión de Verificación de Identidad
+                </h3>
+                <p style="font-size:0.875rem;color:var(--text-secondary);margin:0;">
+                  Revisa solicitudes de clientes y trabajadores con cotejo manual oficial en la Registraduría Nacional del Estado Civil.
+                </p>
+              </div>
+            </div>
+            <a href="/admin/verificaciones" class="btn btn-primary" style="text-decoration:none;display:inline-flex;align-items:center;gap:8px;">
+              <span>Abrir Verificaciones</span>
+              <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+            </a>
+          </div>
+        </div>
+
+        <!-- ====== RECENT CITAS TABLE ====== -->
+        <div class="admin-card">
+          <div class="admin-card-header">
+            <h3>
+              <i data-lucide="clipboard-list"></i>
+              Citas recientes
+            </h3>
+            <a href="/admin/citas" class="btn btn-secondary btn-sm">Ver todas →</a>
+          </div>
+          <div class="table-wrap">
+            <table class="table">
+              <thead>
+                <tr>
+                  <th>Cliente</th>
+                  <th>Trabajador</th>
+                  <th>Servicio</th>
+                  <th>Fecha</th>
+                  <th>Estado</th>
+                </tr>
+              </thead>
+              <tbody id="adminRecentCitasBody"><tr><td colspan="5">Cargando registros reales…</td></tr></tbody>
+            </table>
+>>>>>>> 5f4bc8d5eea5dc5da665a8adf0af92dbee8c6e65
           </div>
         </div>
       </div>
@@ -180,6 +315,7 @@ import Skeleton from "../../components/ui/Skeleton.astro";
 
 <style is:global>
 
+<<<<<<< HEAD
   .adm-hero-chart-card {
     padding: 22px;
     display: flex;
@@ -205,6 +341,14 @@ import Skeleton from "../../components/ui/Skeleton.astro";
     font-weight: 500;
     color: var(--h-accent-bright);
   }
+=======
+    (function () {
+      const countElement = document.getElementById('adminVerificationCount');
+      const alertElement = document.getElementById('adminVerificationAlert');
+      const commissionElement = document.getElementById('adminComisionTotal');
+      const commissionDetail = document.getElementById('adminComisionDetalle');
+      if (!countElement || !alertElement) return;
+>>>>>>> 5f4bc8d5eea5dc5da665a8adf0af92dbee8c6e65
 
   .adm-line-chart-wrap {
     position: relative;
@@ -367,6 +511,7 @@ import Skeleton from "../../components/ui/Skeleton.astro";
         });
         return { labels, totales, finalizadas };
       }
+<<<<<<< HEAD
       if (range === "anio") {
         const yearNow = new Date().getFullYear();
         const labels = [String(yearNow - 2), String(yearNow - 1), String(yearNow)];
@@ -381,6 +526,94 @@ import Skeleton from "../../components/ui/Skeleton.astro";
           }
         });
         return { labels, totales, finalizadas };
+=======
+      actualizarSolicitudesPendientes();
+      window.setInterval(actualizarSolicitudesPendientes, 60000);
+
+      async function actualizarDashboard() {
+        const body = document.getElementById('adminRecentCitasBody');
+        const valores = {
+          totalUsuarios: 'adminTotalUsuarios',
+          totalTrabajadores: 'adminTotalTrabajadores',
+          citasMes: 'adminCitasMes',
+          califPromedio: 'adminCalificacionPromedio',
+        };
+        const mostrarEstado = (mensaje) => {
+          if (!body) return;
+          const fila = document.createElement('tr');
+          const celda = document.createElement('td');
+          celda.colSpan = 5; celda.textContent = mensaje;
+          fila.appendChild(celda); body.replaceChildren(fila);
+        };
+        try {
+          const response = await fetch('/api/admin/dashboard', { credentials: 'same-origin', cache: 'no-store' });
+          const data = await response.json();
+          if (!response.ok || !data.ok) {
+            if (response.status === 401 || response.status === 403) {
+              mostrarEstado(data.mensaje || 'Solo administración puede consultar estos datos.');
+              return;
+            }
+            throw new Error(data.mensaje || 'No se pudieron cargar los datos reales.');
+          }
+          const formato = (n) => new Intl.NumberFormat('es-CO').format(Number(n) || 0);
+          Object.entries(valores).forEach(([clave, id]) => {
+            const elemento = document.getElementById(id);
+            if (!elemento) return;
+            const valor = data.stats?.[clave];
+            elemento.textContent = clave === 'califPromedio'
+              ? valor == null ? '—' : Number(valor).toFixed(1)
+              : formato(valor);
+          });
+
+          const estados = { confirmada: 'badge-success', pendiente: 'badge-warning', finalizado: 'badge-info', finalizada: 'badge-info', rechazado: 'badge-danger', cancelada: 'badge-danger', trabajo_realizado: 'badge-info', en_progreso: 'badge-info' };
+          const citas = Array.isArray(data.citas) ? data.citas : [];
+          if (!citas.length) { mostrarEstado('Aún no hay citas registradas.'); return; }
+          if (!body) return;
+          const filas = citas.map((cita) => {
+            const fila = document.createElement('tr');
+            const cliente = document.createElement('td'); const nombreCliente = document.createElement('strong'); nombreCliente.textContent = cita.cliente || 'Cliente'; cliente.appendChild(nombreCliente);
+            const trabajador = document.createElement('td'); trabajador.textContent = cita.trabajador || 'Trabajador';
+            const servicio = document.createElement('td'); servicio.textContent = cita.servicio || 'Servicio';
+            const fecha = document.createElement('td');
+            const fechaDato = cita.fecha ? new Date(`${cita.fecha}T00:00:00`) : null;
+            fecha.textContent = fechaDato && !Number.isNaN(fechaDato.getTime()) ? fechaDato.toLocaleDateString('es-CO', { day: '2-digit', month: '2-digit', year: 'numeric' }) : 'Sin fecha';
+            const estado = String(cita.estado || 'pendiente').toLowerCase();
+            const estadoCelda = document.createElement('td'); const badge = document.createElement('span');
+            badge.className = `badge ${estados[estado] || 'badge-neutral'}`; badge.textContent = estado.replaceAll('_', ' '); estadoCelda.appendChild(badge);
+            fila.append(cliente, trabajador, servicio, fecha, estadoCelda);
+            return fila;
+          });
+          body.replaceChildren(...filas);
+        } catch (error) {
+          Object.values(valores).forEach((id) => { const elemento = document.getElementById(id); if (elemento) elemento.textContent = '—'; });
+          mostrarEstado(error instanceof Error && error.message.includes('403') ? 'Esta información solo está disponible para administración.' : 'No se pudieron cargar los registros. Intenta actualizar la página.');
+        }
+      }
+      actualizarDashboard();
+      window.setInterval(actualizarDashboard, 60000);
+
+      async function actualizarComisiones() {
+        if (!commissionElement || !commissionDetail) return;
+        try {
+          const response = await fetch('/api/admin/comisiones', { credentials: 'same-origin', cache: 'no-store' });
+          const data = await response.json();
+          if (!response.ok || !data.ok) throw new Error(data.mensaje || 'No se pudo cargar');
+          const formato = (monto) => new Intl.NumberFormat('es-CO', { style: 'currency', currency: 'COP', maximumFractionDigits: 0 }).format(Number(monto) || 0);
+          commissionElement.textContent = formato(data.comisionTotal);
+          commissionDetail.textContent = `Cliente ${formato(data.comisionCliente)} · Profesional ${formato(data.comisionTrabajador)} · ${data.serviciosConMovimiento} servicios`;
+        } catch {
+          commissionDetail.textContent = 'No se pudo cargar el historial de servicios';
+        }
+      }
+      actualizarComisiones();
+      window.setInterval(actualizarComisiones, 60000);
+    })();
+
+    document.getElementById('cerrarSesionAdmin')?.addEventListener('click', function (event) {
+      if (!window.confirm('¿Estás seguro de que quieres cerrar sesión?')) {
+        event.preventDefault();
+        return;
+>>>>>>> 5f4bc8d5eea5dc5da665a8adf0af92dbee8c6e65
       }
       const totales = new Array(12).fill(0);
       const finalizadas = new Array(12).fill(0);

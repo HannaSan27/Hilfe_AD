@@ -2,8 +2,6 @@
 import Layout from "../../layouts/Layout.astro";
 import "../../components/styles/login.css";
 
-// TODO: cuando conectes tu backend, estos vendrán de tu lógica real de auth
-// (por ahora se leen como query params, ej: /login?error=Credenciales+inválidas)
 const returnUrl = Astro.url.searchParams.get("returnUrl") ?? "";
 const correoRecordado = Astro.url.searchParams.get("correoRecordado") ?? "";
 const error = Astro.url.searchParams.get("error");
@@ -12,9 +10,7 @@ const correoPendiente = Astro.url.searchParams.get("correoPendiente");
 const registroExitoso = Astro.url.searchParams.get("registroExitoso");
 const loginExitoso = Astro.url.searchParams.get("loginExitoso");
 
-// NUEVO: si viene ?vista=registroExitoso se muestra la pantalla completa
-// de "Registro Exitoso" en vez del formulario de login, dentro de este mismo archivo.
-// Ej: /login?vista=registroExitoso
+// Si viene ?vista=registroExitoso se muestra la pantalla de "Registro Exitoso"
 const mostrarRegistroExitoso = Astro.url.searchParams.get("vista") === "registroExitoso";
 
 // Client ID de Google (viene del .env del frontend: PUBLIC_GOOGLE_CLIENT_ID)
@@ -60,8 +56,6 @@ const apiBaseAuth = (import.meta.env.PUBLIC_API_BASE_URL ?? "http://127.0.0.1:80
           <div></div><div></div><div></div><div></div><div></div><div></div>
         </div>
 
-
-
         <div class="shooting-star" style="top:15%;left:55%;animation:shoot1 7s 2s infinite;transform:rotate(50deg);"></div>
         <div class="shooting-star" style="top:28%;left:72%;animation:shoot2 9s 6s infinite;transform:rotate(-35deg);"></div>
         <div class="shooting-star" style="top:10%;left:45%;animation:shoot3 8s 11s infinite;transform:rotate(65deg);"></div>
@@ -97,7 +91,7 @@ const apiBaseAuth = (import.meta.env.PUBLIC_API_BASE_URL ?? "http://127.0.0.1:80
           <div class="form-title">Inicia sesión para continuar</div>
 
           {error && (
-            <div class="msg-toast error">
+            <div class="msg-toast error" id="serverErrorToast">
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg>
               {error}
               {needsVerification && correoPendiente && (
@@ -110,6 +104,18 @@ const apiBaseAuth = (import.meta.env.PUBLIC_API_BASE_URL ?? "http://127.0.0.1:80
               )}
             </div>
           )}
+
+          {/* Inline error toast for AJAX errors (no page reload) */}
+          <div class="msg-toast error" id="loginErrorToast" style="display:none;" role="alert">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg>
+            <span id="loginErrorMsg"></span>
+          </div>
+
+          {/* Lockout countdown toast */}
+          <div class="msg-toast info" id="lockoutToast" style="display:none;" role="status">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+            <span id="lockoutMsg"></span>
+          </div>
 
           {registroExitoso && (
             <div class="msg-toast success">
@@ -125,7 +131,7 @@ const apiBaseAuth = (import.meta.env.PUBLIC_API_BASE_URL ?? "http://127.0.0.1:80
             </div>
           )}
 
-          <form method="post" action="/api/account/login" id="loginForm">
+          <form method="post" id="loginForm">
             {returnUrl && <input type="hidden" name="returnUrl" value={returnUrl} />}
 
             <div class="form-group">
@@ -184,6 +190,24 @@ const apiBaseAuth = (import.meta.env.PUBLIC_API_BASE_URL ?? "http://127.0.0.1:80
   {!mostrarRegistroExitoso && (
     <Fragment>
       <script is:inline>
+        function mostrarAvisoInicioSesion(usuario) {
+          const nombres = { 1: "Administrador", 2: "Trabajador", 3: "Cliente" };
+          const rol = nombres[Number(usuario?.rol)];
+          if (rol) sessionStorage.setItem("hilfe:loginToast", `Has iniciado sesión como ${rol}`);
+        }
+
+        // Al abrir el login no debe quedar nada de una sesión anterior
+        // Preservar datos de lockout de intentos fallidos
+        try {
+          var _lockout = localStorage.getItem("hilfe:loginLockout");
+          var _attempts = localStorage.getItem("hilfe:loginAttempts");
+          var _phase = localStorage.getItem("hilfe:loginPhase");
+          localStorage.clear(); sessionStorage.clear();
+          if (_lockout) localStorage.setItem("hilfe:loginLockout", _lockout);
+          if (_attempts) localStorage.setItem("hilfe:loginAttempts", _attempts);
+          if (_phase) localStorage.setItem("hilfe:loginPhase", _phase);
+        } catch (e) {}
+
         const inputContrasena = document.getElementById("passwordInput");
         const botonVerContrasena = document.querySelector(".toggle-pw");
         botonVerContrasena?.addEventListener("click", () => {
@@ -197,11 +221,6 @@ const apiBaseAuth = (import.meta.env.PUBLIC_API_BASE_URL ?? "http://127.0.0.1:80
           icono?.classList.toggle("bi-eye-slash", !mostrar);
         });
 
-        document.getElementById("loginVerSitio")?.addEventListener("click", () => {
-          localStorage.removeItem("token");
-          localStorage.removeItem("usuario");
-        });
-
         const loginForm = document.getElementById("loginForm");
         const correoLoginInput = document.getElementById("correoInput");
 
@@ -213,72 +232,222 @@ const apiBaseAuth = (import.meta.env.PUBLIC_API_BASE_URL ?? "http://127.0.0.1:80
         window.setTimeout(limpiarAutocompletadoInvalido, 0);
         window.setTimeout(limpiarAutocompletadoInvalido, 250);
 
+        // ===== Login con correo y contraseña (servidor de Astro + base hilfe) =====
+
+        // --- Lockout system ---
+        var LOCKOUT_KEY = "hilfe:loginLockout";
+        var ATTEMPTS_KEY = "hilfe:loginAttempts";
+        var PHASE_KEY = "hilfe:loginPhase"; // "first" or "second"
+
+        var loginErrorToast = document.getElementById("loginErrorToast");
+        var loginErrorMsg = document.getElementById("loginErrorMsg");
+        var lockoutToast = document.getElementById("lockoutToast");
+        var lockoutMsg = document.getElementById("lockoutMsg");
+        var passwordInput = inputContrasena;
+        var loginBtn = document.getElementById("loginBtn");
+
+        function getLockoutData() {
+          try {
+            var d = JSON.parse(localStorage.getItem(LOCKOUT_KEY) || "null");
+            return d;
+          } catch { return null; }
+        }
+
+        function getAttempts() {
+          return parseInt(localStorage.getItem(ATTEMPTS_KEY) || "0", 10);
+        }
+
+        function getPhase() {
+          return localStorage.getItem(PHASE_KEY) || "first";
+        }
+
+        function setAttempts(n) {
+          localStorage.setItem(ATTEMPTS_KEY, String(n));
+        }
+
+        function setPhase(p) {
+          localStorage.setItem(PHASE_KEY, p);
+        }
+
+        function clearLockout() {
+          localStorage.removeItem(LOCKOUT_KEY);
+        }
+
+        function mostrarErrorInline(msg) {
+          // Hide server error if present
+          var srvErr = document.getElementById("serverErrorToast");
+          if (srvErr) srvErr.style.display = "none";
+          loginErrorMsg.textContent = msg;
+          loginErrorToast.style.display = "flex";
+          loginErrorToast.style.animation = "none";
+          loginErrorToast.offsetHeight; // force reflow
+          loginErrorToast.style.animation = "slideDown 0.3s ease";
+        }
+
+        function ocultarErrorInline() {
+          loginErrorToast.style.display = "none";
+        }
+
+        function bloquearInputs(bloqueado) {
+          if (passwordInput) {
+            passwordInput.disabled = bloqueado;
+            if (bloqueado) {
+              passwordInput.value = "";
+              passwordInput.placeholder = "Bloqueado temporalmente";
+            } else {
+              passwordInput.placeholder = "Contraseña";
+            }
+          }
+          if (loginBtn) loginBtn.disabled = bloqueado;
+        }
+
+        var lockoutInterval = null;
+
+        function iniciarCuentaRegresiva(hastaMs) {
+          bloquearInputs(true);
+          ocultarErrorInline();
+          lockoutToast.style.display = "flex";
+
+          function actualizar() {
+            var restante = Math.max(0, hastaMs - Date.now());
+            var segs = Math.ceil(restante / 1000);
+            if (segs <= 0) {
+              clearInterval(lockoutInterval);
+              lockoutInterval = null;
+              lockoutToast.style.display = "none";
+              clearLockout();
+              setAttempts(0);
+              bloquearInputs(false);
+              // If we were in "first" phase, move to "second"
+              if (getPhase() === "first") {
+                setPhase("second");
+              }
+              return;
+            }
+            var mins = Math.floor(segs / 60);
+            var segsRestantes = segs % 60;
+            var tiempoTexto = mins > 0
+              ? mins + ":" + String(segsRestantes).padStart(2, "0")
+              : segs + "s";
+            lockoutMsg.textContent = "Demasiados intentos. Podrás intentarlo en " + tiempoTexto;
+          }
+
+          actualizar();
+          lockoutInterval = setInterval(actualizar, 500);
+        }
+
+        // Check if there's an active lockout on page load
+        (function verificarBloqueoActivo() {
+          var lockout = getLockoutData();
+          if (lockout && lockout.hasta > Date.now()) {
+            iniciarCuentaRegresiva(lockout.hasta);
+          } else if (lockout) {
+            clearLockout();
+            setAttempts(0);
+            if (getPhase() === "first") setPhase("second");
+          }
+        })();
+
         loginForm?.addEventListener("submit", async (event) => {
           event.preventDefault();
+
+          // Check lockout
+          var lockout = getLockoutData();
+          if (lockout && lockout.hasta > Date.now()) {
+            return; // Still locked out
+          }
+
           if (!loginForm.checkValidity()) {
             loginForm.reportValidity();
             return;
           }
 
-          const formData = new FormData(loginForm);
-          const errorUrl = (message) => `/login/login?error=${encodeURIComponent(message)}`;
+          var formData = new FormData(loginForm);
+          var btn = loginBtn;
+          if (btn) btn.disabled = true;
 
           try {
-            const apiBase = document.getElementById("googleBtn")?.dataset.apiBase || "http://127.0.0.1:8000/api";
-            const response = await fetch(`${apiBase}/auth/login`, {
+            var response = await fetch("/api/auth/login", {
               method: "POST",
               headers: { "Content-Type": "application/json" },
+              credentials: "same-origin",
               body: JSON.stringify({
                 correo: formData.get("correo"),
                 contrasena: formData.get("contrasena"),
+                recordar: formData.get("recordarme") === "true",
               }),
             });
 
-            const data = await response.json();
+            var data = await response.json().catch(function() { return {}; });
 
-            if (!response.ok) {
-              const estadosVerificacion = [
-                "CUENTA_PENDIENTE",
-                "CUENTA_EN_REVISION",
-                "CUENTA_REQUIERE_INFO",
-                "CUENTA_RECHAZADO",
-                "CUENTA_RECHAZADA",
-                "CUENTA_NO_HABILITADA",
-              ];
-              if (data.token && data.usuario && estadosVerificacion.includes(data.codigo)) {
-                localStorage.setItem("token", data.token);
-                localStorage.setItem("usuario", JSON.stringify(data.usuario));
-                window.location.assign("/account/verificacion");
+            if (!response.ok || !data.ok) {
+              // Authentication failed
+              var intentos = getAttempts() + 1;
+              setAttempts(intentos);
+
+              var fase = getPhase();
+
+              if (intentos >= 3) {
+                if (fase === "second") {
+                  // Second round of 3 failures: redirect to forgot password
+                  localStorage.removeItem(ATTEMPTS_KEY);
+                  localStorage.removeItem(PHASE_KEY);
+                  localStorage.removeItem(LOCKOUT_KEY);
+                  mostrarErrorInline("Has superado el límite de intentos. Debes recuperar tu contraseña.");
+                  setTimeout(function() {
+                    window.location.assign("/account/forgotpassword");
+                  }, 2000);
+                  return;
+                }
+
+                // First round of 3 failures: lockout 1 minute
+                var hastaMs = Date.now() + 60 * 1000; // 1 minute
+                localStorage.setItem(LOCKOUT_KEY, JSON.stringify({ hasta: hastaMs }));
+                iniciarCuentaRegresiva(hastaMs);
                 return;
               }
-              window.location.assign(errorUrl(data.mensaje || data.error || "No fue posible iniciar sesión."));
+
+              // Show inline error (no page reload!)
+              var intentosRestantes = 3 - intentos;
+              var msgBase = data.mensaje || data.error || "Correo o contraseña incorrectos.";
+              mostrarErrorInline(msgBase + " (" + intentosRestantes + " intento" + (intentosRestantes === 1 ? "" : "s") + " restante" + (intentosRestantes === 1 ? "" : "s") + ")");
+              if (btn) btn.disabled = false;
               return;
             }
 
-            localStorage.setItem("token", data.token);
-            localStorage.setItem("usuario", JSON.stringify(data.usuario));
+            // Success - clear lockout data
+            localStorage.removeItem(ATTEMPTS_KEY);
+            localStorage.removeItem(PHASE_KEY);
+            localStorage.removeItem(LOCKOUT_KEY);
 
-            const rolesValidos = [1, 2, 3];
+            var rolesValidos = [1, 2, 3];
             if (!rolesValidos.includes(Number(data.usuario?.rol))) {
-              window.location.assign(errorUrl("El rol de usuario no es válido."));
+              mostrarErrorInline("El rol de usuario no es válido.");
+              if (btn) btn.disabled = false;
               return;
             }
 
-            window.location.assign("/");
+            // Sesión limpia: nada de la cuenta anterior
+            try { localStorage.clear(); sessionStorage.clear(); } catch (e) {}
+            localStorage.setItem("usuario", JSON.stringify(data.usuario));
+            localStorage.setItem("token", data.token);
+            mostrarAvisoInicioSesion(data.usuario);
+
+            window.location.assign(data.destino || "/");
           } catch {
-            window.location.assign(errorUrl("No se pudo conectar con el servidor."));
+            mostrarErrorInline("No se pudo conectar con el servidor.");
+            if (btn) btn.disabled = false;
           }
         });
 
-        // ===== Iniciar con Google =====
+        // ===== Iniciar con Google (sigue usando el backend externo) =====
         const googleBtn = document.getElementById("googleBtn");
-        const apiBaseGoogle = (googleBtn?.dataset.apiBase || "http://127.0.0.1:8000/api").replace(/\/+$/, "");
-        const destinosGoogle = { 1: "/admin/admin", 2: "/trabajador", 3: "/cliente" };
+        const destinosGoogle = { 1: "/", 2: "/", 3: "/" };
 
         async function manejarGoogle(respuesta) {
           const errorGoogle = (m) => `/login/login?error=${encodeURIComponent(m)}`;
           try {
-            const response = await fetch(`${apiBaseGoogle}/auth/google`, {
+            const response = await fetch("/api/auth/google", {
               method: "POST",
               headers: { "Content-Type": "application/json" },
               body: JSON.stringify({ credential: respuesta.credential }),
@@ -304,10 +473,11 @@ const apiBaseAuth = (import.meta.env.PUBLIC_API_BASE_URL ?? "http://127.0.0.1:80
               return;
             }
 
-            // Cuenta existente: entra directo a su panel
+            // Las cuentas existentes aterrizan en la página principal.
             if (data.existe) {
               localStorage.setItem("token", data.token);
               localStorage.setItem("usuario", JSON.stringify(data.usuario));
+              mostrarAvisoInicioSesion(data.usuario);
               const destino = destinosGoogle[data.usuario?.rol];
               window.location.assign(destino ?? errorGoogle("El rol de usuario no es válido."));
               return;
@@ -385,8 +555,6 @@ const apiBaseAuth = (import.meta.env.PUBLIC_API_BASE_URL ?? "http://127.0.0.1:80
         }, 200);
       </script>
       <script is:inline src="https://accounts.google.com/gsi/client" async defer></script>
-      <script is:inline src="/js/pages/login.js"></script>
-      <script is:inline src="/js/site.js"></script>
     </Fragment>
   )}
 </Layout>

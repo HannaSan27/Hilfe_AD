@@ -1,19 +1,28 @@
 ---
 import './styles/homenav.css';
 import UserMenu from './UserMenu.astro';
+import BotonBilletera from './BotonBilletera.astro';
+
+const rutaActual = Astro.url.pathname.replace(/\/+$/, '') || '/';
+const enCategorias = rutaActual === '/categorias' || rutaActual.startsWith('/categorias/');
+const enProfesionales = rutaActual === '/profesionales' || rutaActual.startsWith('/profesionales/');
 ---
 
 <nav class="navbar-hilfe" id="navbar">
 	<div class="nav-inner">
-		<a href="/" class="logo">
-			<span class="logo" style="font-size: 24px; font-weight: 800"
-				>Hilf<span class="logo-accent" style="color: var(--primary)">'e</span></span
-			>
+		<a href="/" class="logo" aria-label="Hilf'e inicio">
+			<span class="logo-mark" aria-hidden="true">
+				<svg width="24" height="24" viewBox="0 0 32 32" fill="none">
+					<rect width="32" height="32" rx="9" fill="currentColor" />
+					<path d="M16 9v14M9 16h14" stroke="#fff" stroke-width="2.8" stroke-linecap="round" />
+				</svg>
+			</span>
+			<span class="logo-wordmark">Hilf<span class="logo-accent">'e</span></span>
 		</a>
 		<ul class="nav-links">
-			<li><a href="/categorias/">Categorías</a></li>
+			<li><a href="/categorias/" class={enCategorias ? 'active' : undefined} aria-current={enCategorias ? 'page' : undefined}>Categorías</a></li>
+			<li><a href="/profesionales/" class={enProfesionales ? 'active' : undefined} aria-current={enProfesionales ? 'page' : undefined}>Profesionales</a></li>
 			<li><a href="/#como-funciona">Cómo funciona</a></li>
-			<li><a href="/#profesionales">Profesionales</a></li>
 			<li class="nav-has-dropdown">
 				<a href="#" class="nav-dropdown-trigger">Redes</a>
 				<div class="nav-dropdown">
@@ -25,7 +34,7 @@ import UserMenu from './UserMenu.astro';
 						<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z"/></svg>
 						Facebook
 					</a>
-					<a href="https://www.instagram.com/hilfe.soluciones?igsh=MThuamdrcW4xNXFiNQ==" target="_blank" class="nav-dropdown-item">
+					<a href="https://www.instagram.com/hilfe.soluciones?srtk=MXJrdzZwd3Y2N3JkNQ==" target="_blank" class="nav-dropdown-item">
 						<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M12 0C8.74 0 8.333.015 7.053.072 5.775.132 4.905.333 4.14.63c-.789.306-1.459.717-2.126 1.384S.935 3.35.63 4.14C.333 4.905.131 5.775.072 7.053.012 8.333 0 8.74 0 12s.015 3.667.072 4.947c.06 1.277.261 2.148.558 2.913.306.788.717 1.459 1.384 2.126.667.666 1.336 1.079 2.126 1.384.766.296 1.636.499 2.913.558C8.333 23.988 8.74 24 12 24s3.667-.015 4.947-.072c1.277-.06 2.148-.262 2.913-.558.788-.306 1.459-.718 2.126-1.384.666-.667 1.079-1.335 1.384-2.126.296-.765.499-1.636.558-2.913.06-1.28.072-1.687.072-4.947s-.015-3.667-.072-4.947c-.06-1.277-.262-2.149-.558-2.913-.306-.789-.718-1.459-1.384-2.126C21.319 1.347 20.651.935 19.86.63c-.765-.297-1.636-.499-2.913-.558C15.667.012 15.26 0 12 0zm0 2.16c3.203 0 3.585.016 4.85.071 1.17.055 1.805.249 2.227.415.562.217.96.477 1.382.896.419.42.679.819.896 1.381.164.422.36 1.057.413 2.227.057 1.266.07 1.646.07 4.85s-.015 3.585-.074 4.85c-.061 1.17-.256 1.805-.421 2.227-.224.562-.479.96-.899 1.382-.419.419-.824.679-1.38.896-.42.164-1.065.36-2.235.413-1.274.057-1.649.07-4.859.07-3.211 0-3.586-.015-4.859-.074-1.171-.061-1.816-.256-2.236-.421-.569-.224-.96-.479-1.379-.899-.421-.419-.69-.824-.9-1.38-.165-.42-.359-1.065-.42-2.235-.045-1.26-.061-1.649-.061-4.844 0-3.196.016-3.586.061-4.861.061-1.17.255-1.814.42-2.234.21-.57.479-.96.9-1.381.419-.419.81-.689 1.379-.898.42-.166 1.051-.361 2.221-.421 1.275-.045 1.65-.06 4.859-.06l.045.03zm0 3.678a6.162 6.162 0 100 12.324 6.162 6.162 0 100-12.324zM12 16c-2.21 0-4-1.79-4-4s1.79-4 4-4 4 1.79 4 4-1.79 4-4 4zm7.846-10.405a1.441 1.441 0 11-2.882 0 1.441 1.441 0 012.882 0z"/></svg>
 						Instagram
 					</a>
@@ -40,6 +49,7 @@ import UserMenu from './UserMenu.astro';
 			</button>
 			<a href="/login/login" class="btn-login">Iniciar sesión</a>
 			<a href="/login/registrar" class="btn-register">Registrarse</a>
+			<BotonBilletera />
 			<UserMenu variant="nav" />
 		</div>
 		<button class="nav-toggle" id="navToggle" aria-label="Menú">
@@ -48,7 +58,7 @@ import UserMenu from './UserMenu.astro';
 	</div>
 </nav>
 
-<div class="help-chat" id="helpChat">
+<div class="help-chat" id="helpChat" data-api-base={import.meta.env.PUBLIC_API_BASE_URL || 'http://127.0.0.1:8000/api'}>
 	<section class="help-chat-panel" id="helpChatPanel" aria-label="Chat de ayuda" hidden>
 		<header class="help-chat-header">
 			<div><strong>Ayuda Hilf'e</strong><span>Pregúntame lo que necesites</span></div>
@@ -66,7 +76,7 @@ import UserMenu from './UserMenu.astro';
 		<form class="help-chat-form" id="helpChatForm">
 			<label class="sr-only" for="helpChatInput">Escribe tu pregunta</label>
 			<input id="helpChatInput" type="text" placeholder="Escribe tu pregunta…" autocomplete="off" />
-			<button type="submit" aria-label="Enviar pregunta">Enviar</button>
+			<button type="submit" id="helpChatSend" aria-label="Enviar pregunta">Enviar</button>
 		</form>
 	</section>
 	<button type="button" class="help-chat-toggle" id="helpChatToggle" aria-expanded="false" aria-controls="helpChatPanel">
@@ -130,12 +140,15 @@ import UserMenu from './UserMenu.astro';
 		var helpToggle = document.getElementById('helpChatToggle');
 		var helpInput = document.getElementById('helpChatInput');
 		var helpMessages = document.getElementById('helpChatMessages');
+		var helpRoot = document.getElementById('helpChat');
+		var helpSend = document.getElementById('helpChatSend');
 		var temporizadorInactividadAyuda = null;
 		var temporizadorCierreChatAyuda = null;
 		var esperaDecisionInactividad = false;
 		var conversacionFinalizadaAyuda = false;
 		var accionesAyudaActuales = [];
 		var accionesAntesInactividad = [];
+		var procesandoAyuda = false;
 		var bienvenidaChatAyuda = '¡Hola! Puedo responder tus preguntas, buscar profesionales, consultar sus horarios y ayudarte a agendar. ¿Qué necesitas?';
 		function toggleHelpChat(open) {
 			helpPanel.hidden = !open;
@@ -158,7 +171,7 @@ import UserMenu from './UserMenu.astro';
 			if (links) links.classList.remove('open');
 			if (actions) actions.classList.remove('open');
 		});
-		var apiAyuda = 'http://127.0.0.1:8000/api';
+		var apiAyuda = (helpRoot && helpRoot.dataset.apiBase || 'http://127.0.0.1:8000/api').replace(/\/+$/, '');
 		var flujoReserva = null;
 		var busquedaProfesional = null;
 		var historialAyuda = [{ role: 'assistant', content: bienvenidaChatAyuda, reserva: false }];
@@ -171,37 +184,105 @@ import UserMenu from './UserMenu.astro';
 		}
 		function fechaProximoDia(dia) {
 			var fecha = new Date();
-			var diferencia = (dia - fecha.getDay() + 7) % 7 || 7;
+			var diferencia = (dia - fecha.getDay() + 7) % 7;
 			fecha.setDate(fecha.getDate() + diferencia);
 			return [fecha.getFullYear(), String(fecha.getMonth() + 1).padStart(2, '0'), String(fecha.getDate()).padStart(2, '0')].join('-');
 		}
+		function etiquetaDiaConFecha(nombreDia) {
+			var dias = ['domingo', 'lunes', 'martes', 'miercoles', 'jueves', 'viernes', 'sabado'];
+			var dia = normalizarAyuda(nombreDia).trim();
+			var indice = dias.indexOf(dia);
+			if (indice < 0) return String(nombreDia || 'Día');
+			var partes = fechaProximoDia(indice).split('-').map(Number);
+			var meses = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
+			var fecha = new Date(partes[0], partes[1] - 1, partes[2]);
+			return dias[indice] + ' ' + fecha.getDate() + ' de ' + meses[fecha.getMonth()];
+		}
+		function diaDeFechaLocal(fechaTexto) {
+			var partes = String(fechaTexto || '').match(/^(\d{4})-(\d{2})-(\d{2})$/);
+			if (!partes) return -1;
+			var fecha = new Date(Number(partes[1]), Number(partes[2]) - 1, Number(partes[3]));
+			if (fecha.getFullYear() !== Number(partes[1]) || fecha.getMonth() !== Number(partes[2]) - 1 || fecha.getDate() !== Number(partes[3])) return -1;
+			return fecha.getDay();
+		}
+		function analizarFechaAyuda(texto) {
+			var q = normalizarAyuda(texto).trim();
+			var iso = q.match(/\b(\d{4})-(\d{1,2})-(\d{1,2})\b/);
+			var local = q.match(/\b(\d{1,2})[\/](\d{1,2})[\/](\d{4})\b/);
+			var fecha = '';
+			if (iso) fecha = [iso[1], String(iso[2]).padStart(2, '0'), String(iso[3]).padStart(2, '0')].join('-');
+			else if (local) fecha = [local[3], String(local[2]).padStart(2, '0'), String(local[1]).padStart(2, '0')].join('-');
+			else if (/\bpasado manana\b/.test(q)) {
+				var pasadoManana = new Date(); pasadoManana.setDate(pasadoManana.getDate() + 2);
+				fecha = [pasadoManana.getFullYear(), String(pasadoManana.getMonth() + 1).padStart(2, '0'), String(pasadoManana.getDate()).padStart(2, '0')].join('-');
+			} else if (/\bmanana\b/.test(q)) {
+				var manana = new Date(); manana.setDate(manana.getDate() + 1);
+				fecha = [manana.getFullYear(), String(manana.getMonth() + 1).padStart(2, '0'), String(manana.getDate()).padStart(2, '0')].join('-');
+			} else if (/\bhoy\b/.test(q)) {
+				var hoy = new Date();
+				fecha = [hoy.getFullYear(), String(hoy.getMonth() + 1).padStart(2, '0'), String(hoy.getDate()).padStart(2, '0')].join('-');
+			} else {
+				var dia = diaSolicitado(q);
+				if (dia >= 0) fecha = fechaProximoDia(dia);
+			}
+			var indiceDia = diaDeFechaLocal(fecha);
+			if (indiceDia < 0) return null;
+			var dias = ['domingo', 'lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado'];
+			return { fecha: fecha, dia: indiceDia, nombreDia: dias[indiceDia], explicita: Boolean(iso || local) };
+		}
+		function extraerUbicacionAyuda(servicios, texto) {
+			var q = normalizarAyuda(texto);
+			var ubicaciones = Array.from(new Set((servicios || []).map(function (s) { return String(s.Ubicacion || '').trim(); }).filter(Boolean)))
+				.sort(function (a, b) { return b.length - a.length; });
+			for (var i = 0; i < ubicaciones.length; i++) {
+				var ubicacion = normalizarAyuda(ubicaciones[i]);
+				if (ubicacion.length > 2 && q.includes(ubicacion)) return ubicacion;
+			}
+			var tokensQ = q.split(/[^a-z0-9]+/).filter(Boolean);
+			for (var j = 0; j < ubicaciones.length; j++) {
+				var tokensLugar = normalizarAyuda(ubicaciones[j]).split(/[^a-z0-9]+/).filter(function (p) { return p.length > 3; });
+				var tokenCoincidente = tokensLugar.find(function (p) { return tokensQ.includes(p); });
+				if (tokenCoincidente) return tokenCoincidente;
+			}
+			var indicada = q.match(/\b(?:en|de|cerca de)\s+(?:la ciudad de\s+|el municipio de\s+)?([a-z0-9]+(?:\s+[a-z0-9]+){0,2})/);
+			if (indicada) {
+				var partes = indicada[1].split(/\s+/).filter(function (p) { return !/^(el|la|los|las|un|una|para|con|servicio|plomero|plomeria|electricista|aseo|disponible|disponibilidad|lunes|martes|miercoles|jueves|viernes|sabado|domingo)$/.test(p); });
+				if (partes.length) return partes.join(' ');
+			}
+			return '';
+		}
 		async function consultarDisponibilidadChat(pregunta) {
 			var q = normalizarAyuda(pregunta);
-			var dia = diaSolicitado(q);
-			if (dia < 0 || !(/disponib|quien.*(atiende|trabaja|puede|libre)|hay.*profesional|busco.*profesional/.test(q))) return false;
-			var nombresDias = ['domingo', 'lunes', 'martes', 'miercoles', 'jueves', 'viernes', 'sabado'];
-			var fecha = fechaProximoDia(dia);
+			var fechaPedida = analizarFechaAyuda(q);
+			var expresaDisponibilidad = /disponib|horario|quien.*(atiende|trabaja|puede|libre)|hay.*profesional|busco.*profesional/.test(q);
+			if (!fechaPedida || !expresaDisponibilidad) return false;
+			var diaEscrito = diaSolicitado(q);
+			if (fechaPedida.explicita && diaEscrito >= 0 && diaEscrito !== fechaPedida.dia) {
+				addHelpMessage('La fecha ' + fechaPedida.fecha + ' cae ' + fechaPedida.nombreDia + ', no ' + ['domingo', 'lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado'][diaEscrito] + '. Consultaré la disponibilidad para el día que corresponde a la fecha.', 'bot');
+			}
 			try {
 				var respuesta = await fetch(apiAyuda + '/servicios');
 				if (!respuesta.ok) throw new Error();
 				var servicios = await respuesta.json();
 				if (!Array.isArray(servicios)) servicios = servicios.value || [];
-				var stop = /^(quien|esta|estan|disponible|disponibles|para|el|la|los|las|este|esta|proximo|proxima|hay|algun|alguna|profesional|profesionales|trabajador|trabajadores|atiende|trabaja|puede|libre|busco|servicio|servicios|de|en|por|favor|me|pueden|puede|lunes|martes|miercoles|jueves|viernes|sabado|domingo)$/;
-				var terminos = q.replace(/\b(lunes|martes|miercoles|jueves|viernes|sabado|domingo)\b/g, ' ').split(/\s+/).filter(function (p) { return p.length > 2 && !stop.test(p); });
-				if (terminos.length) {
-					var coinciden = servicios.filter(function (s) {
-						var datos = normalizarAyuda([s.Titulo, s.Nombre_Categoria, s.Nombre_Trabajador, s.Ubicacion].join(' '));
-						return terminos.some(function (p) { return datos.includes(p); });
-					});
-					if (coinciden.length) servicios = coinciden;
-				}
+				var ubicacion = extraerUbicacionAyuda(servicios, q);
+				var stop = /^(quien|esta|estan|disponible|disponibles|disponibilidad|horario|horarios|para|el|la|los|las|este|esta|proximo|proxima|hay|algun|alguna|profesional|profesionales|trabajador|trabajadores|atiende|trabaja|puede|libre|busco|servicio|servicios|de|en|por|favor|me|pueden|lunes|martes|miercoles|jueves|viernes|sabado|domingo|hoy|manana|pasado|fecha|dia|del|que|quien|un|una)$/;
+				var sinFecha = q.replace(/\b\d{4}-\d{1,2}-\d{1,2}\b|\b\d{1,2}\/\d{1,2}\/\d{4}\b/g, ' ')
+					.replace(/\b(lunes|martes|miercoles|jueves|viernes|sabado|domingo|hoy|manana|pasado manana)\b/g, ' ');
+				var terminos = sinFecha.split(/[^a-z0-9]+/).filter(function (p) { return p.length > 2 && !stop.test(p) && (!ubicacion || !ubicacion.includes(p)); });
+				servicios = servicios.filter(function (s) {
+					var datosServicio = normalizarAyuda([s.Titulo, s.Nombre_Categoria, s.Nombre_Trabajador].join(' '));
+					var coincideServicio = !terminos.length || terminos.some(function (p) { return datosServicio.includes(p); });
+					var coincideUbicacion = !ubicacion || normalizarAyuda(s.Ubicacion).includes(ubicacion);
+					return coincideServicio && coincideUbicacion;
+				});
 				var respuestaHorarios = await fetch(apiAyuda + '/disponibilidad');
 				if (!respuestaHorarios.ok) throw new Error();
 				var horarios = await respuestaHorarios.json();
 				if (!Array.isArray(horarios)) horarios = horarios.value || [];
 				var resultados = servicios.map(function (s) {
 					var coincidencias = horarios.filter(function (h) {
-						return String(h.Id_Servicio) === String(s.Id_Servicio) && normalizarAyuda(h.Dia_Semana) === nombresDias[dia];
+						return String(h.Id_Servicio) === String(s.Id_Servicio) && normalizarAyuda(h.Dia_Semana) === normalizarAyuda(fechaPedida.nombreDia);
 					});
 					if (!coincidencias.length) return null;
 					return { servicio: s, horas: coincidencias.map(function (h) {
@@ -211,11 +292,11 @@ import UserMenu from './UserMenu.astro';
 				});
 				resultados = resultados.filter(Boolean).slice(0, 6);
 				if (!resultados.length) {
-					addHelpMessage('No encontré servicios con horario publicado para el ' + nombresDias[dia] + ' ' + fecha + (terminos.length ? ' que coincidan con lo que buscas.' : '.') + ' Si me dices qué servicio y ciudad necesitas, puedo afinar la búsqueda.', 'bot');
+					addHelpMessage('No encontré profesionales con horario publicado para el ' + fechaPedida.nombreDia + ' ' + fechaPedida.fecha + (terminos.length ? ' que coincidan con ' + terminos.join(' ') : '') + (ubicacion ? ' en ' + ubicacion : '') + '. Prueba con otra fecha, servicio o ubicación.', 'bot');
 					accionesAyuda([{ label: 'Ver categorías', action: 'categories' }]);
 					return true;
 				}
-				addHelpMessage('Para el ' + nombresDias[dia] + ' ' + fecha + ' encontré estos horarios publicados:\n' + resultados.map(function (r) {
+				addHelpMessage('Para el ' + fechaPedida.nombreDia + ' ' + fechaPedida.fecha + (ubicacion ? ' en ' + ubicacion : '') + ' encontré estos horarios publicados:\n' + resultados.map(function (r) {
 					var s = r.servicio;
 					return '• ' + (s.Nombre_Trabajador || 'Profesional') + ' — ' + (s.Titulo || s.Nombre_Categoria || 'Servicio') + ' (' + (s.Ubicacion || 'ubicación no indicada') + '): ' + r.horas;
 				}).join('\n') + '\n\nEl horario publicado no confirma que cada hora siga libre; la disponibilidad exacta se verifica al enviar la solicitud.', 'bot');
@@ -237,7 +318,7 @@ import UserMenu from './UserMenu.astro';
 			var esperandoCiudadPorContexto = /ciudad|barrio|zona/.test(ultimaRespuesta) && /profesional|servicio|busc/.test(ultimaRespuesta);
 			var stop = /^(quiero|busco|buscar|necesito|necesitamos|un|una|unos|unas|el|la|los|las|de|del|en|por|favor|profesional|profesionales|trabajador|trabajadores|servicio|servicios|alguien|que|me|ayude|ayuda|para|con|tienes|tienen|hay|puedes|puede|como|contactar|contacto|ver|encontrar|ciudad|barrio|zona|esta|estoy|vivo|disponible|disponibles|lunes|martes|miercoles|jueves|viernes|sabado|domingo)$/;
 			var terminos = q.split(/[^a-z0-9]+/).filter(function (p) { return p.length > 2 && !stop.test(p); });
-			var servicioDirecto = /\b(manicure|manicura|peluqueria|plomeria|aseo|limpieza|belleza|electricista|carpinteria|pintura|jardineria|cerrajeria|mudanza|domicilio|mandados)\b/.test(q);
+			var servicioDirecto = /\b(manicure|manicura|peluqueria|plomeros?|plomeria|fontaneros?|fontaneria|fugas?|aseo|limpieza|belleza|electricista|carpinteria|pintura|jardineria|cerrajeria|mudanza|domicilio|mandados)\b/.test(q);
 			var inicioExplicito = /\b(busca|buscar|busco|necesito|quiero|encuentra|encontrar|contactar|ver perfil)\b/.test(q) && /\b(profesional|trabajador|servicio|manicure|manicura|plomer|aseo|belleza|electric|carpinter|pintor|jardin|tecnico)\w*/.test(q);
 			var busquedaDirecta = servicioDirecto && !/[?¿]/.test(pregunta) && terminos.length <= 4;
 			if (!busquedaProfesional && !inicioExplicito && !busquedaDirecta && !esperandoCiudadPorContexto) return false;
@@ -247,15 +328,12 @@ import UserMenu from './UserMenu.astro';
 				if (!respuesta.ok) throw new Error();
 				var servicios = await respuesta.json();
 				if (!Array.isArray(servicios)) servicios = servicios.value || [];
-				var ubicacionConocida = servicios.map(function (s) { return String(s.Ubicacion || '').trim(); }).filter(Boolean).find(function (ubicacion) {
-					var ubicacionNormalizada = normalizarAyuda(ubicacion);
-					return q.includes(ubicacionNormalizada) || ubicacionNormalizada.split(/[^a-z0-9]+/).some(function (parte) { return parte.length > 3 && q.split(/[^a-z0-9]+/).includes(parte); });
-				});
+				var ubicacionConocida = extraerUbicacionAyuda(servicios, q);
 				if (busquedaProfesional && busquedaProfesional.paso === 'ciudad') {
 					busquedaProfesional.ubicacion = ubicacionConocida || pregunta.trim();
 					busquedaProfesional.paso = 'resultados';
 				} else {
-					var terminosServicio = terminos.filter(function (p) { return !ubicacionConocida || !normalizarAyuda(ubicacionConocida).includes(p); });
+					var terminosServicio = terminos.filter(function (p) { return !ubicacionConocida || !ubicacionConocida.includes(p); });
 					var candidatos = terminosServicio.length ? servicios.filter(function (s) {
 						var datos = normalizarAyuda([s.Titulo, s.Nombre_Categoria].join(' '));
 						return terminosServicio.some(function (p) { return datos.includes(p); });
@@ -324,11 +402,24 @@ import UserMenu from './UserMenu.astro';
 					})
 				});
 				var data = await response.json().catch(function () { return {}; });
-				if (!response.ok) throw new Error(data.mensaje || 'No pude consultar al asistente. Inténtalo de nuevo.');
-				return data.respuesta || 'No recibí una respuesta. Inténtalo de nuevo.';
-			} catch (error) {
-				return error && error.message ? error.message : 'No hay conexión con el asistente en este momento.';
+				if (!response.ok) throw new Error(data.mensaje || 'No pude consultar al asistente.');
+				return data.respuesta || respuestaLocalAyuda(pregunta);
+			} catch (_) {
+				return respuestaLocalAyuda(pregunta);
 			}
+		}
+		function respuestaLocalAyuda(pregunta) {
+			var q = normalizarAyuda(pregunta);
+			if (/^(hola|buenas|buenos dias|buenas tardes|buenas noches|hey|que tal)[!.?\s]*$/.test(q)) return '¡Hola! Puedo ayudarte a buscar profesionales, revisar perfiles y horarios o agendar un servicio. ¿Qué necesitas?';
+			if (/calific|resena|estrell/.test(q)) return 'Cuando el servicio aparezca como finalizado, ve a “Mis solicitudes”, abre esa solicitud y envía tu calificación. Cada servicio se puede calificar una sola vez.';
+			if (/billetera|saldo|recarg|abono|pago/.test(q)) return 'Tu saldo y movimientos están en “Mi billetera”. Antes de confirmar una solicitud, revisa el valor del abono y que tengas saldo suficiente.';
+			if (/horario|disponib|fecha|hora/.test(q)) return 'Los horarios publicados aparecen en el perfil del profesional. La hora se vuelve a validar al enviar la solicitud; el horario publicado no garantiza que siga libre.';
+			if (/registr|crear cuenta|cuenta/.test(q)) return 'Pulsa “Registrarse” y elige si quieres contratar como cliente o trabajar como profesional. Completa los datos solicitados para crear la cuenta.';
+			if (/contact|telefono|celular/.test(q)) return 'Abre el perfil del profesional desde “Categorías” o desde los resultados y usa la opción de contacto que aparece allí.';
+			if (/agend|reserv|solicitud|contratar/.test(q)) return 'Elige un servicio y un profesional, selecciona fecha, hora y dirección, y confirma el abono. La solicitud queda pendiente hasta que el profesional la acepte.';
+			if (/profesional|trabajador|servicio|categoria|categorias|buscar|encontrar|plom|fuga|electric|aseo|limpieza/.test(q)) return 'Ve a “Categorías”, busca el servicio que necesitas y abre el perfil de un profesional para revisar precio, experiencia y disponibilidad. Desde allí puedes continuar con la solicitud.';
+			if (/gracias|listo|perfecto/.test(q)) return '¡Con gusto! Si necesitas otra cosa sobre un servicio o tu cuenta, dime y te indico cómo continuar.';
+			return 'Puedo orientarte sobre cómo buscar profesionales, revisar perfiles y horarios, agendar, consultar tu billetera o calificar un trabajo. Cuéntame qué quieres hacer y te indico el siguiente paso.';
 		}
 		function addHelpMessage(text, kind) {
 			var message = document.createElement('div');
@@ -352,7 +443,7 @@ import UserMenu from './UserMenu.astro';
 		function programarTemporizadorInactividad() {
 			window.clearTimeout(temporizadorInactividadAyuda);
 			temporizadorInactividadAyuda = null;
-			if (helpPanel.hidden || esperaDecisionInactividad || conversacionFinalizadaAyuda) return;
+			if (helpPanel.hidden || esperaDecisionInactividad || conversacionFinalizadaAyuda || procesandoAyuda) return;
 			temporizadorInactividadAyuda = window.setTimeout(function () {
 				temporizadorInactividadAyuda = null;
 				esperaDecisionInactividad = true;
@@ -434,6 +525,59 @@ import UserMenu from './UserMenu.astro';
 				addHelpMessage(error.message + ' Puedes abrir “Categorías” y seleccionar “Ver perfil” para agendar desde allí.', 'bot');
 			}
 		}
+		async function seleccionarServicioPorTexto(texto) {
+			if (!flujoReserva) return false;
+			var q = normalizarAyuda(texto)
+				.replace(/\b(plomeros?|plomeria|fontaneros?|fontaneria)\b/g, ' plomer ')
+				.replace(/\b(necesito|quiero|busco|por favor|un|una|el|la|servicio|servicios|agendar|reservar|contratar|con|para)\b/g, ' ')
+				.replace(/\s+/g, ' ').trim();
+			var palabras = q.split(/[^a-z0-9]+/).filter(function (p) { return p.length > 2; });
+			try {
+				var response = await fetch(apiAyuda + '/servicios');
+				if (!response.ok) throw new Error();
+				var catalogo = await response.json(); if (!Array.isArray(catalogo)) catalogo = catalogo.value || [];
+				var ubicacion = extraerUbicacionAyuda(catalogo, normalizarAyuda(texto));
+				if (ubicacion) palabras = palabras.filter(function (p) { return !ubicacion.includes(p); });
+				var serviciosEnUbicacion = catalogo.filter(function (s) { return !ubicacion || normalizarAyuda(s.Ubicacion).includes(ubicacion); });
+				if (ubicacion && !serviciosEnUbicacion.length) {
+					addHelpMessage('No encontré profesionales con ubicación publicada en «' + ubicacion + '». Puedes probar con otra ciudad o elegir una opción de Categorías.', 'bot');
+					accionesAyuda([{ label: 'Ver categorías', action: 'categories' }]);
+					return true;
+				}
+				if (!palabras.length && !ubicacion) {
+					addHelpMessage('Dime qué servicio quieres agendar y, si lo prefieres, en qué ciudad. Por ejemplo: “plomero en Sogamoso”.', 'bot');
+					return true;
+				}
+				var coincidencias = serviciosEnUbicacion.map(function (s) {
+					var datos = normalizarAyuda([s.Titulo, s.Nombre_Categoria, s.Nombre_Trabajador].join(' '));
+					var puntuacion = palabras.reduce(function (total, palabra) { return total + (datos.includes(palabra) ? 1 : 0); }, 0);
+					return { servicio: s, puntuacion: puntuacion };
+				}).filter(function (item) { return !palabras.length || item.puntuacion > 0; })
+					.sort(function (a, b) { return b.puntuacion - a.puntuacion; })
+					.map(function (item) { return item.servicio; }).slice(0, 6);
+				if (!coincidencias.length) {
+					addHelpMessage('No encontré «' + texto.trim() + '»' + (ubicacion ? ' en ' + ubicacion : '') + ' entre los servicios publicados. Prueba con otro servicio o ciudad.', 'bot');
+					return true;
+				}
+				flujoReserva.servicios = coincidencias;
+				if (coincidencias.length === 1) {
+					flujoReserva.servicio = coincidencias[0];
+					flujoReserva.paso = 'horario';
+					accionesAyuda([]);
+					addHelpMessage('Encontré ' + (coincidencias[0].Titulo || coincidencias[0].Nombre_Categoria || 'el servicio') + (coincidencias[0].Nombre_Trabajador ? ' con ' + coincidencias[0].Nombre_Trabajador : '') + (coincidencias[0].Ubicacion ? '. Ubicación publicada: ' + coincidencias[0].Ubicacion : '') + '. Revisaré los horarios publicados.', 'bot');
+					await mostrarDisponibilidadParaAgendar();
+					return true;
+				}
+				flujoReserva.paso = 'servicio';
+				addHelpMessage('Encontré estas opciones' + (ubicacion ? ' en ' + ubicacion : '') + ' para «' + texto.trim() + '». Elige el servicio y profesional con quien quieres agendar:', 'bot');
+				accionesAyuda(coincidencias.map(function (s, i) { return { label: (s.Titulo || s.Nombre_Categoria || 'Servicio') + ' · ' + (s.Nombre_Trabajador || 'Profesional'), action: 'service', value: String(i) }; }));
+				return true;
+			} catch (_) {
+				addHelpMessage('No pude consultar los servicios ahora. Intenta de nuevo o abre “Categorías” para elegir un profesional.', 'bot');
+				accionesAyuda([{ label: 'Ver categorías', action: 'categories' }]);
+				return true;
+			}
+		}
 		async function buscarAlternativas(texto) {
 			var q = normalizarAyuda(texto).replace(/\b(que|otro|otros|otra|otras|profesional|profesionales|trabajador|trabajadores|hay|opcion|opciones|alternativa|alternativas|de|del|la|el|en|para|un|una|mas|busco|quiero|cambiar|dime)\b/g, ' ').replace(/\s+/g, ' ').trim();
 			var palabras = q.split(' ').filter(function (palabra) { return palabra.length > 2; });
@@ -474,7 +618,7 @@ import UserMenu from './UserMenu.astro';
 		function textoHorarioPublicado(horarios) {
 			return horarios.map(function (h) {
 				var inicio = String(h.Hora_Inicio || '').slice(0, 5), fin = String(h.Hora_Fin || '').slice(0, 5);
-				return h.Dia_Semana + ': ' + (String(h.Hora_Fin) === '23:59:59' ? 'todo el día' : inicio + ' a ' + fin);
+				return etiquetaDiaConFecha(h.Dia_Semana) + ': ' + (String(h.Hora_Fin) === '23:59:59' ? 'todo el día' : inicio + ' a ' + fin);
 			});
 		}
 		async function mostrarDisponibilidadParaAgendar() {
@@ -496,7 +640,7 @@ import UserMenu from './UserMenu.astro';
 					return;
 				}
 				flujoReserva.paso = 'fecha';
-				addHelpMessage('Elegiste ' + (servicio.Titulo || 'este servicio') + ' con ' + (servicio.Nombre_Trabajador || 'el profesional') + '. Estos son sus días y horarios publicados:\n• ' + textoHorarioPublicado(horarios).join('\n• ') + '\n\nElige una fecha que corresponda a uno de esos días y escríbela como AAAA-MM-DD (por ejemplo, 2026-10-22).', 'bot');
+				addHelpMessage('Elegiste ' + (servicio.Titulo || 'este servicio') + ' con ' + (servicio.Nombre_Trabajador || 'el profesional') + (servicio.Ubicacion ? ' · ubicación publicada: ' + servicio.Ubicacion : '') + '. Estos son sus días y horarios publicados:\n• ' + textoHorarioPublicado(horarios).join('\n• ') + '\n\nIndica una fecha como AAAA-MM-DD, DD/MM/AAAA o escribe el día (por ejemplo, martes). Te confirmaré qué día de la semana corresponde antes de seguir.', 'bot');
 				accionesAyuda([]);
 			} catch (_) {
 				addHelpMessage('No pude consultar los días y horarios de este profesional ahora. Puedes volver a intentarlo.', 'bot');
@@ -504,7 +648,10 @@ import UserMenu from './UserMenu.astro';
 			}
 		}
 		async function reservarServicio(servicio, fecha, hora, direccion) {
-			var diaNombre = new Intl.DateTimeFormat('es-CO', { weekday: 'long', timeZone: 'UTC' }).format(new Date(fecha + 'T12:00:00Z'));
+			var diaFecha = diaDeFechaLocal(fecha);
+			if (diaFecha < 0) throw new Error('La fecha no es válida. Indícala como AAAA-MM-DD.');
+			var diasNombre = ['domingo', 'lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado'];
+			var diaNombre = diasNombre[diaFecha];
 			var diaNormal = normalizarAyuda(diaNombre);
 			var resDisp = await fetch(apiAyuda + '/disponibilidad?servicio=' + encodeURIComponent(servicio.Id_Servicio));
 			if (!resDisp.ok) throw new Error('No se pudo comprobar el horario publicado.');
@@ -520,10 +667,15 @@ import UserMenu from './UserMenu.astro';
 			var ocupadas = await ocupadasRes.json(); if (!Array.isArray(ocupadas)) ocupadas = ocupadas.value || [];
 			if (ocupadas.some(function (h) { return String(h).slice(0, 5) === hora; })) throw new Error('Esa hora ya está ocupada. Indica otra hora disponible.');
 			flujoReserva.fecha = fecha; flujoReserva.hora = hora; flujoReserva.direccion = direccion;
-			flujoReserva.paso = 'confirmar';
+			flujoReserva.paso = 'abono';
 			var precio = Number(servicio.Precio) || 0;
-			addHelpMessage('Confirma los datos de tu solicitud:\n• Servicio: ' + (servicio.Titulo || 'Servicio') + '\n• Profesional: ' + (servicio.Nombre_Trabajador || 'Profesional') + '\n• Fecha: ' + fecha + ' a las ' + hora + '\n• Dirección: ' + direccion + (precio ? '\n• Precio publicado: $' + precio.toLocaleString('es-CO') : '') + '\n\n¿La envío?', 'bot');
-			accionesAyuda([{ label: 'Sí, enviar solicitud', action: 'confirm' }, { label: 'Cancelar', action: 'cancel' }]);
+			addHelpMessage('Elige el abono para reservar:\n• Servicio: ' + (servicio.Titulo || 'Servicio') + '\n• Profesional: ' + (servicio.Nombre_Trabajador || 'Profesional') + (servicio.Ubicacion ? ' · ' + servicio.Ubicacion : '') + '\n• Fecha: ' + diaNombre + ' ' + fecha + ' a las ' + hora + '\n• Dirección del servicio: ' + direccion + '\n• Precio: $' + precio.toLocaleString('es-CO') + '\n\nPuedes abonar el 25%, 50% o 100%. El cargo incluye 5% de comisión y se descuenta ahora de tu billetera.', 'bot');
+			accionesAyuda([
+				{ label: 'Abonar 25%', action: 'deposit-percent', value: '25' },
+				{ label: 'Abonar 50%', action: 'deposit-percent', value: '50' },
+				{ label: 'Abonar 100%', action: 'deposit-percent', value: '100' },
+				{ label: 'Cancelar', action: 'cancel' },
+			]);
 		}
 		async function responderDudaDuranteReserva(pregunta) {
 			var q = normalizarAyuda(pregunta);
@@ -560,6 +712,7 @@ import UserMenu from './UserMenu.astro';
 			if (action === 'login') { window.location.href = '/login/login'; return; }
 			if (action === 'register') { window.location.href = '/login/registrar'; return; }
 			if (action === 'profile') { window.location.href = value; return; }
+			if (action === 'wallet') { window.location.href = '/billetera'; return; }
 			if (action === 'categories') { window.location.href = '/categorias/'; return; }
 			if (action === 'cancel-search') { busquedaProfesional = null; accionesAyuda([]); addHelpMessage('Listo, cancelé la búsqueda.', 'bot'); return; }
 			if (action === 'cancel') { flujoReserva = null; accionesAyuda([{ label: 'Quiero agendar un servicio', action: 'book' }]); addHelpMessage('Listo, cancelé la solicitud. Si quieres, podemos empezar de nuevo.', 'bot'); return; }
@@ -569,20 +722,55 @@ import UserMenu from './UserMenu.astro';
 				flujoReserva.fecha = ''; flujoReserva.hora = ''; flujoReserva.direccion = '';
 				await mostrarDisponibilidadParaAgendar(); return;
 			}
+			if (action === 'deposit-percent' && flujoReserva) {
+				var porcentajeAbono = Number(value);
+				if (![25, 50, 100].includes(porcentajeAbono)) return;
+				flujoReserva.porcentajeAbono = porcentajeAbono;
+				var precioServicio = Number(flujoReserva.servicio.Precio) || 0;
+				var montoAbono = Math.round(precioServicio * porcentajeAbono) / 100;
+				montoAbono = Math.round(montoAbono * 1.05 * 100) / 100;
+				var saldoActual = null;
+				try {
+					var saldoRes = await fetch('/api/billetera/saldo', { credentials: 'same-origin', cache: 'no-store' });
+					var saldoData = await saldoRes.json();
+					if (saldoRes.ok && saldoData.ok) saldoActual = Number(saldoData.saldo) || 0;
+				} catch (_) {}
+				var formatoCOP = function (n) { return '$' + Number(n).toLocaleString('es-CO'); };
+				var detalleAbono = 'Abono seleccionado: ' + porcentajeAbono + '% (' + formatoCOP(montoAbono) + ' con comisión).';
+				if (saldoActual === null) {
+					addHelpMessage(detalleAbono + ' No pude consultar tu billetera; inicia sesión de nuevo y revisa el saldo antes de confirmar.', 'bot');
+					accionesAyuda([{ label: 'Abrir billetera', action: 'wallet' }, { label: 'Abonar 25%', action: 'deposit-percent', value: '25' }, { label: 'Abonar 50%', action: 'deposit-percent', value: '50' }, { label: 'Abonar 100%', action: 'deposit-percent', value: '100' }, { label: 'Cancelar', action: 'cancel' }]);
+					return;
+				}
+				if (saldoActual < montoAbono) {
+					flujoReserva.paso = 'abono';
+					addHelpMessage(detalleAbono + ' Tu saldo disponible es ' + formatoCOP(saldoActual) + '. Te faltan ' + formatoCOP(montoAbono - saldoActual) + '. Recarga la billetera y vuelve a elegir el abono.', 'bot');
+					accionesAyuda([{ label: 'Recargar billetera', action: 'wallet' }, { label: 'Abonar 25%', action: 'deposit-percent', value: '25' }, { label: 'Abonar 50%', action: 'deposit-percent', value: '50' }, { label: 'Abonar 100%', action: 'deposit-percent', value: '100' }, { label: 'Cancelar', action: 'cancel' }]);
+					return;
+				}
+				flujoReserva.paso = 'confirmar';
+				addHelpMessage(detalleAbono + ' Tu saldo disponible es ' + formatoCOP(saldoActual) + '. Al confirmar se descontará el abono y se enviará la solicitud para aprobación del profesional. ¿Continuamos?', 'bot');
+				accionesAyuda([{ label: 'Confirmar y abonar', action: 'confirm' }, { label: 'Abonar 25%', action: 'deposit-percent', value: '25' }, { label: 'Abonar 50%', action: 'deposit-percent', value: '50' }, { label: 'Abonar 100%', action: 'deposit-percent', value: '100' }, { label: 'Cancelar', action: 'cancel' }]);
+				return;
+			}
 			if (action === 'confirm' && flujoReserva) {
 				try {
 					var s = flujoReserva.servicio;
-					var response = await fetch(apiAyuda + '/solicitudes', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({
+					if (![25, 50, 100].includes(Number(flujoReserva.porcentajeAbono))) throw new Error('Elige primero un abono del 25%, 50% o 100%.');
+					var token = localStorage.getItem('token');
+					if (!token || token === 'sesion-activa') throw new Error('Tu sesión venció. Inicia sesión de nuevo antes de enviar la solicitud.');
+					var response = await fetch(apiAyuda + '/solicitudes', { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + token }, body: JSON.stringify({
 						Id_Cliente: flujoReserva.cliente.id, Id_Trabajador: s.Id_Trabajador, Id_Servicio: s.Id_Servicio,
 						Fecha_Servicio: flujoReserva.fecha, Hora_Servicio: flujoReserva.hora, Direccion: flujoReserva.direccion,
 						Telefono: flujoReserva.cliente.telefono || flujoReserva.cliente.Telefono || null,
-						Descripcion_Solicitud: 'Solicitud creada desde el chat de ayuda.'
+						Descripcion_Solicitud: 'Solicitud creada desde el chat de ayuda.',
+						porcentajeAbono: Number(flujoReserva.porcentajeAbono)
 					}) });
 					var result = await response.json().catch(function () { return {}; });
 					if (!response.ok) throw new Error(result.mensaje || result.error || 'No fue posible enviar la solicitud.');
 					flujoReserva = null; accionesAyuda([{ label: 'Ver mis citas', action: 'appointments' }]);
-					addHelpMessage('¡Solicitud enviada! Quedó pendiente de confirmación por el profesional. Puedes consultar su estado en “Mis citas”.', 'bot');
-				} catch (error) { addHelpMessage(error.message, 'bot'); accionesAyuda([{ label: 'Volver a intentar', action: 'confirm' }, { label: 'Cancelar', action: 'cancel' }]); }
+					addHelpMessage('¡Solicitud enviada! ' + (result.mensaje || 'El abono fue descontado de tu billetera.') + ' Quedó pendiente de confirmación por el profesional. Puedes consultar el estado en “Mis citas”.', 'bot');
+				} catch (error) { addHelpMessage(error.message, 'bot'); accionesAyuda([{ label: 'Volver a intentar', action: 'confirm' }, { label: 'Abrir billetera', action: 'wallet' }, { label: 'Cancelar', action: 'cancel' }]); }
 			}
 			if (action === 'appointments') window.location.href = '/cliente/citas/';
 		}
@@ -603,8 +791,12 @@ import UserMenu from './UserMenu.astro';
 					await buscarAlternativas(clean);
 					return;
 				}
+				if (flujoReserva.paso === 'servicio' || flujoReserva.paso === 'elegirAlternativa') {
+					await seleccionarServicioPorTexto(clean);
+					return;
+				}
 				var parecePregunta = /[?¿]/.test(clean) || /^(dime|cuentame|explicame|recomiend|como|que|quien|cuando|donde|por que|puedo|puedes|podrias|quiero saber|necesito saber|haz|cuenta|sabes|ayuda|busco otro)/.test(preguntaNormalizada);
-				var pareceDatoEsperado = flujoReserva.paso === 'fecha' ? /^\d{4}-\d{2}-\d{2}$/.test(clean)
+				var pareceDatoEsperado = flujoReserva.paso === 'fecha' ? Boolean(analizarFechaAyuda(clean))
 					: flujoReserva.paso === 'hora' ? /^([01]\d|2[0-3]):[0-5]\d$/.test(clean)
 					: flujoReserva.paso === 'direccion' ? clean.length >= 5 && !parecePregunta : false;
 				var esPregunta = parecePregunta || /horario|disponib|precio|cuesta|cuanto|funciona|cancel|registr|chiste/.test(preguntaNormalizada);
@@ -614,21 +806,27 @@ import UserMenu from './UserMenu.astro';
 				}
 				try {
 					if (flujoReserva.paso === 'fecha') {
-						if (!/^\d{4}-\d{2}-\d{2}$/.test(clean)) { addHelpMessage(await responderDudaDuranteReserva(clean), 'bot'); return; }
-						var fecha = new Date(clean + 'T12:00:00'); var hoy = new Date();
+						var fechaInterpretada = analizarFechaAyuda(clean);
+						if (!fechaInterpretada) { addHelpMessage('No reconocí esa fecha. Escríbela como AAAA-MM-DD, DD/MM/AAAA o indica un día de la semana.', 'bot'); return; }
+						var fecha = fechaInterpretada.fecha; var hoy = new Date();
 						var fechaLocal = [hoy.getFullYear(), String(hoy.getMonth() + 1).padStart(2, '0'), String(hoy.getDate()).padStart(2, '0')].join('-');
-						if (Number.isNaN(fecha.getTime()) || fecha < new Date(fechaLocal + 'T00:00:00') || fecha.toISOString().slice(0, 10) !== clean) throw new Error('Esa fecha no es válida o ya pasó. Intenta con AAAA-MM-DD.');
-						var diaFecha = normalizarAyuda(new Intl.DateTimeFormat('es-CO', { weekday: 'long', timeZone: 'UTC' }).format(new Date(clean + 'T12:00:00Z')));
+						if (fecha < fechaLocal) throw new Error('Esa fecha ya pasó. Elige una fecha futura.');
+						var diaNombreFecha = fechaInterpretada.nombreDia;
+						var diaMencionado = diaSolicitado(normalizarAyuda(clean));
+						if (fechaInterpretada.explicita && diaMencionado >= 0 && diaMencionado !== fechaInterpretada.dia) {
+							addHelpMessage('Verifiqué la fecha: ' + fecha + ' cae ' + diaNombreFecha + ', no ' + ['domingo', 'lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado'][diaMencionado] + '. Revisaré el horario de ' + diaNombreFecha + '.', 'bot');
+						}
+						var diaFecha = normalizarAyuda(diaNombreFecha);
 						var horariosDia = (flujoReserva.horarios || []).filter(function (h) { return normalizarAyuda(h.Dia_Semana) === diaFecha; });
 						if (!horariosDia.length) {
 							var diasDisponibles = Array.from(new Set((flujoReserva.horarios || []).map(function (h) { return h.Dia_Semana; })));
-							addHelpMessage('Ese día no aparece en el horario publicado por ' + (flujoReserva.servicio.Nombre_Trabajador || 'el profesional') + '. Sus días disponibles son: ' + diasDisponibles.join(', ') + '. Elige otra fecha con formato AAAA-MM-DD.', 'bot');
+							addHelpMessage('La fecha ' + fecha + ' corresponde a ' + diaNombreFecha + ', pero ese día no aparece en el horario publicado por ' + (flujoReserva.servicio.Nombre_Trabajador || 'el profesional') + '. Sus días disponibles son: ' + diasDisponibles.join(', ') + '. Elige otra fecha o escribe uno de esos días.', 'bot');
 							return;
 						}
-						flujoReserva.fecha = clean; flujoReserva.paso = 'hora'; addHelpMessage('Para ' + horariosDia[0].Dia_Semana + ', el horario publicado es: ' + textoHorarioPublicado(horariosDia).join(' y ') + '. ¿A qué hora quieres el servicio? Escríbela como HH:MM.', 'bot');
+						flujoReserva.fecha = fecha; flujoReserva.paso = 'hora'; addHelpMessage('Confirmado: ' + diaNombreFecha + ' ' + fecha + '. El horario publicado es: ' + textoHorarioPublicado(horariosDia).join(' y ') + '. ¿A qué hora quieres el servicio? Escríbela como HH:MM.', 'bot');
 					} else if (flujoReserva.paso === 'hora') {
 						if (!/^([01]\d|2[0-3]):[0-5]\d$/.test(clean)) { addHelpMessage(await responderDudaDuranteReserva(clean), 'bot'); return; }
-						var diaHora = normalizarAyuda(new Intl.DateTimeFormat('es-CO', { weekday: 'long', timeZone: 'UTC' }).format(new Date(flujoReserva.fecha + 'T12:00:00Z')));
+						var diaHora = normalizarAyuda(['domingo', 'lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado'][diaDeFechaLocal(flujoReserva.fecha)]);
 						var rangosHora = (flujoReserva.horarios || []).filter(function (h) { return normalizarAyuda(h.Dia_Semana) === diaHora; });
 						var horaPermitida = rangosHora.some(function (h) {
 							var fin = String(h.Hora_Fin || '').slice(0, 5);
@@ -654,11 +852,35 @@ import UserMenu from './UserMenu.astro';
 			}
 			if (await buscarProfesionalesChat(clean)) return;
 			var answerFinal = await consultarIAChat(clean);
-			window.setTimeout(function () { addHelpMessage(answerFinal, 'bot'); accionesAyuda([{ label: 'Quiero agendar un servicio', action: 'book' }]); }, 200);
+			addHelpMessage(answerFinal, 'bot');
+			accionesAyuda([{ label: 'Quiero agendar un servicio', action: 'book' }]);
+		}
+		async function enviarPreguntaAyuda(question) {
+			if (procesandoAyuda) return;
+			procesandoAyuda = true;
+			helpInput.disabled = true;
+			helpSend.disabled = true;
+			listaAcciones.querySelectorAll('button').forEach(function (button) { button.disabled = true; });
+			var escribiendo = document.createElement('div');
+			escribiendo.className = 'help-chat-message bot help-chat-typing';
+			escribiendo.setAttribute('role', 'status');
+			escribiendo.textContent = 'Estoy revisando tu mensaje…';
+			helpMessages.appendChild(escribiendo);
+			helpMessages.scrollTop = helpMessages.scrollHeight;
+			try { await sendHelpQuestion(question); }
+			catch (_) { addHelpMessage(respuestaLocalAyuda(question), 'bot'); }
+			finally {
+				escribiendo.remove();
+				procesandoAyuda = false;
+				helpInput.disabled = false;
+				helpSend.disabled = false;
+				listaAcciones.querySelectorAll('button').forEach(function (button) { button.disabled = false; });
+				if (!helpPanel.hidden) helpInput.focus();
+			}
 		}
 		document.getElementById('helpChatForm').addEventListener('submit', function (e) {
 			e.preventDefault();
-			sendHelpQuestion(helpInput.value);
+			enviarPreguntaAyuda(helpInput.value);
 			helpInput.value = '';
 		});
 			document.getElementById('helpChatPrompts').addEventListener('click', function (e) {
@@ -668,7 +890,11 @@ import UserMenu from './UserMenu.astro';
 				registrarActividadChat();
 				if (button.dataset.helpAction === 'book') iniciarAgendamiento('');
 				else procesarAccionAyuda(button.dataset.helpAction, button.dataset.helpValue);
-			} else sendHelpQuestion(button.textContent || '');
+			} else enviarPreguntaAyuda(button.textContent || '');
 		});
 	})();
 </script>
+<style is:global>
+  .nav-actions .btn-login[hidden],
+  .nav-actions .btn-register[hidden] { display: none !important; }
+</style>

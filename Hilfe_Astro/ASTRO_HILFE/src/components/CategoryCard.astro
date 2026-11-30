@@ -1,30 +1,44 @@
 ---
+import { getCategoryPalette, getCategoryCssVars } from '../lib/category-palette';
+
 interface Props {
+	id?: number | string;
 	nombre: string;
 	descripcion: string;
-	gradient: string;
-	color: string;
-	delay: string;
+	delay?: string;
 	serviciosCount?: number;
+	href?: string;
 }
 
 const {
+	id,
 	nombre,
 	descripcion,
-	gradient,
-	color,
-	delay,
+	delay = '0s',
 	serviciosCount = 0,
+	href = id ? `/categorias/?categoriaId=${encodeURIComponent(String(id))}` : '/categorias/',
 } = Astro.props;
 
-const iniciales = nombre.slice(0, 2).toUpperCase();
+const palette = getCategoryPalette(nombre, id);
+const cssVars = getCategoryCssVars(nombre, id);
+const swatchTones = [palette.variants[0].accent, palette.variants[2].accent, palette.variants[6].accent];
 ---
 
-<a href="/categorias/" class="category-card" style={`animation-delay:${delay}s`}>
-	<div class="category-icon-wrap" style={`background: ${gradient}; color: ${color};`}>
-		<span>{iniciales}</span>
+<a href={href} class="cat-tile" style={`${cssVars}; animation-delay: ${delay};`}>
+	<div class="cat-tile-top">
+		<div class="cat-tile-icon" aria-hidden="true">
+			<Fragment set:html={palette.iconSvg} />
+		</div>
+		<div class="cat-tile-swatches" aria-hidden="true">
+			{swatchTones.map((tone) => (
+				<i style={`background:${tone};`}></i>
+			))}
+		</div>
 	</div>
-	<h3>{nombre}</h3>
-	<p>{descripcion}</p>
-	<span class="category-count">{serviciosCount} servicios</span>
+	<h3 class="cat-tile-title">{nombre}</h3>
+	<p class="cat-tile-desc">{descripcion}</p>
+	<div class="cat-tile-foot">
+		<span>{serviciosCount} {serviciosCount === 1 ? 'servicio' : 'servicios'}</span>
+		<span class="cat-tile-arrow" aria-hidden="true">→</span>
+	</div>
 </a>

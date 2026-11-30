@@ -1,0 +1,599 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import HomeNav from '../../components/HomeNav.astro';
+import Footer from '../../components/Footer.astro';
+import '../../components/styles/design-system.css';
+import '../../components/styles/worker-cards.css';
+import '../../components/styles/profesionales.css';
+import '../../components/styles/home.css';
+
+import {
+	BASE_CATEGORIES_METADATA,
+	getCategoryCssVars,
+	getCategoryPalette,
+} from '../../lib/category-palette';
+
+const apiBase = (import.meta.env.PUBLIC_API_BASE_URL || 'http://127.0.0.1:8000/api').replace(/\/+$/, '');
+const categoriasBase = BASE_CATEGORIES_METADATA.map((cat) => ({
+	...cat,
+	palette: getCategoryPalette(cat.Nombre_Categoria, cat.Id_Categoria),
+	cssVars: getCategoryCssVars(cat.Nombre_Categoria, cat.Id_Categoria),
+}));
+---
+
+<Layout title="Profesionales — Hilf'e">
+	<HomeNav />
+
+	<main class="pros-page" id="prosPage" data-api-base={apiBase}>
+		<!-- A. Encabezado principal -->
+		<section class="pros-hero" aria-labelledby="prosTitle">
+			<div class="pros-hero-inner">
+				<div class="pros-hero-copy">
+					<span class="pros-eyebrow">
+						<span class="pros-eyebrow-dot" aria-hidden="true"></span>
+						Directorio verificado Hilf'e
+					</span>
+					<h1 id="prosTitle">
+						Profesionales con oficio, criterio e identidad propia
+					</h1>
+					<p>
+						Explora especialistas independientes organizados por especialidad y familia cromática.
+						Compara experiencia, disponibilidad, tarifas transparentes y reseñas reales antes de agendar.
+					</p>
+
+					<form class="pros-search-bar" id="prosSearchForm" role="search">
+						<svg class="pros-search-icon" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+							<circle cx="11" cy="11" r="8"></circle>
+							<line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+						</svg>
+						<input
+							id="prosSearchInput"
+							type="search"
+							placeholder="Busca por nombre, oficio, ciudad o servicio…"
+							autocomplete="off"
+						/>
+						<button type="button" class="pros-search-clear" id="prosSearchClear" aria-label="Limpiar búsqueda" hidden>×</button>
+						<button type="submit" class="pros-search-btn">Explorar</button>
+					</form>
+
+					<div class="pros-quick-cats" id="prosQuickCats" role="group" aria-label="Accesos rápidos por categoría">
+						<button type="button" class="pros-quick-chip is-active" data-cat-id="">
+							<span class="pros-quick-dot" style="--cat-primary: var(--app-blue);" aria-hidden="true"></span>
+							Todos
+						</button>
+						{categoriasBase.map((cat) => (
+							<button
+								type="button"
+								class="pros-quick-chip"
+								data-cat-id={String(cat.Id_Categoria)}
+								style={cat.cssVars}
+							>
+								<span class="pros-quick-dot" aria-hidden="true"></span>
+								{cat.Nombre_Categoria}
+							</button>
+						))}
+					</div>
+				</div>
+
+				<!-- Visual arquitectónico del sistema cromático por categorías -->
+				<aside class="pros-hero-stage" aria-label="Identidad cromática por categoría">
+					<div class="pros-stage-head">
+						<span>Sistema de identidad</span>
+						<strong>5 familias · 50 tonos</strong>
+					</div>
+					<div class="pros-stage-rows" id="prosStageRows">
+						{categoriasBase.map((cat) => (
+							<div class="pros-stage-row" style={cat.cssVars}>
+								<div class="pros-stage-cat">
+									<span class="pros-stage-badge" aria-hidden="true">
+										<Fragment set:html={cat.palette.iconSvg} />
+									</span>
+									<span>{cat.Nombre_Categoria}</span>
+								</div>
+								<div class="pros-stage-spectrum" aria-hidden="true" title={`Variaciones de ${cat.Nombre_Categoria}`}>
+									{[0, 2, 4, 7, 9].map((idx) => (
+										<i style={`background:${cat.palette.variants[idx].accent};`}></i>
+									))}
+								</div>
+							</div>
+						))}
+					</div>
+					<p class="pros-stage-foot">
+						Cada trabajador conserva un matiz estable dentro de la familia visual de su especialidad.
+					</p>
+				</aside>
+			</div>
+		</section>
+
+		<!-- B. Exploración visual de categorías -->
+		<section class="pros-section" aria-labelledby="prosCatsTitle">
+			<div class="pros-section-header">
+				<div>
+					<span class="pros-section-kicker">Explorar por área</span>
+					<h2 id="prosCatsTitle">Categorías disponibles</h2>
+				</div>
+				<span class="pros-section-sub">Selecciona una categoría para filtrar el directorio</span>
+			</div>
+
+			<div class="pros-cats-grid" id="prosCatsGrid">
+				<button
+					type="button"
+					class="cat-tile is-active"
+					data-cat-id=""
+					style="--cat-primary: #2563eb; --cat-primary-deep: #1e40af; --cat-primary-light: #60a5fa; --cat-primary-rgb: 37, 99, 235;"
+				>
+					<div class="cat-tile-top">
+						<div class="cat-tile-icon" aria-hidden="true">
+							<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/></svg>
+						</div>
+						<div class="cat-tile-swatches" aria-hidden="true">
+							<i style="background:#ea580c;"></i>
+							<i style="background:#059669;"></i>
+							<i style="background:#db2777;"></i>
+						</div>
+					</div>
+					<h3 class="cat-tile-title">Todas las áreas</h3>
+					<p class="cat-tile-desc">Vista completa de todos los profesionales activos registrados.</p>
+					<div class="cat-tile-foot">
+						<span id="prosAllCount">0 perfiles</span>
+						<span class="cat-tile-arrow" aria-hidden="true">→</span>
+					</div>
+				</button>
+
+				{categoriasBase.map((cat, idx) => (
+					<button
+						type="button"
+						class="cat-tile"
+						data-cat-id={String(cat.Id_Categoria)}
+						style={`${cat.cssVars}; animation-delay: ${(idx * 0.05).toFixed(2)}s;`}
+					>
+						<div class="cat-tile-top">
+							<div class="cat-tile-icon" aria-hidden="true">
+								<Fragment set:html={cat.palette.iconSvg} />
+							</div>
+							<div class="cat-tile-swatches" aria-hidden="true">
+								<i style={`background:${cat.palette.variants[0].accent};`}></i>
+								<i style={`background:${cat.palette.variants[3].accent};`}></i>
+								<i style={`background:${cat.palette.variants[7].accent};`}></i>
+							</div>
+						</div>
+						<h3 class="cat-tile-title">{cat.Nombre_Categoria}</h3>
+						<p class="cat-tile-desc">{cat.Descripcion}</p>
+						<div class="cat-tile-foot">
+							<span data-cat-count={String(cat.Id_Categoria)}>0 perfiles</span>
+							<span class="cat-tile-arrow" aria-hidden="true">→</span>
+						</div>
+					</button>
+				))}
+			</div>
+		</section>
+
+		<!-- C & D. Filtros funcionales y Directorio de profesionales -->
+		<section class="pros-directory" aria-labelledby="prosDirTitle">
+			<div class="pros-section-header">
+				<div>
+					<span class="pros-section-kicker">Talento independiente</span>
+					<h2 id="prosDirTitle">Directorio de profesionales</h2>
+				</div>
+				<span class="pros-section-sub" id="prosSourceNote">
+					Profesionales activos y verificados en Hilf'e
+				</span>
+			</div>
+
+			<div class="pros-toolbar" role="region" aria-label="Filtros y ordenamiento">
+				<div class="pros-toolbar-left">
+					<span class="pros-count">
+						Mostrando <strong id="prosVisibleCount">0</strong> de <strong id="prosTotalCount">0</strong>
+					</span>
+
+					<div class="pros-rating-pills" role="group" aria-label="Filtrar por calificación mínima">
+						<button type="button" class="pros-rating-pill is-active" data-min-rating="0">Todas</button>
+						<button type="button" class="pros-rating-pill" data-min-rating="4">4.0+ ★</button>
+						<button type="button" class="pros-rating-pill" data-min-rating="4.5">4.5+ ★</button>
+						<button type="button" class="pros-rating-pill" data-min-rating="4.8">4.8+ ★</button>
+					</div>
+				</div>
+
+				<div class="pros-toolbar-right">
+					<label class="pros-avail-toggle">
+						<input type="checkbox" id="prosOnlyAvailable" />
+						<span>Disponibles hoy</span>
+					</label>
+
+					<select class="pros-sort-select" id="prosSortSelect" aria-label="Ordenar profesionales">
+						<option value="featured">Orden: Destacados</option>
+						<option value="rating">Mejor calificación</option>
+						<option value="experience">Mayor experiencia</option>
+						<option value="price_asc">Menor tarifa</option>
+						<option value="price_desc">Mayor tarifa</option>
+					</select>
+
+					<button type="button" class="pros-reset-btn" id="prosResetBtn" hidden>
+						Limpiar filtros
+					</button>
+				</div>
+			</div>
+
+			<div class="pros-grid" id="prosGrid"></div>
+
+			<div class="pros-empty" id="prosEmptyState" hidden>
+				<div class="pros-empty-icon" aria-hidden="true">
+					<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+						<circle cx="11" cy="11" r="8"></circle>
+						<line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+					</svg>
+				</div>
+				<h3>No encontramos profesionales con esos criterios</h3>
+				<p>
+					Prueba limpiando alguno de los filtros activos o buscando un término más amplio como plomería, limpieza o belleza.
+				</p>
+				<button type="button" id="prosEmptyResetBtn">Restablecer filtros</button>
+			</div>
+		</section>
+	</main>
+
+	<Footer />
+
+	<script>
+		import {
+			BASE_CATEGORIES_METADATA,
+			getCategoryCssVars,
+			getCategoryPalette,
+		} from '../../lib/category-palette';
+		import {
+			createWorkerCardElement,
+			normalizeRealWorker,
+			type ApiAvailabilityRow,
+			type ApiServiceRow,
+			type ApiWorkerRow,
+			type UnifiedWorkerProfile,
+		} from '../../lib/worker-card-renderer';
+
+		interface CategoryRow {
+			Id_Categoria: number;
+			Nombre_Categoria: string;
+			Descripcion?: string | null;
+		}
+
+		const root = document.getElementById('prosPage');
+		const apiBase = (root?.dataset.apiBase || 'http://127.0.0.1:8000/api').replace(/\/+$/, '');
+		const gridEl = document.getElementById('prosGrid') as HTMLElement | null;
+		const emptyEl = document.getElementById('prosEmptyState') as HTMLElement | null;
+		const searchInput = document.getElementById('prosSearchInput') as HTMLInputElement | null;
+		const searchClear = document.getElementById('prosSearchClear') as HTMLButtonElement | null;
+		const searchForm = document.getElementById('prosSearchForm') as HTMLFormElement | null;
+		const quickCatsEl = document.getElementById('prosQuickCats') as HTMLElement | null;
+		const catsGridEl = document.getElementById('prosCatsGrid') as HTMLElement | null;
+		const stageRowsEl = document.getElementById('prosStageRows') as HTMLElement | null;
+		const onlyAvailEl = document.getElementById('prosOnlyAvailable') as HTMLInputElement | null;
+		const sortSelectEl = document.getElementById('prosSortSelect') as HTMLSelectElement | null;
+		const resetBtnEl = document.getElementById('prosResetBtn') as HTMLButtonElement | null;
+		const emptyResetBtnEl = document.getElementById('prosEmptyResetBtn') as HTMLButtonElement | null;
+		const visibleCountEl = document.getElementById('prosVisibleCount') as HTMLElement | null;
+		const totalCountEl = document.getElementById('prosTotalCount') as HTMLElement | null;
+		const allCountEl = document.getElementById('prosAllCount') as HTMLElement | null;
+
+		const urlParams = new URLSearchParams(window.location.search);
+		const state = {
+			query: (urlParams.get('search') || '').trim(),
+			categoryId: (urlParams.get('categoria') || urlParams.get('categoriaId') || '').trim(),
+			minRating: Number(urlParams.get('calificacion') || '0') || 0,
+			onlyAvailable: urlParams.get('disponible') === '1',
+			sort: (urlParams.get('orden') || 'featured').trim(),
+		};
+
+		let allCategories: CategoryRow[] = [...BASE_CATEGORIES_METADATA];
+		let allWorkers: UnifiedWorkerProfile[] = [];
+
+		function normalizeQuery(text: string): string {
+			return text
+				.toLowerCase()
+				.normalize('NFD')
+				.replace(/[\u0300-\u036f]/g, '')
+				.trim();
+		}
+
+		function syncControlsFromState() {
+			if (searchInput) searchInput.value = state.query;
+			if (searchClear) searchClear.hidden = state.query.length === 0;
+			if (onlyAvailEl) onlyAvailEl.checked = state.onlyAvailable;
+			if (sortSelectEl) sortSelectEl.value = state.sort;
+
+			document.querySelectorAll<HTMLElement>('.pros-quick-chip').forEach((btn) => {
+				btn.classList.toggle('is-active', (btn.dataset.catId || '') === state.categoryId);
+			});
+			document.querySelectorAll<HTMLElement>('#prosCatsGrid .cat-tile').forEach((btn) => {
+				btn.classList.toggle('is-active', (btn.dataset.catId || '') === state.categoryId);
+			});
+			document.querySelectorAll<HTMLElement>('.pros-rating-pill').forEach((btn) => {
+				const val = Number(btn.dataset.minRating || '0');
+				btn.classList.toggle('is-active', val === state.minRating);
+			});
+
+			const hasFilters = Boolean(
+				state.query || state.categoryId || state.minRating > 0 || state.onlyAvailable || state.sort !== 'featured'
+			);
+			if (resetBtnEl) resetBtnEl.hidden = !hasFilters;
+		}
+
+		function syncUrl() {
+			const next = new URLSearchParams();
+			if (state.query) next.set('search', state.query);
+			if (state.categoryId) next.set('categoria', state.categoryId);
+			if (state.minRating > 0) next.set('calificacion', String(state.minRating));
+			if (state.onlyAvailable) next.set('disponible', '1');
+			if (state.sort !== 'featured') next.set('orden', state.sort);
+			const qs = next.toString();
+			const targetUrl = qs ? `${window.location.pathname}?${qs}` : window.location.pathname;
+			window.history.replaceState({}, '', targetUrl);
+		}
+
+		function renderDirectory() {
+			if (!gridEl || !emptyEl) return;
+
+			const q = normalizeQuery(state.query);
+			const filtered = allWorkers.filter((w) => {
+				if (state.categoryId && String(w.categoriaId) !== state.categoryId) return false;
+				if (state.onlyAvailable && !w.disponibleHoy) return false;
+				if (state.minRating > 0 && w.calificacion < state.minRating) return false;
+				if (q) {
+					const haystack = normalizeQuery(
+						`${w.nombre} ${w.profesion} ${w.categoriaNombre} ${w.ubicacion} ${w.descripcion} ${w.variant.name}`
+					);
+					if (!haystack.includes(q)) return false;
+				}
+				return true;
+			});
+
+			const sorted = [...filtered].sort((a, b) => {
+				if (state.sort === 'rating') return b.calificacion - a.calificacion || b.totalResenas - a.totalResenas;
+				if (state.sort === 'experience') return b.experienciaAnios - a.experienciaAnios || b.calificacion - a.calificacion;
+				if (state.sort === 'price_asc') return a.precio - b.precio;
+				if (state.sort === 'price_desc') return b.precio - a.precio;
+				return b.calificacion - a.calificacion || b.totalResenas - a.totalResenas;
+			});
+
+			gridEl.classList.add('is-filtering');
+			window.requestAnimationFrame(() => {
+				gridEl.replaceChildren();
+				sorted.forEach((profile, index) => {
+					gridEl.appendChild(createWorkerCardElement(profile, index));
+				});
+				gridEl.hidden = sorted.length === 0;
+				emptyEl.hidden = sorted.length > 0;
+				if (visibleCountEl) visibleCountEl.textContent = String(sorted.length);
+				if (totalCountEl) totalCountEl.textContent = String(allWorkers.length);
+				gridEl.classList.remove('is-filtering');
+			});
+		}
+
+		function renderCategoryExplorers() {
+			const countsByCat = new Map<string, number>();
+			allWorkers.forEach((w) => {
+				const key = String(w.categoriaId);
+				countsByCat.set(key, (countsByCat.get(key) || 0) + 1);
+			});
+
+			if (allCountEl) {
+				allCountEl.textContent = `${allWorkers.length} ${allWorkers.length === 1 ? 'perfil' : 'perfiles'}`;
+			}
+
+			if (quickCatsEl) {
+				const allChip = quickCatsEl.querySelector('[data-cat-id=""]');
+				quickCatsEl.replaceChildren();
+				if (allChip) quickCatsEl.appendChild(allChip);
+				allCategories.forEach((cat) => {
+					const btn = document.createElement('button');
+					btn.type = 'button';
+					btn.className = 'pros-quick-chip';
+					btn.dataset.catId = String(cat.Id_Categoria);
+					btn.setAttribute('style', getCategoryCssVars(cat.Nombre_Categoria, cat.Id_Categoria));
+					btn.innerHTML = `<span class="pros-quick-dot" aria-hidden="true"></span>`;
+					btn.appendChild(document.createTextNode(cat.Nombre_Categoria));
+					quickCatsEl.appendChild(btn);
+				});
+			}
+
+			if (catsGridEl) {
+				const allTile = catsGridEl.querySelector('[data-cat-id=""]');
+				catsGridEl.replaceChildren();
+				if (allTile) catsGridEl.appendChild(allTile);
+
+				allCategories.forEach((cat, idx) => {
+					const palette = getCategoryPalette(cat.Nombre_Categoria, cat.Id_Categoria);
+					const count = countsByCat.get(String(cat.Id_Categoria)) || 0;
+					const tile = document.createElement('button');
+					tile.type = 'button';
+					tile.className = 'cat-tile';
+					tile.dataset.catId = String(cat.Id_Categoria);
+					tile.setAttribute(
+						'style',
+						`${getCategoryCssVars(cat.Nombre_Categoria, cat.Id_Categoria)}; animation-delay: ${(idx * 0.05).toFixed(2)}s;`
+					);
+					tile.innerHTML = `
+						<div class="cat-tile-top">
+							<div class="cat-tile-icon" aria-hidden="true">${palette.iconSvg}</div>
+							<div class="cat-tile-swatches" aria-hidden="true">
+								<i style="background:${palette.variants[0].accent};"></i>
+								<i style="background:${palette.variants[3].accent};"></i>
+								<i style="background:${palette.variants[7].accent};"></i>
+							</div>
+						</div>
+						<h3 class="cat-tile-title"></h3>
+						<p class="cat-tile-desc"></p>
+						<div class="cat-tile-foot">
+							<span>${count} ${count === 1 ? 'perfil' : 'perfiles'}</span>
+							<span class="cat-tile-arrow" aria-hidden="true">→</span>
+						</div>
+					`;
+					const h3 = tile.querySelector('h3');
+					const p = tile.querySelector('p');
+					if (h3) h3.textContent = cat.Nombre_Categoria;
+					if (p) p.textContent = cat.Descripcion || 'Servicios especializados verificados en Hilf’e.';
+					catsGridEl.appendChild(tile);
+				});
+			}
+
+			if (stageRowsEl) {
+				stageRowsEl.replaceChildren();
+				allCategories.forEach((cat) => {
+					const palette = getCategoryPalette(cat.Nombre_Categoria, cat.Id_Categoria);
+					const row = document.createElement('div');
+					row.className = 'pros-stage-row';
+					row.setAttribute('style', getCategoryCssVars(cat.Nombre_Categoria, cat.Id_Categoria));
+					row.innerHTML = `
+						<div class="pros-stage-cat">
+							<span class="pros-stage-badge" aria-hidden="true">${palette.iconSvg}</span>
+							<span></span>
+						</div>
+						<div class="pros-stage-spectrum" aria-hidden="true">
+							${[0, 2, 4, 7, 9].map((i) => `<i style="background:${palette.variants[i].accent};"></i>`).join('')}
+						</div>
+					`;
+					const label = row.querySelector('.pros-stage-cat span:last-child');
+					if (label) label.textContent = cat.Nombre_Categoria;
+					stageRowsEl.appendChild(row);
+				});
+			}
+		}
+
+		function applyCategoryFilter(catId: string, scrollToDir = false) {
+			state.categoryId = catId;
+			syncControlsFromState();
+			syncUrl();
+			renderDirectory();
+			if (scrollToDir) {
+				document.querySelector('.pros-directory')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+			}
+		}
+
+		function resetAllFilters() {
+			state.query = '';
+			state.categoryId = '';
+			state.minRating = 0;
+			state.onlyAvailable = false;
+			state.sort = 'featured';
+			syncControlsFromState();
+			syncUrl();
+			renderDirectory();
+		}
+
+		// Eventos interactivos
+		searchForm?.addEventListener('submit', (e) => {
+			e.preventDefault();
+			state.query = (searchInput?.value || '').trim();
+			syncControlsFromState();
+			syncUrl();
+			renderDirectory();
+		});
+
+		searchInput?.addEventListener('input', () => {
+			state.query = (searchInput.value || '').trim();
+			if (searchClear) searchClear.hidden = state.query.length === 0;
+			syncControlsFromState();
+			syncUrl();
+			renderDirectory();
+		});
+
+		searchClear?.addEventListener('click', () => {
+			state.query = '';
+			syncControlsFromState();
+			syncUrl();
+			renderDirectory();
+			searchInput?.focus();
+		});
+
+		quickCatsEl?.addEventListener('click', (e) => {
+			const btn = (e.target as HTMLElement).closest<HTMLElement>('[data-cat-id]');
+			if (!btn) return;
+			applyCategoryFilter(btn.dataset.catId || '');
+		});
+
+		catsGridEl?.addEventListener('click', (e) => {
+			const btn = (e.target as HTMLElement).closest<HTMLElement>('[data-cat-id]');
+			if (!btn) return;
+			applyCategoryFilter(btn.dataset.catId || '', true);
+		});
+
+		document.querySelectorAll<HTMLElement>('.pros-rating-pill').forEach((btn) => {
+			btn.addEventListener('click', () => {
+				state.minRating = Number(btn.dataset.minRating || '0') || 0;
+				syncControlsFromState();
+				syncUrl();
+				renderDirectory();
+			});
+		});
+
+		onlyAvailEl?.addEventListener('change', () => {
+			state.onlyAvailable = Boolean(onlyAvailEl.checked);
+			syncControlsFromState();
+			syncUrl();
+			renderDirectory();
+		});
+
+		sortSelectEl?.addEventListener('change', () => {
+			state.sort = sortSelectEl.value || 'featured';
+			syncControlsFromState();
+			syncUrl();
+			renderDirectory();
+		});
+
+		resetBtnEl?.addEventListener('click', resetAllFilters);
+		emptyResetBtnEl?.addEventListener('click', resetAllFilters);
+
+		// Inicialización: render inmediato + sincronización con API real
+		syncControlsFromState();
+		renderCategoryExplorers();
+		renderDirectory();
+
+		async function loadLiveCatalog() {
+			try {
+				const [catsRes, servRes, trabRes, dispRes] = await Promise.all([
+					fetch(`${apiBase}/categorias`),
+					fetch(`${apiBase}/servicios`),
+					fetch(`${apiBase}/trabajadores`),
+					fetch(`${apiBase}/disponibilidad`),
+				]);
+
+				const catsData = catsRes.ok ? await catsRes.json() : [];
+				const servData: ApiServiceRow[] = servRes.ok ? await servRes.json() : [];
+				const trabData: ApiWorkerRow[] = trabRes.ok ? await trabRes.json() : [];
+				const dispData: ApiAvailabilityRow[] = dispRes.ok ? await dispRes.json() : [];
+
+				if (Array.isArray(catsData) && catsData.length > 0) {
+					allCategories = catsData;
+				}
+
+				const workersById = new Map<string, ApiWorkerRow>(
+					(Array.isArray(trabData) ? trabData : []).map((w) => [String(w.Id_Usuario), w])
+				);
+
+				const diaHoy = new Intl.DateTimeFormat('es-CO', { weekday: 'long' })
+					.format(new Date())
+					.toLowerCase();
+
+				const realProfiles: UnifiedWorkerProfile[] = (Array.isArray(servData) ? servData : [])
+					.filter((s) => workersById.has(String(s.Id_Trabajador)))
+					.map((service) => {
+						const worker = workersById.get(String(service.Id_Trabajador));
+						const disponibleHoy = (Array.isArray(dispData) ? dispData : []).some(
+							(d) =>
+								String(d.Id_Servicio) === String(service.Id_Servicio) &&
+								String(d.Dia_Semana || '').toLowerCase() === diaHoy
+						);
+						return normalizeRealWorker({ service, worker, disponibleHoy, apiBase });
+					});
+
+				allWorkers = realProfiles;
+
+				renderCategoryExplorers();
+				syncControlsFromState();
+				renderDirectory();
+			} catch (err) {
+				console.warn('No se pudo cargar el catálogo de profesionales desde la API:', err);
+			}
+		}
+
+		loadLiveCatalog();
+	</script>
+</Layout>

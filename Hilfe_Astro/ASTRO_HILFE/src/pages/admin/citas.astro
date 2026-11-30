@@ -31,6 +31,7 @@ import Skeleton from "../../components/ui/Skeleton.astro";
           </div>
         </div>
       </div>
+<<<<<<< HEAD
 
       <div id="citasAdmSkeleton" style="padding:20px 22px;display:grid;gap:10px;">
         <Skeleton height="44px" />
@@ -88,6 +89,84 @@ import Skeleton from "../../components/ui/Skeleton.astro";
       </div>
     </Fragment>
   </AdminShell>
+=======
+    </div>
+  </div>
+  <script is:inline>
+    (function () {
+      var select = document.getElementById('filtroEstado');
+      var body = document.getElementById('citasBody');
+      var vacio = document.getElementById('citasVacio');
+      var total = document.getElementById('citasTotal');
+      var estados = { pendiente: 'Pendiente', aceptado: 'Aceptada', en_proceso: 'En proceso', rumbo_a_ubicacion: 'En camino', trabajo_realizado: 'Trabajo realizado', finalizado: 'Finalizada', rechazado: 'Rechazada', cancelada: 'Cancelada' };
+      var colores = { pendiente: 'badge-warning', aceptado: 'badge-success', en_proceso: 'badge-success', rumbo_a_ubicacion: 'badge-info', trabajo_realizado: 'badge-info', finalizado: 'badge-info', rechazado: 'badge-danger', cancelada: 'badge-danger' };
+      var totalCitas = 0;
+      var errorCarga = false;
+      function agregarCelda(fila, texto, clase) {
+        var celda = document.createElement('td');
+        if (clase) celda.className = clase;
+        celda.textContent = texto || '—';
+        fila.appendChild(celda);
+        return celda;
+      }
+      window.filtrarCitas = function (estado) {
+        if (errorCarga) return;
+        var filas = body.querySelectorAll('tr[data-estado]');
+        var visibles = 0;
+        filas.forEach(function (fila) {
+          var mostrar = !estado || fila.dataset.estado === estado;
+          fila.hidden = !mostrar;
+          if (mostrar) visibles++;
+        });
+        vacio.hidden = visibles > 0;
+        vacio.querySelector('td').textContent = totalCitas && !visibles ? 'No hay solicitudes que coincidan con ese estado.' : 'No hay solicitudes registradas aún.';
+        total.textContent = String(visibles);
+      };
+      async function cargarCitas() {
+        try {
+          var respuesta = await fetch('http://127.0.0.1:8000/api/solicitudes', { headers: { Authorization: 'Bearer ' + (localStorage.getItem('token') || '') } });
+          var data = await respuesta.json().catch(function () { return {}; });
+          if (!respuesta.ok) throw new Error(data.mensaje || 'No se pudieron cargar las solicitudes.');
+          var citas = Array.isArray(data) ? data : (Array.isArray(data.value) ? data.value : []);
+          totalCitas = citas.length;
+          body.replaceChildren(vacio);
+          citas.forEach(function (cita) {
+            var fila = document.createElement('tr');
+            var estado = String(cita.Estado_Solicitudes || 'pendiente').toLowerCase();
+            fila.dataset.estado = estado;
+            agregarCelda(fila, '#' + cita.Id_Solicitud, 'text-muted');
+            var celdaCliente = agregarCelda(fila, '');
+            var nombreCliente = document.createElement('strong');
+            nombreCliente.style.color = 'var(--text)';
+            nombreCliente.textContent = cita.Nombre_Cliente || '—';
+            celdaCliente.appendChild(nombreCliente);
+            agregarCelda(fila, cita.Nombre_Trabajador);
+            agregarCelda(fila, cita.Titulo_Servicio);
+            var fecha = String(cita.Fecha_Servicio || '');
+            agregarCelda(fila, /^\d{4}-\d{2}-\d{2}/.test(fecha) ? fecha.slice(0, 10).split('-').reverse().join('/') : fecha);
+            agregarCelda(fila, String(cita.Hora_Servicio || '').slice(0, 5));
+            var estadoCelda = agregarCelda(fila, '');
+            var badge = document.createElement('span');
+            badge.className = 'badge ' + (colores[estado] || 'badge-neutral');
+            badge.textContent = estados[estado] || estado;
+            estadoCelda.appendChild(badge);
+            body.insertBefore(fila, vacio);
+          });
+          window.filtrarCitas(select.value);
+        } catch (error) {
+          errorCarga = true;
+          body.replaceChildren(vacio);
+          vacio.hidden = false;
+          vacio.querySelector('td').textContent = error instanceof Error ? error.message : 'No se pudieron cargar las solicitudes.';
+          total.textContent = '0';
+        }
+      }
+      var inicial = new URLSearchParams(location.search).get('estado');
+      if (inicial) select.value = inicial;
+      cargarCitas();
+    })();
+  </script>
+>>>>>>> 5f4bc8d5eea5dc5da665a8adf0af92dbee8c6e65
 </Layout>
 
 <script is:inline>

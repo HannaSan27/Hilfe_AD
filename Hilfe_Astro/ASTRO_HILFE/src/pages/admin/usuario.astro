@@ -1,6 +1,15 @@
 ---
+<<<<<<< HEAD
 import Layout from "../../layouts/Layout.astro";
 import AdminShell from "../../components/AdminShell.astro";
+=======
+import Layout from '../../layouts/Layout.astro';
+import AdminSidebar from '../../components/adminsidebar.astro';
+import AdminTopbar from '../../components/admintopbar.astro';
+import '../../components/styles/adminusuario.css';
+import '../../components/styles/admin-polish.css';
+export const prerender = false;
+>>>>>>> 5f4bc8d5eea5dc5da665a8adf0af92dbee8c6e65
 
 interface Usuario {
   Id_Usuario: number;
@@ -10,8 +19,10 @@ interface Usuario {
   Rol: { Nombre_Rol: string } | null;
   Ubicacion: string;
   Activo: boolean;
+  Fecha_Registro: string | Date | null;
 }
 
+<<<<<<< HEAD
 const usuarios: Usuario[] = [
   { Id_Usuario: 1, Nombre: "Laura Gómez", Correo: "laura@correo.com", Id_Rol: 2, Rol: { Nombre_Rol: "Cliente" }, Ubicacion: "Bogotá", Activo: true },
   { Id_Usuario: 2, Nombre: "Carlos Ruiz", Correo: "carlos@correo.com", Id_Rol: 3, Rol: { Nombre_Rol: "Trabajador" }, Ubicacion: "Medellín", Activo: true },
@@ -46,6 +57,100 @@ const usuarios: Usuario[] = [
           <div class="h-search-box" style="width:min(100%, 240px);">
             <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
             <input type="search" id="buscarInput" placeholder="Buscar usuario..." class="h-input" onkeyup="buscarUsuario(this.value)" />
+=======
+const usuarios: Usuario[] = [];
+
+const svg = (paths: string, size: number) =>
+  `<svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${paths}</svg>`;
+
+const users = '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>';
+const search = '<circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>';
+const pencil = '<path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/><path d="m15 5 4 4"/>';
+const minusCircle = '<circle cx="12" cy="12" r="10"/><line x1="8" y1="12" x2="16" y2="12"/>';
+const plusCircle = minusCircle + '<line x1="12" y1="8" x2="12" y2="16"/>';
+
+// Iconos que el script necesita para cambiar entre habilitar / deshabilitar
+const icons = {
+  deshabilitar: svg(minusCircle, 15),
+  habilitar: svg(plusCircle, 15),
+};
+---
+
+<Layout title="Usuarios">
+  <div class="admin-shell">
+    <AdminSidebar active="usuario" />
+
+    <div class="admin-main">
+      <AdminTopbar title="Usuarios" subtitle="Gestión de todos los usuarios registrados" />
+
+      <div class="admin-content">
+        <div class="admin-card">
+          <div class="admin-card-header">
+            <h3>
+              <Fragment set:html={svg(users, 18)} />
+              Todos los usuarios
+            </h3>
+              <div class="users-controls">
+                <div class="user-role-filters" role="group" aria-label="Filtrar usuarios por rol">
+                  <button type="button" class="role-filter" data-rol-filter="2" aria-pressed="false">Trabajadores <span id="totalTrabajadores">0</span></button>
+                  <button type="button" class="role-filter" data-rol-filter="3" aria-pressed="false">Clientes <span id="totalClientes">0</span></button>
+                </div>
+                <label class="search-wrap admin-search-input" for="buscarInput">
+                  <Fragment set:html={svg(search, 16)} />
+                  <input type="search" id="buscarInput" placeholder="Buscar por nombre, correo o ciudad" class="search-input" oninput="buscarUsuario(this.value)" />
+                </label>
+              </div>
+          </div>
+
+          <div class="table-wrap" style="border-radius:0;border-left:none;border-right:none;border-bottom:none">
+            <table class="table">
+              <thead>
+                <tr>
+                  <th>Nombre</th>
+                  <th>Correo</th>
+                  <th>Rol</th>
+                  <th>Ciudad</th>
+                  <th>Se registró</th>
+                  <th>Estado</th>
+                  <th>Acciones</th>
+                </tr>
+              </thead>
+              <tbody id="usrBody">
+                {usuarios.map((u) => (
+                  <tr id={`fila-${u.Id_Usuario}`} data-rol={u.Id_Rol}>
+                    <td class="js-nombre"><strong style="color:var(--text)">{u.Nombre}</strong></td>
+                    <td class="js-correo">{u.Correo}</td>
+                    <td><span class={`badge ${u.Id_Rol === 3 ? 'badge-warning' : 'badge-info'}`}>{u.Rol?.Nombre_Rol ?? 'Cliente'}</span></td>
+                    <td class="js-ubic">{u.Ubicacion}</td>
+                    <td class="js-registro">{u.Fecha_Registro ? new Date(u.Fecha_Registro).toLocaleString('es-CO', { dateStyle: 'medium', timeStyle: 'short' }) : 'Fecha no disponible'}</td>
+                    <td class="js-estado"><span class={`badge ${u.Activo ? 'badge-success' : 'badge-danger'}`}>{u.Activo ? 'Activo' : 'Inactivo'}</span></td>
+                    <td>
+                      <button class="btn-tbl js-editar" title="Editar" onclick={`abrirEditarUsuario(${u.Id_Usuario},${JSON.stringify(u.Nombre)},${JSON.stringify(u.Correo)},${JSON.stringify(u.Ubicacion)})`}>
+                        <Fragment set:html={svg(pencil, 15)} />
+                      </button>
+                      {u.Activo ? (
+                        <button class="btn-tbl js-toggle" title="Deshabilitar" onclick={`toggleUsuario(${u.Id_Usuario}, this, false)`} style="color:var(--warning)">
+                          <Fragment set:html={icons.deshabilitar} />
+                        </button>
+                      ) : (
+                        <button class="btn-tbl js-toggle" title="Habilitar" onclick={`toggleUsuario(${u.Id_Usuario}, this, true)`} style="color:var(--success)">
+                          <Fragment set:html={icons.habilitar} />
+                        </button>
+                      )}
+                    </td>
+                  </tr>
+                ))}
+                <tr id="usrVacio">
+                  <td colspan="7" class="text-center text-muted" style="padding:2rem">Cargando usuarios…</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="table-footer">
+            <span><strong id="usrTotal">{usuarios.length}</strong> usuarios encontrados</span>
+            <span id="usersFilterSummary">Todos los roles</span>
+>>>>>>> 5f4bc8d5eea5dc5da665a8adf0af92dbee8c6e65
           </div>
         </div>
       </div>
@@ -147,8 +252,199 @@ const usuarios: Usuario[] = [
           </div>
         </div>
       </div>
+<<<<<<< HEAD
     </Fragment>
   </AdminShell>
+=======
+    </div>
+  </div>
+
+  <!-- Reemplaza a ~/js/Admin.js (mismos nombres de función que usaba el HTML) -->
+  <script is:inline define:vars={{ icons }}>
+    (function () {
+      var body = document.getElementById('usrBody');
+      var vacio = document.getElementById('usrVacio');
+      var total = document.getElementById('usrTotal');
+      var input = document.getElementById('buscarInput');
+      var modal = document.getElementById('modalEditar');
+      var resumenFiltros = document.getElementById('usersFilterSummary');
+      var cantidadTotal = 0;
+      var rolSeleccionado = null;
+      var botonesRol = Array.from(document.querySelectorAll('[data-rol-filter]'));
+
+      function normalizar(s) {
+        return String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+      }
+
+      // Muestra solo las filas que coinciden con el texto y actualiza el total.
+      function filtrar(texto) {
+        var q = normalizar(texto).trim();
+        var mostrarTodos = rolSeleccionado === null;
+        var visibles = 0;
+        body.querySelectorAll('tr[id^="fila-"]').forEach(function (tr) {
+          var porRol = mostrarTodos || Number(tr.dataset.rol) === rolSeleccionado;
+          var ok = porRol && (!q || normalizar(tr.textContent).indexOf(q) !== -1);
+          tr.hidden = !ok;
+          if (ok) visibles++;
+        });
+        vacio.hidden = visibles > 0;
+        if (!visibles) vacio.querySelector('td').textContent = cantidadTotal
+          ? 'No hay usuarios que coincidan con los filtros actuales.'
+          : 'No hay usuarios registrados aún.';
+        total.textContent = visibles;
+        resumenFiltros.textContent = mostrarTodos ? 'Todos los roles' : rolSeleccionado === 2 ? 'Solo trabajadores' : 'Solo clientes';
+      }
+
+      window.buscarUsuario = filtrar;
+      botonesRol.forEach(function (boton) {
+        boton.addEventListener('click', function () {
+          var rol = Number(boton.dataset.rolFilter);
+          rolSeleccionado = rolSeleccionado === rol ? null : rol;
+          botonesRol.forEach(function (otro) {
+            var activo = Number(otro.dataset.rolFilter) === rolSeleccionado;
+            otro.classList.toggle('is-active', activo);
+            otro.setAttribute('aria-pressed', String(activo));
+          });
+          filtrar(input.value);
+        });
+      });
+
+      function rolTexto(usuario) {
+        return usuario.Nombre_Rol || usuario.Rol?.Nombre_Rol || ({ 1: 'Administrador', 2: 'Trabajador', 3: 'Cliente' }[Number(usuario.Id_Rol)] || 'Sin rol');
+      }
+
+      function crearFila(usuario) {
+        var id = Number(usuario.Id_Usuario);
+        var activo = String(usuario.Estado || '').toLowerCase() === 'activo';
+        var fila = document.createElement('tr');
+        fila.id = 'fila-' + id;
+        fila.dataset.rol = String(Number(usuario.Id_Rol));
+        var nombre = document.createElement('td'); nombre.className = 'js-nombre';
+        var nombreFuerte = document.createElement('strong'); nombreFuerte.style.color = 'var(--text)'; nombreFuerte.textContent = usuario.Nombre || '';
+        nombre.appendChild(nombreFuerte);
+        var correo = document.createElement('td'); correo.className = 'js-correo'; correo.textContent = usuario.Correo || '';
+        var rol = document.createElement('td');
+        var rolBadge = document.createElement('span'); rolBadge.className = 'badge ' + (Number(usuario.Id_Rol) === 2 ? 'badge-warning' : 'badge-info'); rolBadge.textContent = rolTexto(usuario); rol.appendChild(rolBadge);
+        var ubicacion = document.createElement('td'); ubicacion.className = 'js-ubic'; ubicacion.textContent = usuario.Ubicacion || '—';
+        var registro = document.createElement('td'); registro.className = 'js-registro';
+        var fechaRegistro = usuario.Fecha_Registro ? new Date(String(usuario.Fecha_Registro).replace(' ', 'T')) : null;
+        registro.textContent = fechaRegistro && !Number.isNaN(fechaRegistro.getTime())
+          ? fechaRegistro.toLocaleString('es-CO', { dateStyle: 'medium', timeStyle: 'short' })
+          : 'Fecha no disponible';
+        registro.title = fechaRegistro && !Number.isNaN(fechaRegistro.getTime()) ? fechaRegistro.toLocaleString('es-CO') : '';
+        var estado = document.createElement('td'); estado.className = 'js-estado';
+        var estadoBadge = document.createElement('span'); estadoBadge.className = 'badge ' + (activo ? 'badge-success' : 'badge-danger'); estadoBadge.textContent = activo ? 'Activo' : 'Inactivo'; estado.appendChild(estadoBadge);
+        var acciones = document.createElement('td');
+        var editar = document.createElement('button'); editar.type = 'button'; editar.className = 'btn-tbl js-editar'; editar.title = 'Editar';
+        editar.innerHTML = '<svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/><path d="m15 5 4 4"/></svg>';
+        editar.addEventListener('click', function () { window.abrirEditarUsuario(id, nombreFuerte.textContent, correo.textContent, ubicacion.textContent === '—' ? '' : ubicacion.textContent); });
+        var alternar = document.createElement('button'); alternar.type = 'button'; alternar.className = 'btn-tbl js-toggle'; alternar.dataset.activo = String(activo);
+        alternar.addEventListener('click', function () { window.toggleUsuario(id, alternar, alternar.dataset.activo !== 'true'); });
+        acciones.append(editar, alternar);
+        fila.append(nombre, correo, rol, ubicacion, registro, estado, acciones);
+        actualizarBotonEstado(alternar, activo);
+        return fila;
+      }
+
+      async function cargarUsuarios() {
+        try {
+          var respuesta = await fetch('/api/admin/usuarios', { credentials: 'same-origin', cache: 'no-store' });
+          var datos = await respuesta.json().catch(function () { return {}; });
+          if (!respuesta.ok || !datos.ok || !Array.isArray(datos.usuarios)) throw new Error(datos.mensaje || 'No se pudo cargar la lista de usuarios.');
+          cantidadTotal = datos.usuarios.length;
+          body.querySelectorAll('tr[id^="fila-"]').forEach(function (fila) { fila.remove(); });
+          datos.usuarios.forEach(function (usuario) { body.insertBefore(crearFila(usuario), vacio); });
+          document.getElementById('totalTrabajadores').textContent = datos.usuarios.filter(function (usuario) { return Number(usuario.Id_Rol) === 2; }).length;
+          document.getElementById('totalClientes').textContent = datos.usuarios.filter(function (usuario) { return Number(usuario.Id_Rol) === 3; }).length;
+          vacio.hidden = datos.usuarios.length > 0;
+          vacio.querySelector('td').textContent = datos.usuarios.length ? '' : 'No hay usuarios registrados aún.';
+          filtrar(input.value);
+        } catch (error) {
+          vacio.hidden = false;
+          vacio.querySelector('td').textContent = error.message || 'No se pudo cargar la lista de usuarios.';
+        }
+      }
+
+      // Respeta enlaces antiguos tipo /admin/usuario?buscar=laura
+      var inicial = new URLSearchParams(location.search).get('buscar');
+      if (inicial) { input.value = inicial; filtrar(inicial); }
+
+      // ── Editar ──
+      window.abrirEditarUsuario = function (id, nombre, correo, ubicacion) {
+        document.getElementById('editId').value = id;
+        document.getElementById('editNombre').value = nombre;
+        document.getElementById('editCorreo').value = correo;
+        document.getElementById('editUbicacion').value = ubicacion;
+        modal.style.display = 'flex';
+        document.getElementById('editNombre').focus();
+      };
+
+      window.cerrarModalUsuario = function () {
+        modal.style.display = 'none';
+      };
+
+      window.guardarUsuario = async function () {
+        var id = document.getElementById('editId').value;
+        var nombre = document.getElementById('editNombre').value.trim();
+        var correo = document.getElementById('editCorreo').value.trim();
+        var ubicacion = document.getElementById('editUbicacion').value.trim();
+        if (!nombre) { document.getElementById('editNombre').focus(); return; }
+
+        try {
+          var respuesta = await fetch('/api/admin/usuarios', {
+            method: 'PUT', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ id: Number(id), nombre: nombre, correo: correo, ubicacion: ubicacion })
+          });
+          var resultado = await respuesta.json().catch(function () { return {}; });
+          if (!respuesta.ok || !resultado.ok) throw new Error(resultado.mensaje || 'No se pudo guardar el usuario.');
+        } catch (error) {
+          window.alert(error.message || 'No se pudo guardar el usuario.');
+          return;
+        }
+
+        var fila = document.getElementById('fila-' + id);
+        fila.querySelector('.js-nombre strong').textContent = nombre;
+        fila.querySelector('.js-correo').textContent = correo;
+        fila.querySelector('.js-ubic').textContent = ubicacion;
+        window.cerrarModalUsuario();
+      };
+
+      // ── Habilitar / deshabilitar (activo = nuevo estado) ──
+      function actualizarBotonEstado(btn, activo) {
+        btn.title = activo ? 'Desactivar' : 'Activar';
+        btn.style.color = activo ? 'var(--warning)' : 'var(--success)';
+        btn.innerHTML = activo ? icons.deshabilitar : icons.habilitar;
+        btn.dataset.activo = String(activo);
+      }
+
+      window.toggleUsuario = async function (id, btn, activo) {
+        btn.disabled = true;
+        try {
+          var respuesta = await fetch('/api/admin/usuarios', {
+            method: 'PATCH', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ id: Number(id), activo: activo })
+          });
+          var resultado = await respuesta.json().catch(function () { return {}; });
+          if (!respuesta.ok || !resultado.ok) throw new Error(resultado.mensaje || 'No se pudo cambiar el estado.');
+        } catch (error) {
+          window.alert(error.message || 'No se pudo cambiar el estado.');
+          btn.disabled = false;
+          return;
+        }
+        var badge = document.querySelector('#fila-' + id + ' .js-estado .badge');
+        badge.className = 'badge ' + (activo ? 'badge-success' : 'badge-danger');
+        badge.textContent = activo ? 'Activo' : 'Inactivo';
+		actualizarBotonEstado(btn, activo);
+		btn.disabled = false;
+      };
+
+      document.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape') window.cerrarModalUsuario();
+      });
+      cargarUsuarios();
+    })();
+  </script>
+>>>>>>> 5f4bc8d5eea5dc5da665a8adf0af92dbee8c6e65
 </Layout>
 
 <script is:inline>
