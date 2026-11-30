@@ -1,277 +1,1340 @@
 ---
 import Layout from "../../layouts/Layout.astro";
-import ClienteSidebar from "../../components/clientesidebar.astro";
-import ClienteTopbar from "../../components/clientetopbar.astro";
-import "../../components/styles/indexcliente.css";
-import "../../components/styles/panelcliente.css";
+import ClienteShell from "../../components/ClienteShell.astro";
+import StatCard from "../../components/ui/StatCard.astro";
+import EmptyState from "../../components/ui/EmptyState.astro";
+import Skeleton from "../../components/ui/Skeleton.astro";
 import "../../components/styles/calificarcliente.css";
-
-interface Calificacion {
-  puntaje: number;
-}
-
-interface Solicitud {
-  idSolicitud: string | number;
-  servicioTitulo: string | null;
-  trabajadorNombre: string | null;
-  fechaServicio: string | Date;
-  horaServicio: string;
-  estado: "pendiente" | "confirmada" | "finalizado" | "cancelada" | string;
-  calificacion: Calificacion | null;
-}
-
-// TODO: reemplaza por tu lógica real (sesión/BD/API) cuando conectes tu backend
-const nombre = "Cliente";
-const solicitudes: Solicitud[] = [];
-
-function formatearFecha(fecha: string | Date) {
-  const d = typeof fecha === "string" ? new Date(fecha) : fecha;
-  const dd = String(d.getDate()).padStart(2, "0");
-  const mm = String(d.getMonth() + 1).padStart(2, "0");
-  const yyyy = d.getFullYear();
-  return `${dd}/${mm}/${yyyy}`;
-}
-
-function badgeClase(estado: string) {
-  switch (estado) {
-    case "pendiente": return "badge-warning";
-    case "confirmada": return "badge-primary";
-    case "finalizado": return "badge-success";
-    case "cancelada": return "badge-danger";
-    default: return "badge-neutral";
-  }
-}
-
-const pendientes = solicitudes.filter((s) => s.estado === "pendiente").length;
-const aceptadas = solicitudes.filter((s) => s.estado === "confirmada").length;
-const finalizadas = solicitudes.filter((s) => s.estado === "finalizado").length;
-const total = solicitudes.length;
-const porCalificar = solicitudes.filter((s) => s.estado === "finalizado" && s.calificacion == null).length;
 ---
 
-<Layout>
-  <div class="trabajador-shell cliente-shell cliente-dashboard-shell">
-    <ClienteSidebar active="solicitudes" />
-    <main class="trabajador-main cliente-main cliente-dashboard-main">
-      <ClienteTopbar title="Mis solicitudes" subtitle="Consulta el estado y el historial de tus servicios." />
-      <section class="cliente-dashboard-intro">
-        <div class="cliente-dashboard-greeting">
-          <span class="cliente-eyebrow">TU ACTIVIDAD</span>
-          <p>Bienvenido, <a id="nombreBienvenidaCliente" href="/cliente/editarperfil">{nombre}</a></p>
-        </div>
-        <div class="cliente-dashboard-actions">
-          <span id="calificacionesPendientes" class="btn btn-secondary btn-sm" role="status" hidden={porCalificar === 0} style="position:relative;padding:8px 14px;cursor:default;pointer-events:none">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
-            Calificar
-            <span id="contadorCalificaciones" style="position:absolute;top:-6px;right:-6px;background:var(--danger);color:#fff;font-size:11px;font-weight:700;width:20px;height:20px;border-radius:50%;display:flex;align-items:center;justify-content:center">{porCalificar}</span>
-          </span>
-          <a href="/categorias/" class="btn btn-primary">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
-            Nuevo servicio
-          </a>
-        </div>
-      </section>
+<Layout title="Panel Cliente — Hilf'e">
+  <ClienteShell
+    title="Mi panel"
+    subtitle="Encuentra profesionales verificados y haz seguimiento a tus solicitudes."
+    active="solicitudes"
+  >
+    <!-- Hero de Bienvenida -->
+    <section class="c-hero-card">
+      <div class="c-hero-copy">
+        <span class="h-eyebrow">Bienvenido de vuelta</span>
+        <h2 class="h-title-xl">Hola, <a id="nombreBienvenidaCliente" href="/cliente/editarperfil">Cliente</a></h2>
+        <p class="h-subtitle">Explora servicios confiables cerca de ti, agenda en minutos y sigue el progreso en tiempo real.</p>
+      </div>
+      <div class="c-hero-actions">
+        <button type="button" class="h-btn h-btn-secondary" id="calificacionesPendientes" hidden>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+          <span>Por calificar</span>
+          <span class="h-badge h-badge-warning h-tabular" id="contadorCalificaciones">0</span>
+        </button>
+        <a href="#explorar" class="h-btn h-btn-primary">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+          Solicitar servicio
+        </a>
+      </div>
+    </section>
 
-      <!-- Stats Grid -->
-      <div class="stats-grid stagger">
-        <div class="stat-card">
-          <div class="stat-card-icon warning">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
-          </div>
-          <div class="stat-card-body">
-          <div class="stat-card-value" id="statPendientes">{pendientes}</div>
-            <div class="stat-card-label">Pendientes</div>
-          </div>
+    <!-- Métricas de actividad -->
+    <section aria-label="Resumen de actividad">
+      <div class="h-stats-grid">
+        <StatCard label="Pendientes" value="0" valueId="statPendientes" sub="Esperando respuesta" tone="warning">
+          <svg slot="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+        </StatCard>
+        <StatCard label="En curso" value="0" valueId="statAceptadas" sub="Aceptadas y activas" tone="primary">
+          <svg slot="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+        </StatCard>
+        <StatCard label="Finalizadas" value="0" valueId="statFinalizadas" sub="Servicios completados" tone="success">
+          <svg slot="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+        </StatCard>
+        <StatCard label="Total historial" value="0" valueId="statTotal" sub="Solicitudes realizadas" tone="teal">
+          <svg slot="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+        </StatCard>
+      </div>
+    </section>
+
+    <!-- Explorador de Trabajadores y Servicios -->
+    <section class="h-card" id="explorar" aria-labelledby="explorarHeading">
+      <div class="h-card-head">
+        <div>
+          <h2 class="h-title-lg" id="explorarHeading">Explorar profesionales y servicios</h2>
+          <p class="h-subtitle">Filtra por categoría, compara precios y agenda directamente.</p>
         </div>
-        <div class="stat-card">
-          <div class="stat-card-icon primary">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
-          </div>
-          <div class="stat-card-body">
-          <div class="stat-card-value" id="statAceptadas">{aceptadas}</div>
-            <div class="stat-card-label">Aceptadas</div>
-          </div>
-        </div>
-        <div class="stat-card">
-          <div class="stat-card-icon success">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
-          </div>
-          <div class="stat-card-body">
-          <div class="stat-card-value" id="statFinalizadas">{finalizadas}</div>
-            <div class="stat-card-label">Finalizadas</div>
-          </div>
-        </div>
-        <div class="stat-card">
-          <div class="stat-card-icon primary">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
-          </div>
-          <div class="stat-card-body">
-          <div class="stat-card-value" id="statTotal">{total}</div>
-            <div class="stat-card-label">Total</div>
-          </div>
-        </div>
+        <a href="/categorias/" class="h-btn h-btn-ghost h-btn-sm">
+          Ver catálogo completo
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+        </a>
       </div>
 
-      <!-- Solicitudes List -->
-      <div class="card cliente-history-card">
-        <div class="card-header">
-          <div class="cliente-history-heading">
-            <span class="cliente-history-icon"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><path d="M8 13h8M8 17h6"/></svg></span>
-            <span><strong>Historial de solicitudes</strong><small>Revisa el progreso de tus servicios</small></span>
+      <div class="h-card-body c-explore-body">
+        <!-- Toolbar de búsqueda y filtros -->
+        <div class="c-explore-toolbar">
+          <div class="h-search-box c-explore-search">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+            <input type="search" id="clienteSearchServicios" class="h-input" placeholder="Buscar por servicio, trabajador o ciudad..." aria-label="Buscar servicios o trabajadores" />
           </div>
-          <span class="cliente-history-caption">ACTIVIDAD RECIENTE</span>
+
+          <div class="c-explore-controls">
+            <button type="button" class="h-chip" id="toggleDisponiblesHoy" aria-pressed="false">
+              <span class="c-dot-live" aria-hidden="true"></span>
+              Disponibles hoy
+            </button>
+            <select id="clienteSortServicios" class="h-select" aria-label="Ordenar servicios" style="width:auto;min-width:170px;">
+              <option value="calificacion">Mejor calificados</option>
+              <option value="precio_asc">Menor precio</option>
+              <option value="precio_desc">Mayor precio</option>
+            </select>
+          </div>
         </div>
 
-        {solicitudes.length > 0 ? (
-          <div class="table-wrap" id="solicitudesTable" style="border:none;border-radius:0">
-            <table class="table">
-              <thead>
-                <tr>
-                  <th>Servicio</th>
-                  <th>Trabajador</th>
-                  <th>Fecha</th>
-                  <th>Hora</th>
-                  <th>Estado</th>
-                  <th style="text-align:center">Acción</th>
-                </tr>
-              </thead>
-              <tbody id="solicitudesBody">
-                {solicitudes.map((s) => {
-                  const necesitaCalificar = s.estado === "finalizado" && s.calificacion == null;
-                  return (
-                    <tr>
-                      <td><span class="cliente-request-service"><span class="cliente-request-service-icon"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="m14.7 6.3 3 3M4 20l4.2-1 10.5-10.5a2.1 2.1 0 0 0-3-3L5.2 16 4 20Z"/><path d="m13 8 3 3"/></svg></span><strong>{s.servicioTitulo}</strong></span></td>
-                      <td><span class="cliente-worker-name">{s.trabajadorNombre}</span></td>
-                      <td>{formatearFecha(s.fechaServicio)}</td>
-                      <td>{s.horaServicio}</td>
-                      <td><span class={`badge ${badgeClase(s.estado)}`}>{s.estado}</span></td>
-                      <td style="text-align:center">
-                        {necesitaCalificar ? (
-                          <button class="btn btn-primary btn-sm btn-calificar" data-id={s.idSolicitud} data-servicio={s.servicioTitulo}>
-                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
-                            Calificar
-                          </button>
-                        ) : s.calificacion != null ? (
-                          <span class="badge badge-neutral badge-sm" style="font-size:11px">
-                            <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
-                            {s.calificacion.puntaje}/5
-                          </span>
-                        ) : null}
-                      </td>
-                    </tr>
-                  );
-                })}
-              </tbody>
-            </table>
-          </div>
-        ) : (
-          <div class="table-wrap" id="solicitudesTable" hidden style="border:none;border-radius:0">
-            <table class="table">
-              <thead><tr><th>Servicio</th><th>Trabajador</th><th>Fecha</th><th>Hora</th><th>Estado</th><th style="text-align:center">Acción</th></tr></thead>
-              <tbody id="solicitudesBody"></tbody>
-            </table>
-          </div>
-          <div class="card-body" id="solicitudesEmpty">
-            <div class="empty-state">
-              <div class="empty-state-icon">
-                <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+        <!-- Categorías -->
+        <div class="h-chips c-cat-chips" id="clienteCategoryChips" role="tablist" aria-label="Filtrar por categoría">
+          <button type="button" class="h-chip active" data-cat-key="todas">Todas</button>
+          <button type="button" class="h-chip" data-cat-key="hogar y arreglos">Hogar y arreglos</button>
+          <button type="button" class="h-chip" data-cat-key="servicios domesticos">Servicios domésticos</button>
+          <button type="button" class="h-chip" data-cat-key="belleza informal">Belleza informal</button>
+          <button type="button" class="h-chip" data-cat-key="transporte y ayuda">Transporte y ayuda</button>
+          <button type="button" class="h-chip" data-cat-key="cuidado personal">Cuidado personal</button>
+        </div>
+
+        <!-- Skeletons de carga catálogo -->
+        <div class="c-services-grid" id="serviciosSkeleton">
+          {Array.from({ length: 3 }).map(() => (
+            <div class="c-service-skeleton">
+              <div style="display:flex;align-items:center;gap:12px;">
+                <Skeleton width="52px" height="52px" radius="50%" />
+                <div style="flex:1;display:grid;gap:8px;">
+                  <Skeleton width="65%" height="15px" />
+                  <Skeleton width="42%" height="12px" />
+                </div>
               </div>
-              <h3>Aún no hay solicitudes</h3>
-              <p>No has realizado ninguna solicitud de servicio todavía.</p>
-              <a href="/categorias/" class="btn btn-primary">Solicitar un servicio</a>
+              <Skeleton width="90%" height="14px" />
+              <Skeleton width="55%" height="12px" />
+              <div style="display:flex;justify-content:space-between;padding-top:8px;">
+                <Skeleton width="90px" height="20px" />
+                <Skeleton width="100px" height="34px" radius="10px" />
+              </div>
             </div>
-          </div>
-        )}
-      </div>
-    </main>
-  </div>
-
-  <!-- Rating Modal -->
-  <div class="modal-overlay" id="modalCalificar">
-    <div class="modal cal-modal">
-      <div class="cal-header">
-        <span class="cal-header-icon">
-          <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
-        </span>
-        <div class="cal-header-text">
-          <h3>Calificar servicio</h3>
-          <p class="cal-sub">¿Cómo te fue con <strong id="modalServicio"></strong>?</p>
+          ))}
         </div>
-        <button type="button" class="cal-close" id="modalClose" aria-label="Cerrar">&times;</button>
+
+        <!-- Grid real de servicios -->
+        <div class="c-services-grid" id="catalogoServiciosGrid" hidden></div>
+
+        <!-- Vacío catálogo -->
+        <div id="catalogoServiciosEmpty" hidden>
+          <EmptyState title="No encontramos servicios con esos filtros" description="Prueba cambiando la categoría o limpiando el texto de búsqueda.">
+            <svg slot="icon" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+          </EmptyState>
+          <div style="display:flex;justify-content:center;margin-top:-12px;padding-bottom:20px;">
+            <button type="button" class="h-btn h-btn-secondary h-btn-sm" id="btnLimpiarCatalogo">Limpiar filtros</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Seguimiento de Solicitudes y Contratos -->
+    <section class="h-card" id="seguimiento" aria-labelledby="seguimientoHeading">
+      <div class="h-card-head">
+        <div>
+          <h2 class="h-title-lg" id="seguimientoHeading">Seguimiento de solicitudes</h2>
+          <p class="h-subtitle">Revisa el estado en tiempo real, consulta detalles o califica trabajos finalizados.</p>
+        </div>
+        <div class="h-search-box" style="width:min(100%, 260px);">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+          <input type="search" id="buscarSolicitudInput" class="h-input" placeholder="Buscar solicitud..." aria-label="Buscar en tus solicitudes" />
+        </div>
       </div>
 
-      <form id="formCalificar">
-        <div class="cal-body">
-          <input type="hidden" name="idSolicitud" id="inputIdSolicitud" value="" />
-          <input type="hidden" name="puntaje" id="inputPuntaje" value="0" />
+      <div class="c-requests-filters">
+        <div class="h-chips" id="filtroEstadosSolicitudes">
+          <button type="button" class="h-chip active" data-estado-filtro="todos">Todas</button>
+          <button type="button" class="h-chip" data-estado-filtro="pendiente">Pendientes</button>
+          <button type="button" class="h-chip" data-estado-filtro="curso">En curso</button>
+          <button type="button" class="h-chip" data-estado-filtro="finalizado">Finalizadas</button>
+          <button type="button" class="h-chip" data-estado-filtro="cerrada">Canceladas / Rechazadas</button>
+        </div>
+      </div>
 
-          <div class="cal-section cal-rating">
-            <span class="cal-label">Tu calificación</span>
-            <div class="cal-stars" id="starRating" role="radiogroup" aria-label="Calificación de 1 a 5 estrellas">
-              <span class="star" data-value="1" role="radio" aria-label="1 estrella">&#9733;</span>
-              <span class="star" data-value="2" role="radio" aria-label="2 estrellas">&#9733;</span>
-              <span class="star" data-value="3" role="radio" aria-label="3 estrellas">&#9733;</span>
-              <span class="star" data-value="4" role="radio" aria-label="4 estrellas">&#9733;</span>
-              <span class="star" data-value="5" role="radio" aria-label="5 estrellas">&#9733;</span>
+      <!-- Skeleton tabla -->
+      <div id="solicitudesSkeleton" style="padding:20px 22px;display:grid;gap:12px;">
+        <Skeleton height="44px" radius="10px" />
+        <Skeleton height="44px" radius="10px" />
+        <Skeleton height="44px" radius="10px" />
+      </div>
+
+      <!-- Tabla Desktop -->
+      <div class="h-table-wrap c-desktop-only" id="solicitudesTable" hidden>
+        <table class="h-table">
+          <thead>
+            <tr>
+              <th>Servicio</th>
+              <th>Trabajador</th>
+              <th>Fecha y hora</th>
+              <th>Progreso</th>
+              <th>Estado</th>
+              <th style="text-align:right">Acciones</th>
+            </tr>
+          </thead>
+          <tbody id="solicitudesBody"></tbody>
+        </table>
+      </div>
+
+      <!-- Tarjetas Móvil -->
+      <div class="c-mobile-requests" id="solicitudesMobileList" hidden></div>
+
+      <!-- Vacío solicitudes -->
+      <div id="solicitudesEmpty" hidden>
+        <EmptyState
+          title="Aún no tienes solicitudes"
+          description="Cuando agendes un profesional desde el explorador, podrás seguir cada paso aquí."
+          ctaText="Explorar servicios"
+          ctaHref="#explorar"
+        />
+      </div>
+    </section>
+
+    <Fragment slot="modals">
+      <!-- Modal Calificar Servicio (preserva todos los IDs y endpoints) -->
+      <div class="modal-overlay" id="modalCalificar" role="dialog" aria-modal="true" aria-labelledby="tituloModalCalificar">
+        <div class="modal cal-modal">
+          <div class="cal-header">
+            <span class="cal-header-icon">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+            </span>
+            <div class="cal-header-text">
+              <h3 id="tituloModalCalificar">Calificar servicio</h3>
+              <p class="cal-sub">¿Cómo te fue con <strong id="modalServicio"></strong>?</p>
             </div>
-            <span class="cal-rating-text" id="ratingTexto">Toca una estrella</span>
+            <button type="button" class="cal-close" id="modalClose" aria-label="Cerrar">&times;</button>
           </div>
 
-          <div class="cal-section">
-            <label class="cal-label" for="comentario">Comentario <span class="cal-opt">(opcional)</span></label>
-            <textarea class="cal-textarea" id="comentario" name="comentario" placeholder="Cuéntanos tu experiencia con este servicio..." maxlength="500"></textarea>
-            <div class="cal-counter" id="charCounter">0/500</div>
-          </div>
+          <form id="formCalificar">
+            <div class="cal-body">
+              <input type="hidden" name="idSolicitud" id="inputIdSolicitud" value="" />
+              <input type="hidden" name="puntaje" id="inputPuntaje" value="0" />
 
-          <div class="cal-section">
-            <div class="cal-photos-head">
-              <span class="cal-label">Fotos del trabajo realizado <span class="cal-opt">(opcional)</span></span>
-              <span class="cal-counter" id="fotoContador">0/3</span>
+              <div class="cal-section cal-rating">
+                <span class="cal-label">Tu calificación</span>
+                <div class="cal-stars" id="starRating" role="radiogroup" aria-label="Calificación de 1 a 5 estrellas">
+                  <span class="star" data-value="1" role="radio" aria-label="1 estrella">&#9733;</span>
+                  <span class="star" data-value="2" role="radio" aria-label="2 estrellas">&#9733;</span>
+                  <span class="star" data-value="3" role="radio" aria-label="3 estrellas">&#9733;</span>
+                  <span class="star" data-value="4" role="radio" aria-label="4 estrellas">&#9733;</span>
+                  <span class="star" data-value="5" role="radio" aria-label="5 estrellas">&#9733;</span>
+                </div>
+                <span class="cal-rating-text" id="ratingTexto">Toca una estrella</span>
+              </div>
+
+              <div class="cal-section">
+                <label class="cal-label" for="comentario">Comentario <span class="cal-opt">(opcional)</span></label>
+                <textarea class="cal-textarea" id="comentario" name="comentario" placeholder="Cuéntanos tu experiencia con este servicio..." maxlength="500"></textarea>
+                <div class="cal-counter" id="charCounter">0/500</div>
+              </div>
+
+              <div class="cal-section">
+                <div class="cal-photos-head">
+                  <span class="cal-label">Fotos del trabajo realizado <span class="cal-opt">(opcional)</span></span>
+                  <span class="cal-counter" id="fotoContador">0/3</span>
+                </div>
+                <div class="cal-photo-grid" id="fotoList" hidden></div>
+                <input type="file" id="inputFotos" accept="image/jpeg,image/png,image/webp" multiple hidden />
+                <button type="button" class="cal-dropzone" id="btnAgregarFoto">
+                  <span class="cal-dropzone-icon">
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+                  </span>
+                  <span class="cal-dropzone-text">
+                    <strong>Agregar fotos</strong>
+                    <small>JPG, PNG o WEBP · máx. 5 MB cada una</small>
+                  </span>
+                </button>
+              </div>
             </div>
-            <div class="cal-photo-grid" id="fotoList" hidden></div>
-            <input type="file" id="inputFotos" accept="image/jpeg,image/png,image/webp" multiple hidden />
-            <button type="button" class="cal-dropzone" id="btnAgregarFoto">
-              <span class="cal-dropzone-icon">
-                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
-              </span>
-              <span class="cal-dropzone-text">
-                <strong>Agregar fotos</strong>
-                <small>JPG, PNG o WEBP · máx. 5 MB cada una</small>
-              </span>
+
+            <div class="cal-footer">
+              <button type="button" class="h-btn h-btn-secondary" id="modalCancel">Cancelar</button>
+              <button type="submit" class="h-btn h-btn-primary" id="btnSubmitCalificar">Enviar calificación</button>
+            </div>
+          </form>
+        </div>
+      </div>
+
+      <!-- Modal Agendamiento Rápido -->
+      <div class="h-modal-backdrop" id="modalAgendarRapido" role="dialog" aria-modal="true" aria-labelledby="agendarTitulo" hidden>
+        <div class="h-modal">
+          <div class="h-modal-head">
+            <div>
+              <h3 id="agendarTitulo">Agendar servicio</h3>
+              <p class="h-subtitle" id="agendarSubtitulo" style="margin-top:2px;"></p>
+            </div>
+            <button type="button" class="h-btn h-btn-ghost h-btn-icon" id="cerrarAgendarRapido" aria-label="Cerrar">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
             </button>
           </div>
+          <form id="formAgendarRapido">
+            <div class="h-modal-body" style="display:grid;gap:14px;">
+              <div class="c-booking-worker-pill" id="agendarWorkerPill"></div>
+
+              <div id="agendarHorariosInfo" class="c-availability-box">
+                <strong style="font-size:11.5px;text-transform:uppercase;letter-spacing:0.06em;color:var(--h-text-3);">Disponibilidad publicada</strong>
+                <div id="agendarHorariosChips" class="h-chips" style="margin-top:8px;"></div>
+              </div>
+
+              <div id="agendarErrorBox" class="c-inline-alert" role="alert" hidden></div>
+
+              <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
+                <div class="h-field">
+                  <label class="h-label" for="agendarFecha">Fecha</label>
+                  <input type="date" id="agendarFecha" class="h-input" required />
+                </div>
+                <div class="h-field">
+                  <label class="h-label" for="agendarHora">Hora</label>
+                  <input type="time" id="agendarHora" class="h-input" required />
+                </div>
+              </div>
+
+              <div id="agendarAvisoHorario" class="c-slot-notice" hidden></div>
+
+              <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
+                <div class="h-field">
+                  <label class="h-label" for="agendarDireccion">Dirección</label>
+                  <input type="text" id="agendarDireccion" class="h-input" placeholder="Calle, barrio o apto" required />
+                </div>
+                <div class="h-field">
+                  <label class="h-label" for="agendarTelefono">Teléfono de contacto</label>
+                  <input type="tel" id="agendarTelefono" class="h-input" inputmode="tel" placeholder="+57 300 000 0000" required />
+                </div>
+              </div>
+
+              <div class="h-field">
+                <label class="h-label" for="agendarDescripcion">¿Qué necesitas? <span style="color:var(--h-text-muted);font-weight:400;">(opcional)</span></label>
+                <textarea id="agendarDescripcion" class="h-textarea" rows="3" maxlength="500" placeholder="Describe brevemente el trabajo..."></textarea>
+              </div>
+            </div>
+            <div class="h-modal-foot">
+              <button type="button" class="h-btn h-btn-secondary" id="cancelarAgendarRapido">Cancelar</button>
+              <button type="submit" class="h-btn h-btn-primary" id="btnConfirmarAgendarRapido">Confirmar solicitud</button>
+            </div>
+          </form>
         </div>
+      </div>
 
-        <div class="cal-footer">
-          <button type="button" class="btn btn-secondary" id="modalCancel">Cancelar</button>
-          <button type="submit" class="btn btn-primary" id="btnSubmitCalificar">Enviar calificación</button>
+      <!-- Drawer Detalle de Solicitud -->
+      <div class="h-drawer-backdrop" id="drawerDetalleSolicitud" role="dialog" aria-modal="true" aria-labelledby="drawerSolTitulo" hidden>
+        <div class="h-drawer">
+          <div class="h-modal-head">
+            <div>
+              <h3 id="drawerSolTitulo">Detalle de solicitud</h3>
+              <p class="h-subtitle" id="drawerSolId"></p>
+            </div>
+            <button type="button" class="h-btn h-btn-ghost h-btn-icon" id="cerrarDrawerSolicitud" aria-label="Cerrar detalle">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+            </button>
+          </div>
+          <div class="h-modal-body" id="drawerSolBody" style="display:grid;gap:18px;"></div>
+          <div class="h-modal-foot" id="drawerSolFooter"></div>
         </div>
-      </form>
-    </div>
-  </div>
+      </div>
+    </Fragment>
+  </ClienteShell>
+</Layout>
 
-  <!-- Toast Container -->
-  <div class="toast-container" id="toastContainer"></div>
+<style is:global>
+  .c-hero-card {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 18px;
+    padding: clamp(20px, 2.5vw, 28px);
+    border: 1px solid var(--h-primary-border);
+    border-radius: var(--h-radius-xl);
+    background: linear-gradient(135deg, var(--h-surface) 0%, var(--h-primary-soft) 100%);
+    box-shadow: var(--h-shadow-sm);
+  }
+  .c-hero-copy {
+    display: grid;
+    gap: 6px;
+    max-width: 620px;
+    min-width: 0;
+  }
+  .c-hero-copy a {
+    color: var(--h-primary);
+    text-decoration: underline;
+    text-decoration-color: var(--h-primary-border);
+    text-underline-offset: 4px;
+  }
+  .c-hero-actions {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
 
-  <script>
-    const navToggle = document.getElementById("navToggle");
-    const navLinks = document.getElementById("navLinks");
-    navToggle?.addEventListener("click", () => {
-      navLinks?.classList.toggle("open");
-    });
-  </script>
+  .c-explore-body {
+    display: grid;
+    gap: 16px;
+  }
+  .c-explore-toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+  .c-explore-search {
+    flex: 1 1 280px;
+  }
+  .c-explore-controls {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+  .c-dot-live {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--h-success);
+  }
+  .h-chip.active .c-dot-live {
+    background: #fff;
+  }
 
-  <script is:inline>
+  .c-services-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 16px;
+  }
+  @media (max-width: 1120px) {
+    .c-services-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+  @media (max-width: 640px) {
+    .c-services-grid { grid-template-columns: 1fr; }
+  }
+
+  .c-service-skeleton,
+  .c-worker-card {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    padding: 18px;
+    border: 1px solid var(--h-border);
+    border-radius: var(--h-radius-lg);
+    background: var(--h-surface);
+    min-width: 0;
+  }
+  .c-worker-card {
+    transition: border-color 180ms ease, box-shadow 180ms ease, transform 180ms var(--ease-out);
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .c-worker-card:hover {
+      border-color: var(--h-primary-border);
+      box-shadow: var(--h-shadow-md);
+      transform: translateY(-2px);
+    }
+  }
+  .c-worker-top {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    min-width: 0;
+  }
+  .c-worker-identity {
+    flex: 1;
+    min-width: 0;
+  }
+  .c-worker-name-row {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+  .c-worker-name {
+    font-size: 14.5px;
+    font-weight: 750;
+    color: var(--h-text);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .c-worker-loc {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    margin-top: 3px;
+    font-size: 12px;
+    color: var(--h-text-3);
+  }
+  .c-worker-rating {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 4px 9px;
+    border-radius: 999px;
+    background: var(--h-warning-soft);
+    color: var(--h-warning-text);
+    font-size: 12px;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    flex-shrink: 0;
+  }
+  .c-worker-title {
+    margin: 0;
+    font-size: 15px;
+    font-weight: 700;
+    line-height: 1.35;
+    color: var(--h-text);
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+  .c-worker-desc {
+    margin: 0;
+    font-size: 12.5px;
+    line-height: 1.5;
+    color: var(--h-text-3);
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+  .c-worker-tags {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .c-worker-foot {
+    margin-top: auto;
+    padding-top: 12px;
+    border-top: 1px solid var(--h-border-light);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  .c-worker-price {
+    font-size: 17px;
+    font-weight: 800;
+    color: var(--h-text);
+    font-variant-numeric: tabular-nums;
+  }
+  .c-worker-price small {
+    font-size: 11.5px;
+    font-weight: 500;
+    color: var(--h-text-3);
+  }
+
+  .c-requests-filters {
+    padding: 14px 22px;
+    border-bottom: 1px solid var(--h-border-light);
+    background: var(--h-surface-2);
+  }
+  .c-stepper {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    min-width: 110px;
+  }
+  .c-step-bar {
+    flex: 1;
+    height: 5px;
+    border-radius: 99px;
+    background: var(--h-surface-3);
+  }
+  .c-step-bar.is-done {
+    background: var(--h-primary);
+  }
+  .c-step-bar.is-success {
+    background: var(--h-success);
+  }
+  .c-step-bar.is-danger {
+    background: var(--h-danger);
+  }
+
+  .c-mobile-requests {
+    display: none;
+    padding: 14px 16px;
+    gap: 12px;
+  }
+  .c-mobile-req-card {
+    display: grid;
+    gap: 10px;
+    padding: 15px;
+    border: 1px solid var(--h-border);
+    border-radius: var(--h-radius-md);
+    background: var(--h-surface-2);
+  }
+  @media (max-width: 780px) {
+    .c-desktop-only { display: none !important; }
+    .c-mobile-requests:not([hidden]) { display: grid; }
+  }
+
+  .c-booking-worker-pill {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 14px;
+    border: 1px solid var(--h-border);
+    border-radius: var(--h-radius-md);
+    background: var(--h-surface-2);
+  }
+  .c-availability-box {
+    padding: 12px 14px;
+    border: 1px solid var(--h-border);
+    border-radius: var(--h-radius-md);
+    background: var(--h-surface-2);
+  }
+  .c-inline-alert {
+    padding: 11px 14px;
+    border: 1px solid var(--h-danger-border);
+    border-radius: var(--h-radius-sm);
+    background: var(--h-danger-soft);
+    color: var(--h-danger-text);
+    font-size: 13px;
+    font-weight: 500;
+  }
+  .c-slot-notice {
+    padding: 10px 12px;
+    border-radius: var(--h-radius-sm);
+    background: var(--h-info-soft);
+    color: var(--h-info-text);
+    font-size: 12.5px;
+  }
+  .c-slot-notice.is-error {
+    background: var(--h-danger-soft);
+    color: var(--h-danger-text);
+  }
+
+  /* Modal Calificar dark/design-system compatibility */
+  .modal-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    z-index: var(--h-z-modal);
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    background: rgba(15, 23, 42, 0.54);
+    backdrop-filter: blur(4px);
+  }
+  .modal-overlay.active { display: flex; }
+  #modalCalificar {
+    --cal-surface: var(--h-surface);
+    --cal-surface-soft: var(--h-surface-2);
+    --cal-border: var(--h-border);
+    --cal-text: var(--h-text);
+    --cal-text-soft: var(--h-text-2);
+    --cal-text-muted: var(--h-text-muted);
+    --cal-primary: var(--h-primary);
+    --cal-danger: var(--h-danger);
+  }
+
+  .c-timeline {
+    display: grid;
+    gap: 12px;
+    padding-left: 6px;
+  }
+  .c-timeline-step {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-size: 13px;
+    color: var(--h-text-muted);
+  }
+  .c-timeline-step.is-done {
+    color: var(--h-text);
+    font-weight: 600;
+  }
+  .c-timeline-dot {
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    border: 2px solid var(--h-border-strong);
+    background: var(--h-surface);
+    flex-shrink: 0;
+  }
+  .c-timeline-step.is-done .c-timeline-dot {
+    border-color: var(--h-primary);
+    background: var(--h-primary);
+  }
+  @media (max-width: 540px) {
+    #formAgendarRapido .h-modal-body > div[style*="grid-template-columns:1fr 1fr"] {
+      grid-template-columns: 1fr !important;
+    }
+  }
+</style>
+
+<script is:inline>
+  (() => {
     const apiCliente = "http://127.0.0.1:8000";
-    const leerArregloCliente = (data) => Array.isArray(data) ? data : Array.isArray(data?.value) ? data.value : [];
-    const textoSeguroCliente = (value) => String(value ?? "");
-    const estadoCliente = (estado) => ({ aceptado: "Aceptada", en_proceso: "En proceso", rumbo_a_ubicacion: "En camino", trabajo_realizado: "Trabajo realizado", finalizado: "Finalizada", cancelada: "Cancelada", rechazado: "Rechazada", pendiente: "Pendiente" }[estado] || estado || "Pendiente");
-    const claseEstadoCliente = (estado) => ({ pendiente: "badge-warning", aceptado: "badge-primary", en_proceso: "badge-primary", rumbo_a_ubicacion: "badge-primary", trabajo_realizado: "badge-success", finalizado: "badge-success", cancelada: "badge-danger", rechazado: "badge-danger" }[estado] || "badge-neutral");
-    const mostrarErrorCliente = (mensaje) => window.alert(mensaje);
-    const fechaCliente = (value) => {
+    const leerArreglo = (data) => Array.isArray(data) ? data : Array.isArray(data?.value) ? data.value : [];
+    const norm = (s) => String(s || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").trim();
+    const formatearFecha = (value) => {
       if (!value) return "—";
       const date = new Date(value);
-      return Number.isNaN(date.getTime()) ? textoSeguroCliente(value) : date.toLocaleDateString("es-CO");
+      return Number.isNaN(date.getTime()) ? String(value) : date.toLocaleDateString("es-CO");
+    };
+
+    const ESTADOS_TEXTO = {
+      pendiente: "Pendiente",
+      aceptado: "Aceptada",
+      en_proceso: "En proceso",
+      rumbo_a_ubicacion: "En camino",
+      trabajo_realizado: "Trabajo realizado",
+      finalizado: "Finalizada",
+      cancelada: "Cancelada",
+      rechazado: "Rechazada"
+    };
+    const ESTADOS_BADGE = {
+      pendiente: "h-badge-warning",
+      aceptado: "h-badge-primary",
+      en_proceso: "h-badge-info",
+      rumbo_a_ubicacion: "h-badge-info",
+      trabajo_realizado: "h-badge-success",
+      finalizado: "h-badge-success",
+      cancelada: "h-badge-danger",
+      rechazado: "h-badge-danger"
+    };
+    const PASO_ESTADO = {
+      pendiente: 1,
+      aceptado: 2,
+      en_proceso: 3,
+      rumbo_a_ubicacion: 3,
+      trabajo_realizado: 4,
+      finalizado: 4,
+      cancelada: 0,
+      rechazado: 0
+    };
+
+    const crearStepper = (estado) => {
+      const wrap = document.createElement("div");
+      wrap.className = "c-stepper";
+      const paso = PASO_ESTADO[estado] ?? 1;
+      const esError = estado === "cancelada" || estado === "rechazado";
+      const esFinal = estado === "finalizado" || estado === "trabajo_realizado";
+      for (let i = 1; i <= 4; i++) {
+        const bar = document.createElement("span");
+        bar.className = "c-step-bar";
+        if (esError && i === 1) bar.classList.add("is-danger");
+        else if (!esError && i <= paso) bar.classList.add(esFinal ? "is-success" : "is-done");
+        wrap.appendChild(bar);
+      }
+      return wrap;
+    };
+
+    // ==================== 1. CATÁLOGO DE SERVICIOS ====================
+    let catalogoServicios = [];
+    let trabajadoresMap = new Map();
+    let disponibilidadLista = [];
+    let categoriaActiva = "todas";
+    let soloDisponiblesHoy = false;
+    let ordenCatalogo = "calificacion";
+    const diaHoy = new Intl.DateTimeFormat("es-CO", { weekday: "long" }).format(new Date()).toLowerCase();
+
+    const renderCatalogo = () => {
+      const grid = document.getElementById("catalogoServiciosGrid");
+      const empty = document.getElementById("catalogoServiciosEmpty");
+      const skeleton = document.getElementById("serviciosSkeleton");
+      if (!grid || !empty) return;
+      if (skeleton) skeleton.hidden = true;
+
+      const query = norm(document.getElementById("clienteSearchServicios")?.value);
+      let filtrados = catalogoServicios.filter((s) => {
+        const catNorm = norm(s.Nombre_Categoria);
+        if (categoriaActiva !== "todas" && catNorm !== categoriaActiva && String(s.Id_Categoria) !== categoriaActiva) {
+          return false;
+        }
+        if (soloDisponiblesHoy && !s._disponibleHoy) return false;
+        if (query) {
+          const hay = norm(`${s.Titulo} ${s.Nombre_Trabajador} ${s.Nombre_Categoria} ${s.Ubicacion} ${s.Descripcion}`);
+          if (!hay.includes(query)) return false;
+        }
+        return true;
+      });
+
+      filtrados.sort((a, b) => {
+        if (ordenCatalogo === "precio_asc") return (Number(a.Precio) || 0) - (Number(b.Precio) || 0);
+        if (ordenCatalogo === "precio_desc") return (Number(b.Precio) || 0) - (Number(a.Precio) || 0);
+        return (Number(b.Calificacion_Promedio) || 0) - (Number(a.Calificacion_Promedio) || 0);
+      });
+
+      grid.replaceChildren();
+      if (!filtrados.length) {
+        grid.hidden = true;
+        empty.hidden = false;
+        return;
+      }
+
+      empty.hidden = true;
+      grid.hidden = false;
+
+      filtrados.slice(0, 12).forEach((s) => {
+        const trab = trabajadoresMap.get(String(s.Id_Trabajador));
+        const nombre = s.Nombre_Trabajador || trab?.Nombre || "Trabajador";
+        const verificado = trab && (trab.Verificado === true || Number(trab.Verificado) === 1);
+        const precio = Number(s.Precio || 0);
+        const rating = Number(s.Calificacion_Promedio || 0);
+        const resenas = Number(s.Total_Resenas || 0);
+
+        const card = document.createElement("article");
+        card.className = "c-worker-card";
+
+        const top = document.createElement("div");
+        top.className = "c-worker-top";
+
+        const avatar = document.createElement("div");
+        avatar.className = "h-avatar h-avatar-lg";
+        const inicial = document.createElement("span");
+        inicial.textContent = nombre.charAt(0).toUpperCase() || "T";
+        avatar.appendChild(inicial);
+        if (trab?.Foto_Perfil) {
+          const img = document.createElement("img");
+          img.alt = `Foto de ${nombre}`;
+          img.src = `${apiCliente}/api/usuarios/${encodeURIComponent(s.Id_Trabajador)}/foto-perfil?v=${encodeURIComponent(trab.Foto_Perfil)}`;
+          img.onerror = () => img.remove();
+          avatar.appendChild(img);
+        }
+
+        const identity = document.createElement("div");
+        identity.className = "c-worker-identity";
+        const nameRow = document.createElement("div");
+        nameRow.className = "c-worker-name-row";
+        const nameEl = document.createElement("span");
+        nameEl.className = "c-worker-name";
+        nameEl.textContent = nombre;
+        nameRow.appendChild(nameEl);
+        if (verificado) {
+          const vb = document.createElement("span");
+          vb.className = "h-badge h-badge-success";
+          vb.style.fontSize = "10.5px";
+          vb.textContent = "✓ Verificado";
+          nameRow.appendChild(vb);
+        }
+        const loc = document.createElement("div");
+        loc.className = "c-worker-loc";
+        loc.innerHTML = `<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>`;
+        const locTxt = document.createElement("span");
+        locTxt.textContent = s.Ubicacion || trab?.Ubicacion || "Colombia";
+        loc.appendChild(locTxt);
+        identity.append(nameRow, loc);
+
+        const ratingEl = document.createElement("div");
+        ratingEl.className = "c-worker-rating";
+        ratingEl.innerHTML = `★ ${rating.toFixed(1)} <span style="font-weight:500;opacity:.8;">(${resenas})</span>`;
+
+        top.append(avatar, identity, ratingEl);
+
+        const titleEl = document.createElement("h3");
+        titleEl.className = "c-worker-title";
+        titleEl.textContent = s.Titulo || "Servicio profesional";
+
+        const descEl = document.createElement("p");
+        descEl.className = "c-worker-desc";
+        descEl.textContent = s.Descripcion || "Profesional independiente disponible para atender tu solicitud.";
+
+        const tags = document.createElement("div");
+        tags.className = "c-worker-tags";
+        const catTag = document.createElement("span");
+        catTag.className = "h-badge h-badge-primary";
+        catTag.textContent = s.Nombre_Categoria || "Servicio";
+        tags.appendChild(catTag);
+
+        const dispTag = document.createElement("span");
+        dispTag.className = s._disponibleHoy ? "h-badge h-badge-success" : "h-badge h-badge-neutral";
+        dispTag.textContent = s._disponibleHoy ? "Disponible hoy" : "Consultar horario";
+        tags.appendChild(dispTag);
+
+        const foot = document.createElement("div");
+        foot.className = "c-worker-foot";
+        const price = document.createElement("div");
+        price.className = "c-worker-price";
+        price.innerHTML = `$ ${precio.toLocaleString("es-CO")} <small>/servicio</small>`;
+
+        const actions = document.createElement("div");
+        actions.style.cssText = "display:flex;gap:6px;flex-shrink:0;";
+        const linkPerfil = document.createElement("a");
+        linkPerfil.href = `/trabajador/perfil/?id=${encodeURIComponent(s.Id_Trabajador)}&servicioId=${encodeURIComponent(s.Id_Servicio)}`;
+        linkPerfil.className = "h-btn h-btn-secondary h-btn-sm";
+        linkPerfil.textContent = "Perfil";
+
+        const btnAgendar = document.createElement("button");
+        btnAgendar.type = "button";
+        btnAgendar.className = "h-btn h-btn-primary h-btn-sm";
+        btnAgendar.textContent = "Agendar";
+        btnAgendar.addEventListener("click", () => abrirAgendarRapido(s));
+
+        actions.append(linkPerfil, btnAgendar);
+        foot.append(price, actions);
+
+        card.append(top, titleEl, descEl, tags, foot);
+        grid.appendChild(card);
+      });
+    };
+
+    const cargarCatalogoCliente = async () => {
+      try {
+        const [resCat, resServ, resDisp, resTrab] = await Promise.all([
+          fetch(`${apiCliente}/api/categorias`),
+          fetch(`${apiCliente}/api/servicios`),
+          fetch(`${apiCliente}/api/disponibilidad`),
+          fetch(`${apiCliente}/api/trabajadores`).catch(() => null),
+        ]);
+        const categorias = resCat.ok ? leerArreglo(await resCat.json()) : [];
+        const servicios = resServ.ok ? leerArreglo(await resServ.json()) : [];
+        disponibilidadLista = resDisp.ok ? leerArreglo(await resDisp.json()) : [];
+        const trabajadores = resTrab && resTrab.ok ? leerArreglo(await resTrab.json()) : [];
+        trabajadoresMap = new Map(trabajadores.map((t) => [String(t.Id_Usuario), t]));
+
+        // Agregar categorías dinámicas del backend que no estén en los 5 chips base
+        const chipsWrap = document.getElementById("clienteCategoryChips");
+        if (chipsWrap) {
+          const existentes = new Set(Array.from(chipsWrap.querySelectorAll("[data-cat-key]")).map((el) => el.dataset.catKey));
+          categorias.forEach((cat) => {
+            const key = norm(cat.Nombre_Categoria);
+            if (!key || existentes.has(key)) return;
+            existentes.add(key);
+            const btn = document.createElement("button");
+            btn.type = "button";
+            btn.className = "h-chip";
+            btn.dataset.catKey = key;
+            btn.textContent = cat.Nombre_Categoria;
+            chipsWrap.appendChild(btn);
+          });
+        }
+
+        catalogoServicios = servicios.map((s) => ({
+          ...s,
+          _disponibleHoy: disponibilidadLista.some((d) => String(d.Id_Servicio) === String(s.Id_Servicio) && norm(d.Dia_Semana) === norm(diaHoy))
+        }));
+        renderCatalogo();
+      } catch {
+        const skeleton = document.getElementById("serviciosSkeleton");
+        if (skeleton) skeleton.hidden = true;
+        const empty = document.getElementById("catalogoServiciosEmpty");
+        if (empty) empty.hidden = false;
+      }
+    };
+
+    document.getElementById("clienteCategoryChips")?.addEventListener("click", (e) => {
+      const btn = e.target instanceof Element ? e.target.closest("[data-cat-key]") : null;
+      if (!btn) return;
+      categoriaActiva = btn.dataset.catKey || "todas";
+      document.querySelectorAll("#clienteCategoryChips .h-chip").forEach((c) => c.classList.remove("active"));
+      btn.classList.add("active");
+      renderCatalogo();
+    });
+    document.getElementById("clienteSearchServicios")?.addEventListener("input", renderCatalogo);
+    document.getElementById("clienteSortServicios")?.addEventListener("change", (e) => {
+      ordenCatalogo = e.target.value;
+      renderCatalogo();
+    });
+    document.getElementById("toggleDisponiblesHoy")?.addEventListener("click", (e) => {
+      const btn = e.currentTarget;
+      soloDisponiblesHoy = !soloDisponiblesHoy;
+      btn.classList.toggle("active", soloDisponiblesHoy);
+      btn.setAttribute("aria-pressed", String(soloDisponiblesHoy));
+      renderCatalogo();
+    });
+    document.getElementById("btnLimpiarCatalogo")?.addEventListener("click", () => {
+      categoriaActiva = "todas";
+      soloDisponiblesHoy = false;
+      const search = document.getElementById("clienteSearchServicios");
+      if (search) search.value = "";
+      document.getElementById("toggleDisponiblesHoy")?.classList.remove("active");
+      document.querySelectorAll("#clienteCategoryChips .h-chip").forEach((c, idx) => c.classList.toggle("active", idx === 0));
+      renderCatalogo();
+    });
+
+    // ==================== 2. AGENDAMIENTO RÁPIDO ====================
+    const modalAgendar = document.getElementById("modalAgendarRapido");
+    const formAgendar = document.getElementById("formAgendarRapido");
+    let servicioAgendar = null;
+    let horariosAgendar = [];
+    let ocupadosAgendar = [];
+
+    const diaDeFecha = (fechaTexto) => {
+      if (!fechaTexto) return "";
+      const p = fechaTexto.split("-").map(Number);
+      return ["Domingo", "Lunes", "Martes", "Miércoles", "Jueves", "Viernes", "Sábado"][new Date(p[0], p[1] - 1, p[2]).getDay()];
+    };
+
+    const validarHorarioAgendar = () => {
+      const fecha = document.getElementById("agendarFecha")?.value || "";
+      const hora = (document.getElementById("agendarHora")?.value || "").slice(0, 5);
+      const aviso = document.getElementById("agendarAvisoHorario");
+      if (!aviso) return false;
+      if (!fecha) { aviso.hidden = true; return false; }
+
+      const dia = diaDeFecha(fecha);
+      const rangos = horariosAgendar.filter((h) => h.Dia_Semana === dia);
+      const permitida = rangos.some((h) => {
+        const finFull = String(h.Hora_Fin) === "23:59:59";
+        return hora >= String(h.Hora_Inicio).slice(0, 5) && (finFull ? hora <= "23:59" : hora < String(h.Hora_Fin).slice(0, 5));
+      });
+      const ocupada = !!hora && ocupadosAgendar.includes(hora);
+
+      aviso.hidden = false;
+      aviso.classList.toggle("is-error", !rangos.length || (hora && (!permitida || ocupada)));
+      const prefijo = ocupadosAgendar.length ? `Horas reservadas: ${ocupadosAgendar.join(", ")}. ` : "";
+      if (!rangos.length) aviso.textContent = `${prefijo}El trabajador no tiene horario publicado los ${dia}.`;
+      else if (ocupada) aviso.textContent = `${prefijo}Esta hora ya está ocupada. Elige otra.`;
+      else if (hora && !permitida) aviso.textContent = `${prefijo}Horario permitido: ${rangos.map((h) => `${String(h.Hora_Inicio).slice(0,5)}–${String(h.Hora_Fin) === "23:59:59" ? "23:59" : String(h.Hora_Fin).slice(0,5)}`).join(", ")}.`;
+      else aviso.textContent = `${prefijo}Horario disponible: ${rangos.map((h) => String(h.Hora_Fin) === "23:59:59" ? "todo el día" : `${String(h.Hora_Inicio).slice(0,5)}–${String(h.Hora_Fin).slice(0,5)}`).join(", ")}.`;
+      return !!(rangos.length && hora && permitida && !ocupada);
+    };
+
+    const cargarOcupadosAgendar = async () => {
+      const fecha = document.getElementById("agendarFecha")?.value;
+      ocupadosAgendar = [];
+      if (!fecha || !servicioAgendar) { validarHorarioAgendar(); return; }
+      try {
+        const res = await fetch(`${apiCliente}/api/solicitudes/horarios-ocupados?trabajador=${encodeURIComponent(servicioAgendar.Id_Trabajador)}&fecha=${encodeURIComponent(fecha)}`);
+        if (res.ok) ocupadosAgendar = leerArreglo(await res.json()).map((h) => String(h).slice(0, 5));
+      } catch {}
+      validarHorarioAgendar();
+    };
+
+    const abrirAgendarRapido = async (servicio) => {
+      servicioAgendar = servicio;
+      const errBox = document.getElementById("agendarErrorBox");
+      if (errBox) errBox.hidden = true;
+      formAgendar?.reset();
+
+      const minFecha = new Date();
+      minFecha.setMinutes(minFecha.getMinutes() - minFecha.getTimezoneOffset());
+      const fechaInput = document.getElementById("agendarFecha");
+      if (fechaInput) fechaInput.min = minFecha.toISOString().slice(0, 10);
+
+      document.getElementById("agendarTitulo").textContent = servicio.Titulo || "Agendar servicio";
+      document.getElementById("agendarSubtitulo").textContent = servicio.Nombre_Categoria || "Servicio profesional";
+
+      const pill = document.getElementById("agendarWorkerPill");
+      if (pill) {
+        const nombre = servicio.Nombre_Trabajador || "Trabajador";
+        pill.innerHTML = `<div class="h-avatar">${nombre.charAt(0).toUpperCase()}</div><div style="flex:1;min-width:0;"><strong style="display:block;font-size:14px;">${nombre}</strong><span style="font-size:12px;color:var(--h-text-3);">${servicio.Ubicacion || "Colombia"}</span></div><strong class="h-tabular" style="font-size:16px;color:var(--h-primary);">$ ${Number(servicio.Precio || 0).toLocaleString("es-CO")}</strong>`;
+      }
+
+      const chipsEl = document.getElementById("agendarHorariosChips");
+      if (chipsEl) chipsEl.innerHTML = '<span class="h-badge h-badge-neutral">Cargando horarios...</span>';
+      document.getElementById("agendarAvisoHorario").hidden = true;
+
+      // Prellenar teléfono/dirección desde perfil si existen
+      try {
+        const usuario = JSON.parse(localStorage.getItem("usuario") || "null");
+        if (usuario?.id) {
+          fetch(`${apiCliente}/api/usuarios/${encodeURIComponent(usuario.id)}`).then((r) => r.ok ? r.json() : null).then((u) => {
+            if (!u) return;
+            const dir = document.getElementById("agendarDireccion");
+            const tel = document.getElementById("agendarTelefono");
+            if (dir && !dir.value && u.Ubicacion) dir.value = u.Ubicacion;
+            if (tel && !tel.value && u.Telefono) tel.value = u.Telefono;
+          }).catch(() => {});
+        }
+      } catch {}
+
+      modalAgendar.hidden = false;
+      requestAnimationFrame(() => modalAgendar.classList.add("open"));
+
+      try {
+        const res = await fetch(`${apiCliente}/api/disponibilidad?servicio=${encodeURIComponent(servicio.Id_Servicio)}`);
+        horariosAgendar = res.ok ? leerArreglo(await res.json()) : [];
+      } catch { horariosAgendar = []; }
+
+      if (chipsEl) {
+        chipsEl.replaceChildren();
+        if (!horariosAgendar.length) {
+          const span = document.createElement("span");
+          span.className = "h-badge h-badge-warning";
+          span.textContent = "Este servicio aún no tiene horarios publicados";
+          chipsEl.appendChild(span);
+        } else {
+          horariosAgendar.forEach((h) => {
+            const span = document.createElement("span");
+            span.className = "h-badge h-badge-neutral";
+            const todoElDia = String(h.Hora_Inicio).slice(0, 5) === "00:00" && String(h.Hora_Fin) === "23:59:59";
+            span.textContent = `${h.Dia_Semana} ${todoElDia ? "24h" : `${String(h.Hora_Inicio).slice(0,5)}–${String(h.Hora_Fin).slice(0,5)}`}`;
+            chipsEl.appendChild(span);
+          });
+        }
+      }
+    };
+
+    const cerrarAgendarRapido = () => {
+      modalAgendar.classList.remove("open");
+      window.setTimeout(() => { modalAgendar.hidden = true; }, 220);
+    };
+    document.getElementById("cerrarAgendarRapido")?.addEventListener("click", cerrarAgendarRapido);
+    document.getElementById("cancelarAgendarRapido")?.addEventListener("click", cerrarAgendarRapido);
+    modalAgendar?.addEventListener("click", (e) => { if (e.target === modalAgendar) cerrarAgendarRapido(); });
+    document.getElementById("agendarFecha")?.addEventListener("change", cargarOcupadosAgendar);
+    document.getElementById("agendarHora")?.addEventListener("input", validarHorarioAgendar);
+
+    formAgendar?.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const errBox = document.getElementById("agendarErrorBox");
+      if (errBox) errBox.hidden = true;
+
+      let usuario;
+      try { usuario = JSON.parse(localStorage.getItem("usuario") || "null"); } catch { usuario = null; }
+      const token = localStorage.getItem("token");
+      if (!usuario?.id || !token) {
+        window.hilfeToast?.("Inicia sesión como cliente para agendar.", "error");
+        return;
+      }
+      if (!validarHorarioAgendar()) {
+        if (errBox) {
+          errBox.textContent = "Selecciona una fecha y hora válida dentro de la disponibilidad del trabajador.";
+          errBox.hidden = false;
+        }
+        return;
+      }
+
+      const btn = document.getElementById("btnConfirmarAgendarRapido");
+      btn.disabled = true;
+      btn.textContent = "Enviando...";
+      try {
+        const res = await fetch(`${apiCliente}/api/solicitudes`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
+          body: JSON.stringify({
+            Id_Cliente: usuario.id,
+            Id_Trabajador: servicioAgendar.Id_Trabajador,
+            Id_Servicio: servicioAgendar.Id_Servicio,
+            Fecha_Servicio: document.getElementById("agendarFecha").value,
+            Hora_Servicio: document.getElementById("agendarHora").value,
+            Direccion: document.getElementById("agendarDireccion").value.trim() || null,
+            Telefono: document.getElementById("agendarTelefono").value.trim() || null,
+            Descripcion_Solicitud: document.getElementById("agendarDescripcion").value.trim() || null,
+          }),
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) throw new Error(data.mensaje || "No se pudo agendar el servicio.");
+        cerrarAgendarRapido();
+        window.hilfeToast?.("¡Solicitud enviada! El trabajador recibirá tu reserva.", "success", "Servicio agendado");
+        await cargarSolicitudesCliente(true);
+      } catch (error) {
+        if (errBox) {
+          errBox.textContent = error instanceof Error ? error.message : "No se pudo agendar el servicio.";
+          errBox.hidden = false;
+        }
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Confirmar solicitud";
+      }
+    });
+
+    // ==================== 3. SEGUIMIENTO DE SOLICITUDES ====================
+    let solicitudesData = [];
+    let estadoFiltro = "todos";
+
+    const drawer = document.getElementById("drawerDetalleSolicitud");
+    const abrirDrawerDetalle = (sol) => {
+      if (!drawer) return;
+      const estado = String(sol.Estado_Solicitudes || "pendiente").toLowerCase();
+      document.getElementById("drawerSolTitulo").textContent = sol.Titulo_Servicio || "Servicio";
+      document.getElementById("drawerSolId").textContent = `Solicitud #${sol.Id_Solicitud} · ${formatearFecha(sol.Fecha_Servicio)}`;
+
+      const pasos = [
+        { key: "pendiente", label: "Solicitud enviada", done: true },
+        { key: "aceptado", label: "Aceptada por el trabajador", done: ["aceptado", "en_proceso", "rumbo_a_ubicacion", "trabajo_realizado", "finalizado"].includes(estado) },
+        { key: "proceso", label: "En proceso / En camino", done: ["en_proceso", "rumbo_a_ubicacion", "trabajo_realizado", "finalizado"].includes(estado) },
+        { key: "finalizado", label: "Servicio finalizado", done: ["trabajo_realizado", "finalizado"].includes(estado) },
+      ];
+
+      const body = document.getElementById("drawerSolBody");
+      body.replaceChildren();
+
+      const infoCard = document.createElement("div");
+      infoCard.style.cssText = "display:grid;gap:10px;padding:16px;border:1px solid var(--h-border);border-radius:14px;background:var(--h-surface-2);";
+      infoCard.innerHTML = `
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+          <span style="font-size:12px;color:var(--h-text-3);font-weight:600;">ESTADO ACTUAL</span>
+          <span class="h-badge ${ESTADOS_BADGE[estado] || "h-badge-neutral"}">${ESTADOS_TEXTO[estado] || estado}</span>
+        </div>
+        <div style="font-size:13.5px;"><strong>Trabajador:</strong> ${sol.Nombre_Trabajador || "—"}</div>
+        <div style="font-size:13.5px;" class="h-tabular"><strong>Fecha y hora:</strong> ${formatearFecha(sol.Fecha_Servicio)} · ${sol.Hora_Servicio || "—"}</div>
+        <div style="font-size:13.5px;"><strong>Dirección:</strong> ${sol.Direccion || "No especificada"}</div>
+        ${sol.Descripcion_Solicitud ? `<div style="font-size:13px;color:var(--h-text-3);padding-top:6px;border-top:1px solid var(--h-border-light);">${sol.Descripcion_Solicitud}</div>` : ""}
+      `;
+
+      const timelineWrap = document.createElement("div");
+      timelineWrap.innerHTML = '<strong style="display:block;font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--h-text-3);margin-bottom:10px;">Progreso del servicio</strong>';
+      const timeline = document.createElement("div");
+      timeline.className = "c-timeline";
+      pasos.forEach((p) => {
+        const row = document.createElement("div");
+        row.className = `c-timeline-step ${p.done ? "is-done" : ""}`;
+        row.innerHTML = `<span class="c-timeline-dot"></span><span>${p.label}</span>`;
+        timeline.appendChild(row);
+      });
+      timelineWrap.appendChild(timeline);
+      body.append(infoCard, timelineWrap);
+
+      const footer = document.getElementById("drawerSolFooter");
+      footer.replaceChildren();
+      const closeBtn = document.createElement("button");
+      closeBtn.type = "button";
+      closeBtn.className = "h-btn h-btn-secondary";
+      closeBtn.textContent = "Cerrar";
+      closeBtn.addEventListener("click", cerrarDrawerDetalle);
+      footer.appendChild(closeBtn);
+
+      if (estado === "finalizado" && Number(sol.Calificada) !== 1) {
+        const calBtn = document.createElement("button");
+        calBtn.type = "button";
+        calBtn.className = "h-btn h-btn-primary";
+        calBtn.textContent = "Calificar servicio";
+        calBtn.addEventListener("click", () => {
+          cerrarDrawerDetalle();
+          abrirModalCalificar(sol.Id_Solicitud, sol.Titulo_Servicio || "Servicio");
+        });
+        footer.appendChild(calBtn);
+      }
+
+      drawer.hidden = false;
+      requestAnimationFrame(() => drawer.classList.add("open"));
+    };
+
+    const cerrarDrawerDetalle = () => {
+      drawer.classList.remove("open");
+      window.setTimeout(() => { drawer.hidden = true; }, 260);
+    };
+    document.getElementById("cerrarDrawerSolicitud")?.addEventListener("click", cerrarDrawerDetalle);
+    drawer?.addEventListener("click", (e) => { if (e.target === drawer) cerrarDrawerDetalle(); });
+
+    const renderSolicitudes = () => {
+      const body = document.getElementById("solicitudesBody");
+      const mobileList = document.getElementById("solicitudesMobileList");
+      const tableWrap = document.getElementById("solicitudesTable");
+      const empty = document.getElementById("solicitudesEmpty");
+      const skeleton = document.getElementById("solicitudesSkeleton");
+      if (!body || !mobileList || !tableWrap || !empty) return;
+      if (skeleton) skeleton.hidden = true;
+
+      const query = norm(document.getElementById("buscarSolicitudInput")?.value);
+      const filtradas = solicitudesData.filter((s) => {
+        const est = String(s.Estado_Solicitudes || "pendiente").toLowerCase();
+        if (estadoFiltro === "pendiente" && est !== "pendiente") return false;
+        if (estadoFiltro === "curso" && !["aceptado", "en_proceso", "rumbo_a_ubicacion", "trabajo_realizado"].includes(est)) return false;
+        if (estadoFiltro === "finalizado" && est !== "finalizado") return false;
+        if (estadoFiltro === "cerrada" && !["cancelada", "rechazado"].includes(est)) return false;
+        if (query && !norm(`${s.Titulo_Servicio} ${s.Nombre_Trabajador} ${s.Direccion}`).includes(query)) return false;
+        return true;
+      });
+
+      body.replaceChildren();
+      mobileList.replaceChildren();
+
+      if (!filtradas.length) {
+        tableWrap.hidden = true;
+        mobileList.hidden = true;
+        empty.hidden = false;
+        return;
+      }
+
+      empty.hidden = true;
+      tableWrap.hidden = false;
+      mobileList.hidden = false;
+
+      filtradas.forEach((solicitud) => {
+        const estado = String(solicitud.Estado_Solicitudes || "pendiente").toLowerCase();
+        const calificada = Number(solicitud.Calificada) === 1;
+        const titulo = solicitud.Titulo_Servicio || "Servicio";
+        const trabNombre = solicitud.Nombre_Trabajador || "Trabajador";
+
+        // Desktop row
+        const tr = document.createElement("tr");
+        const tdServ = document.createElement("td");
+        tdServ.innerHTML = `<strong style="color:var(--h-text);">${titulo}</strong>`;
+
+        const tdTrab = document.createElement("td");
+        const trabWrap = document.createElement("div");
+        trabWrap.style.cssText = "display:flex;align-items:center;gap:8px;";
+        const av = document.createElement("span");
+        av.className = "h-avatar h-avatar-sm";
+        av.textContent = trabNombre.charAt(0).toUpperCase();
+        const tName = document.createElement("span");
+        tName.textContent = trabNombre;
+        trabWrap.append(av, tName);
+        tdTrab.appendChild(trabWrap);
+
+        const tdFecha = document.createElement("td");
+        tdFecha.innerHTML = `<span style="color:var(--h-text);font-weight:600;">${formatearFecha(solicitud.Fecha_Servicio)}</span><br><small style="color:var(--h-text-3);">${String(solicitud.Hora_Servicio || "").slice(0, 5) || "—"}</small>`;
+
+        const tdProg = document.createElement("td");
+        tdProg.appendChild(crearStepper(estado));
+
+        const tdEstado = document.createElement("td");
+        const badge = document.createElement("span");
+        badge.className = `h-badge ${ESTADOS_BADGE[estado] || "h-badge-neutral"}`;
+        badge.textContent = ESTADOS_TEXTO[estado] || estado;
+        tdEstado.appendChild(badge);
+
+        const tdAcciones = document.createElement("td");
+        tdAcciones.style.textAlign = "right";
+        const accWrap = document.createElement("div");
+        accWrap.style.cssText = "display:inline-flex;align-items:center;gap:6px;";
+        const btnDet = document.createElement("button");
+        btnDet.type = "button";
+        btnDet.className = "h-btn h-btn-secondary h-btn-sm";
+        btnDet.textContent = "Detalle";
+        btnDet.addEventListener("click", () => abrirDrawerDetalle(solicitud));
+        accWrap.appendChild(btnDet);
+
+        if (estado === "finalizado" && !calificada) {
+          const btnCal = document.createElement("button");
+          btnCal.type = "button";
+          btnCal.className = "h-btn h-btn-primary h-btn-sm btn-calificar";
+          btnCal.dataset.id = solicitud.Id_Solicitud;
+          btnCal.dataset.servicio = titulo;
+          btnCal.textContent = "Calificar";
+          accWrap.appendChild(btnCal);
+        } else if (estado === "finalizado" && calificada) {
+          const done = document.createElement("span");
+          done.className = "h-badge h-badge-neutral";
+          done.textContent = "Calificada";
+          accWrap.appendChild(done);
+        }
+        tdAcciones.appendChild(accWrap);
+
+        tr.append(tdServ, tdTrab, tdFecha, tdProg, tdEstado, tdAcciones);
+        body.appendChild(tr);
+
+        // Mobile card
+        const mCard = document.createElement("article");
+        mCard.className = "c-mobile-req-card";
+        const mTop = document.createElement("div");
+        mTop.style.cssText = "display:flex;justify-content:space-between;align-items:flex-start;gap:10px;";
+        mTop.innerHTML = `<div style="min-width:0;"><strong style="display:block;font-size:14px;color:var(--h-text);">${titulo}</strong><span style="font-size:12.5px;color:var(--h-text-3);">${trabNombre}</span></div><span class="h-badge ${ESTADOS_BADGE[estado] || "h-badge-neutral"}">${ESTADOS_TEXTO[estado] || estado}</span>`;
+
+        const mMeta = document.createElement("div");
+        mMeta.className = "h-tabular";
+        mMeta.style.cssText = "font-size:12.5px;color:var(--h-text-2);";
+        mMeta.textContent = `${formatearFecha(solicitud.Fecha_Servicio)} · ${String(solicitud.Hora_Servicio || "").slice(0, 5) || "—"}`;
+
+        const mFoot = document.createElement("div");
+        mFoot.style.cssText = "display:flex;align-items:center;justify-content:space-between;gap:10px;padding-top:8px;border-top:1px solid var(--h-border-light);";
+        mFoot.appendChild(crearStepper(estado));
+
+        const mBtns = document.createElement("div");
+        mBtns.style.cssText = "display:flex;gap:6px;";
+        const mDet = btnDet.cloneNode(true);
+        mDet.addEventListener("click", () => abrirDrawerDetalle(solicitud));
+        mBtns.appendChild(mDet);
+        if (estado === "finalizado" && !calificada) {
+          const mCal = document.createElement("button");
+          mCal.type = "button";
+          mCal.className = "h-btn h-btn-primary h-btn-sm btn-calificar";
+          mCal.dataset.id = solicitud.Id_Solicitud;
+          mCal.dataset.servicio = titulo;
+          mCal.textContent = "Calificar";
+          mBtns.appendChild(mCal);
+        }
+        mFoot.appendChild(mBtns);
+        mCard.append(mTop, mMeta, mFoot);
+        mobileList.appendChild(mCard);
+      });
     };
 
     const cargarSolicitudesCliente = async (silencioso = false) => {
@@ -279,78 +1342,68 @@ const porCalificar = solicitudes.filter((s) => s.estado === "finalizado" && s.ca
       try { usuario = JSON.parse(localStorage.getItem("usuario") || "null"); } catch { usuario = null; }
       const token = localStorage.getItem("token");
       if (!usuario?.id) {
-        if (!silencioso) mostrarErrorCliente("Inicia sesión para consultar tus solicitudes.");
+        if (!silencioso) window.hilfeToast?.("Inicia sesión para consultar tus solicitudes.", "warning");
         return;
       }
+
+      const bienvenida = document.getElementById("nombreBienvenidaCliente");
+      if (bienvenida && usuario.nombre) bienvenida.textContent = usuario.nombre;
+
       try {
         const response = await fetch(`${apiCliente}/api/solicitudes?cliente=${encodeURIComponent(usuario.id)}`, {
           headers: token ? { Authorization: `Bearer ${token}` } : {},
         });
         const data = await response.json().catch(() => ({}));
         if (!response.ok) throw new Error(data.mensaje || "No se pudieron cargar tus solicitudes.");
-        const solicitudes = leerArregloCliente(data);
-        const body = document.getElementById("solicitudesBody");
-        const empty = document.getElementById("solicitudesEmpty");
-        if (!body) return;
-        body.replaceChildren();
-        if (empty) empty.hidden = solicitudes.length > 0;
-        const main = document.getElementById("solicitudesTable");
-        if (main) main.hidden = solicitudes.length === 0;
+
+        solicitudesData = leerArreglo(data).sort((a, b) => Number(b.Id_Solicitud || 0) - Number(a.Id_Solicitud || 0));
 
         let pendientes = 0, aceptadas = 0, finalizadas = 0, porCalificar = 0;
-        for (const solicitud of solicitudes) {
-          const estado = String(solicitud.Estado_Solicitudes || "pendiente").toLowerCase();
-          const calificada = Number(solicitud.Calificada) === 1;
-          if (estado === "pendiente") pendientes++;
-          if (["aceptado", "en_proceso", "rumbo_a_ubicacion", "trabajo_realizado"].includes(estado)) aceptadas++;
-          if (estado === "finalizado") finalizadas++;
-          if (estado === "finalizado" && !calificada) porCalificar++;
-
-          const tr = document.createElement("tr");
-          const servicio = document.createElement("td");
-          servicio.className = "cliente-service-cell";
-          const serviceLabel = document.createElement("span"); serviceLabel.className = "cliente-request-service";
-          const serviceIcon = document.createElement("span"); serviceIcon.className = "cliente-request-service-icon";
-          serviceIcon.innerHTML = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="m14.7 6.3 3 3M4 20l4.2-1 10.5-10.5a2.1 2.1 0 0 0-3-3L5.2 16 4 20Z"/><path d="m13 8 3 3"/></svg>';
-          const strong = document.createElement("strong");
-          strong.className = "cliente-request-service-title";
-          strong.textContent = solicitud.Titulo_Servicio || "Servicio";
-          serviceLabel.append(serviceIcon, strong); servicio.appendChild(serviceLabel);
-          const trabajador = document.createElement("td"); trabajador.className = "cliente-worker-cell"; trabajador.textContent = solicitud.Nombre_Trabajador || "—";
-          const fecha = document.createElement("td"); fecha.textContent = fechaCliente(solicitud.Fecha_Servicio);
-          const hora = document.createElement("td"); hora.textContent = textoSeguroCliente(solicitud.Hora_Servicio) || "—";
-          const estadoTd = document.createElement("td");
-          const badge = document.createElement("span"); badge.className = `badge ${claseEstadoCliente(estado)}`; badge.textContent = estadoCliente(estado); estadoTd.appendChild(badge);
-          const acciones = document.createElement("td"); acciones.style.textAlign = "center";
-          if (estado === "finalizado" && !calificada) {
-            const button = document.createElement("button"); button.type = "button"; button.className = "btn btn-primary btn-sm btn-calificar";
-            button.dataset.id = solicitud.Id_Solicitud; button.dataset.servicio = solicitud.Titulo_Servicio || "Servicio"; button.textContent = "Calificar"; acciones.appendChild(button);
-          } else if (estado === "finalizado" && calificada) {
-            const done = document.createElement("span"); done.className = "badge badge-neutral badge-sm"; done.style.fontSize = "11px"; done.textContent = "Calificada"; acciones.appendChild(done);
-          }
-          tr.append(servicio, trabajador, fecha, hora, estadoTd, acciones); body.appendChild(tr);
+        for (const sol of solicitudesData) {
+          const est = String(sol.Estado_Solicitudes || "pendiente").toLowerCase();
+          const calificada = Number(sol.Calificada) === 1;
+          if (est === "pendiente") pendientes++;
+          if (["aceptado", "en_proceso", "rumbo_a_ubicacion", "trabajo_realizado"].includes(est)) aceptadas++;
+          if (est === "finalizado") finalizadas++;
+          if (est === "finalizado" && !calificada) porCalificar++;
         }
 
         document.getElementById("statPendientes").textContent = String(pendientes);
         document.getElementById("statAceptadas").textContent = String(aceptadas);
         document.getElementById("statFinalizadas").textContent = String(finalizadas);
-        document.getElementById("statTotal").textContent = String(solicitudes.length);
+        document.getElementById("statTotal").textContent = String(solicitudesData.length);
+
         const indicador = document.getElementById("calificacionesPendientes");
         const contador = document.getElementById("contadorCalificaciones");
         if (indicador) indicador.hidden = porCalificar === 0;
         if (contador) contador.textContent = String(porCalificar);
-        const bienvenida = document.getElementById("nombreBienvenidaCliente");
-        if (bienvenida) bienvenida.textContent = usuario.nombre || "Cliente";
+
+        renderSolicitudes();
       } catch (error) {
-        if (!silencioso) mostrarErrorCliente(error instanceof Error ? error.message : "No se pudieron cargar tus solicitudes.");
+        document.getElementById("solicitudesSkeleton").hidden = true;
+        if (!silencioso) window.hilfeToast?.(error instanceof Error ? error.message : "No se pudieron cargar tus solicitudes.", "error");
       }
     };
 
-    cargarSolicitudesCliente();
-    window.setInterval(() => cargarSolicitudesCliente(true), 12000);
-    window.addEventListener("focus", () => cargarSolicitudesCliente(true));
+    document.getElementById("filtroEstadosSolicitudes")?.addEventListener("click", (e) => {
+      const btn = e.target instanceof Element ? e.target.closest("[data-estado-filtro]") : null;
+      if (!btn) return;
+      estadoFiltro = btn.dataset.estadoFiltro || "todos";
+      document.querySelectorAll("#filtroEstadosSolicitudes .h-chip").forEach((c) => c.classList.remove("active"));
+      btn.classList.add("active");
+      renderSolicitudes();
+    });
+    document.getElementById("buscarSolicitudInput")?.addEventListener("input", renderSolicitudes);
+    document.getElementById("calificacionesPendientes")?.addEventListener("click", () => {
+      estadoFiltro = "finalizado";
+      document.querySelectorAll("#filtroEstadosSolicitudes .h-chip").forEach((c) => {
+        c.classList.toggle("active", c.dataset.estadoFiltro === "finalizado");
+      });
+      renderSolicitudes();
+      document.getElementById("seguimiento")?.scrollIntoView({ behavior: "smooth" });
+    });
 
-    // ---------- Estrellas ----------
+    // ==================== 4. MODAL CALIFICAR ====================
     const TEXTOS_PUNTAJE = ["Toca una estrella", "Muy malo", "Malo", "Regular", "Bueno", "Excelente"];
     const pintarEstrellas = (valor) => {
       document.querySelectorAll("#starRating .star").forEach((s) => {
@@ -371,7 +1424,6 @@ const porCalificar = solicitudes.filter((s) => s.estado === "finalizado" && s.ca
     });
     starRating?.addEventListener("mouseleave", () => pintarEstrellas(Number(document.getElementById("inputPuntaje").value)));
 
-    // ---------- Fotos de la calificación ----------
     const MAX_FOTOS = 3;
     const MAX_BYTES = 5 * 1024 * 1024;
     const TIPOS_FOTO = ["image/jpeg", "image/png", "image/webp"];
@@ -408,33 +1460,42 @@ const porCalificar = solicitudes.filter((s) => s.estado === "finalizado" && s.ca
     inputFotos?.addEventListener("change", () => {
       for (const archivo of Array.from(inputFotos.files || [])) {
         if (fotosCalificacion.length >= MAX_FOTOS) {
-          mostrarErrorCliente(`Máximo ${MAX_FOTOS} fotos.`);
+          window.hilfeToast?.(`Máximo ${MAX_FOTOS} fotos.`, "warning");
           break;
         }
         if (!TIPOS_FOTO.includes(archivo.type)) {
-          mostrarErrorCliente(`"${archivo.name}" no es JPG, PNG o WEBP.`);
+          window.hilfeToast?.(`"${archivo.name}" no es JPG, PNG o WEBP.`, "warning");
           continue;
         }
         if (archivo.size > MAX_BYTES) {
-          mostrarErrorCliente(`"${archivo.name}" supera los 5 MB.`);
+          window.hilfeToast?.(`"${archivo.name}" supera los 5 MB.`, "warning");
           continue;
         }
         fotosCalificacion.push(archivo);
       }
-      inputFotos.value = ""; // permite volver a elegir el mismo archivo
+      inputFotos.value = "";
       renderFotosCalificacion();
     });
 
-    // ---------- Modal ----------
     const modalCalificar = document.getElementById("modalCalificar");
     const cerrarModalCalificar = () => modalCalificar?.classList.remove("active");
+    const abrirModalCalificar = (id, servicioNombre) => {
+      document.getElementById("inputIdSolicitud").value = id || "";
+      document.getElementById("modalServicio").textContent = servicioNombre || "";
+      document.getElementById("comentario").value = "";
+      document.getElementById("charCounter").textContent = "0/500";
+      fijarPuntaje(0);
+      fotosCalificacion = [];
+      renderFotosCalificacion();
+      modalCalificar?.classList.add("active");
+    };
 
     document.addEventListener("click", (event) => {
       const target = event.target;
       if (!(target instanceof Element)) return;
 
       if (target.closest("#btnAgregarFoto")) {
-        if (fotosCalificacion.length >= MAX_FOTOS) return mostrarErrorCliente(`Máximo ${MAX_FOTOS} fotos.`);
+        if (fotosCalificacion.length >= MAX_FOTOS) return window.hilfeToast?.(`Máximo ${MAX_FOTOS} fotos.`, "warning");
         inputFotos?.click();
         return;
       }
@@ -444,45 +1505,39 @@ const porCalificar = solicitudes.filter((s) => s.estado === "finalizado" && s.ca
         renderFotosCalificacion();
         return;
       }
-
       const boton = target.closest(".btn-calificar");
-      if (boton) {
-        document.getElementById("inputIdSolicitud").value = boton.dataset.id || "";
-        document.getElementById("modalServicio").textContent = boton.dataset.servicio || "";
-        document.getElementById("comentario").value = "";
-        document.getElementById("charCounter").textContent = "0/500";
-        fijarPuntaje(0);
-        fotosCalificacion = [];
-        renderFotosCalificacion();
-        modalCalificar?.classList.add("active");
-      }
-      if (target.closest("#modalClose, #modalCancel")) cerrarModalCalificar();
-      if (target === modalCalificar) cerrarModalCalificar();
+      if (boton) abrirModalCalificar(boton.dataset.id, boton.dataset.servicio);
+      if (target.closest("#modalClose, #modalCancel") || target === modalCalificar) cerrarModalCalificar();
       const estrella = target.closest("#starRating .star");
       if (estrella) fijarPuntaje(Number(estrella.dataset.value));
+    });
+
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") {
+        if (modalCalificar?.classList.contains("active")) cerrarModalCalificar();
+        if (!modalAgendar?.hidden) cerrarAgendarRapido();
+        if (!drawer?.hidden) cerrarDrawerDetalle();
+      }
     });
 
     document.getElementById("comentario")?.addEventListener("input", (event) => {
       document.getElementById("charCounter").textContent = `${event.target.value.length}/500`;
     });
 
-    // ---------- Envío ----------
-    const formCalificar = document.getElementById("formCalificar");
-    formCalificar?.addEventListener("submit", async (event) => {
+    document.getElementById("formCalificar")?.addEventListener("submit", async (event) => {
       event.preventDefault();
       let usuario;
       try { usuario = JSON.parse(localStorage.getItem("usuario") || "null"); } catch { usuario = null; }
       const token = localStorage.getItem("token");
       const idSolicitud = Number(document.getElementById("inputIdSolicitud").value);
       const puntaje = Number(document.getElementById("inputPuntaje").value);
-      if (!token || !usuario?.id) return mostrarErrorCliente("Inicia sesión para enviar una calificación.");
-      if (!puntaje) return mostrarErrorCliente("Selecciona una calificación de 1 a 5 estrellas.");
+      if (!token || !usuario?.id) return window.hilfeToast?.("Inicia sesión para enviar una calificación.", "warning");
+      if (!puntaje) return window.hilfeToast?.("Selecciona una calificación de 1 a 5 estrellas.", "warning");
 
       const btn = document.getElementById("btnSubmitCalificar");
       btn.disabled = true;
       btn.textContent = "Enviando...";
       try {
-        // FormData: NO se pone Content-Type, el navegador lo agrega con el boundary
         const formData = new FormData();
         formData.append("idSolicitud", String(idSolicitud));
         formData.append("puntaje", String(puntaje));
@@ -494,20 +1549,23 @@ const porCalificar = solicitudes.filter((s) => s.estado === "finalizado" && s.ca
           headers: { Authorization: `Bearer ${token}` },
           body: formData,
         });
-        const texto = await response.text();
-        console.log("Calificar →", response.status, texto);
-        let data = {};
-        try { data = JSON.parse(texto); } catch {}
+        const data = await response.json().catch(() => ({}));
         if (!response.ok) throw new Error(data.mensaje || `Error ${response.status} al enviar la calificación.`);
         cerrarModalCalificar();
-        window.alert(data.mensaje || "Calificación enviada correctamente.");
-        await cargarSolicitudesCliente();
+        window.hilfeToast?.(data.mensaje || "Calificación enviada correctamente.", "success", "¡Gracias por calificar!");
+        await cargarSolicitudesCliente(true);
       } catch (error) {
-        window.alert(error instanceof Error ? error.message : "No se pudo enviar la calificación.");
+        window.hilfeToast?.(error instanceof Error ? error.message : "No se pudo enviar la calificación.", "error");
       } finally {
         btn.disabled = false;
         btn.textContent = "Enviar calificación";
       }
     });
-  </script>
-</Layout>
+
+    // Inicializar
+    cargarCatalogoCliente();
+    cargarSolicitudesCliente();
+    window.setInterval(() => cargarSolicitudesCliente(true), 12000);
+    window.addEventListener("focus", () => cargarSolicitudesCliente(true));
+  })();
+</script>

@@ -1,115 +1,305 @@
 ---
-import Layout from '../../layouts/Layout.astro';
-import AdminSidebar from '../../components/adminsidebar.astro';
-import AdminTopbar from '../../components/admintopbar.astro';
-import '../../components/styles/admincitas.css';
-import '../../components/styles/admin-polish.css';
+import Layout from "../../layouts/Layout.astro";
+import AdminShell from "../../components/AdminShell.astro";
+import Skeleton from "../../components/ui/Skeleton.astro";
 ---
 
-<Layout title="Citas">
-  <div class="admin-shell">
-    <AdminSidebar active="citas" />
-    <div class="admin-main">
-      <AdminTopbar title="Citas" subtitle="Control de todas las citas agendadas" />
-      <div class="admin-content">
-        <div class="admin-card">
-          <div class="admin-card-header">
-            <h3><svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/><path d="m9 16 2 2 4-4"/></svg> Todas las citas</h3>
-            <select class="form-select" id="filtroEstado" onchange="filtrarCitas(this.value)">
-              <option value="">Todos los estados</option>
-              <option value="pendiente">Pendiente</option>
-              <option value="aceptado">Aceptada</option>
-              <option value="en_proceso">En proceso</option>
-              <option value="rumbo_a_ubicacion">En camino</option>
-              <option value="trabajo_realizado">Trabajo realizado</option>
-              <option value="finalizado">Finalizada</option>
-              <option value="rechazado">Rechazada</option>
-              <option value="cancelada">Cancelada</option>
-            </select>
+<Layout title="Citas — Panel Administrativo | Hilf'e">
+  <AdminShell
+    title="Citas y solicitudes"
+    subtitle="Control global de reservas, estados y detalle operativo."
+    active="citas"
+  >
+    <section class="h-card">
+      <div class="h-card-head">
+        <div>
+          <h2 class="h-title-lg">Todas las citas</h2>
+          <p class="h-subtitle">Busca por cliente, trabajador o servicio, o filtra por estado.</p>
+        </div>
+        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+          <div class="h-chips" id="filtroEstadoChips" role="group" aria-label="Filtrar por estado">
+            <button type="button" class="h-chip active" data-estado="">Todas</button>
+            <button type="button" class="h-chip" data-estado="pendiente">Pendientes</button>
+            <button type="button" class="h-chip" data-estado="aceptado">Aceptadas</button>
+            <button type="button" class="h-chip" data-estado="en_proceso">En proceso</button>
+            <button type="button" class="h-chip" data-estado="finalizado">Finalizadas</button>
+            <button type="button" class="h-chip" data-estado="cancelada">Canceladas</button>
           </div>
-          <div class="table-wrap" style="border-radius:0;border-left:none;border-right:none;border-bottom:none">
-            <table class="table">
-              <thead><tr><th>ID</th><th>Cliente</th><th>Trabajador</th><th>Servicio</th><th>Fecha</th><th>Hora</th><th>Estado</th></tr></thead>
-              <tbody id="citasBody"><tr id="citasVacio"><td colspan="7" class="text-center text-muted" style="padding:2rem">Cargando solicitudes...</td></tr></tbody>
-            </table>
+          <div class="h-search-box" style="width:min(100%, 240px);">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+            <input type="search" id="buscarCitaAdmin" class="h-input" placeholder="Buscar cita..." />
           </div>
-          <div class="table-footer"><span>Total: <span id="citasTotal">0</span> citas</span></div>
         </div>
       </div>
-    </div>
-  </div>
-  <script is:inline>
-    (function () {
-      var select = document.getElementById('filtroEstado');
-      var body = document.getElementById('citasBody');
-      var vacio = document.getElementById('citasVacio');
-      var total = document.getElementById('citasTotal');
-      var estados = { pendiente: 'Pendiente', aceptado: 'Aceptada', en_proceso: 'En proceso', rumbo_a_ubicacion: 'En camino', trabajo_realizado: 'Trabajo realizado', finalizado: 'Finalizada', rechazado: 'Rechazada', cancelada: 'Cancelada' };
-      var colores = { pendiente: 'badge-warning', aceptado: 'badge-success', en_proceso: 'badge-success', rumbo_a_ubicacion: 'badge-info', trabajo_realizado: 'badge-info', finalizado: 'badge-info', rechazado: 'badge-danger', cancelada: 'badge-danger' };
-      var totalCitas = 0;
-      var errorCarga = false;
-      function agregarCelda(fila, texto, clase) {
-        var celda = document.createElement('td');
-        if (clase) celda.className = clase;
-        celda.textContent = texto || '—';
-        fila.appendChild(celda);
-        return celda;
-      }
-      window.filtrarCitas = function (estado) {
-        if (errorCarga) return;
-        var filas = body.querySelectorAll('tr[data-estado]');
-        var visibles = 0;
-        filas.forEach(function (fila) {
-          var mostrar = !estado || fila.dataset.estado === estado;
-          fila.hidden = !mostrar;
-          if (mostrar) visibles++;
-        });
-        vacio.hidden = visibles > 0;
-        vacio.querySelector('td').textContent = totalCitas && !visibles ? 'No hay solicitudes que coincidan con ese estado.' : 'No hay solicitudes registradas aún.';
-        total.textContent = String(visibles);
-      };
-      async function cargarCitas() {
-        try {
-          var respuesta = await fetch('http://127.0.0.1:8000/api/solicitudes');
-          var data = await respuesta.json().catch(function () { return {}; });
-          if (!respuesta.ok) throw new Error(data.mensaje || 'No se pudieron cargar las solicitudes.');
-          var citas = Array.isArray(data) ? data : (Array.isArray(data.value) ? data.value : []);
-          totalCitas = citas.length;
-          body.replaceChildren(vacio);
-          citas.forEach(function (cita) {
-            var fila = document.createElement('tr');
-            var estado = String(cita.Estado_Solicitudes || 'pendiente').toLowerCase();
-            fila.dataset.estado = estado;
-            agregarCelda(fila, '#' + cita.Id_Solicitud, 'text-muted');
-            var celdaCliente = agregarCelda(fila, '');
-            var nombreCliente = document.createElement('strong');
-            nombreCliente.style.color = 'var(--text)';
-            nombreCliente.textContent = cita.Nombre_Cliente || '—';
-            celdaCliente.appendChild(nombreCliente);
-            agregarCelda(fila, cita.Nombre_Trabajador);
-            agregarCelda(fila, cita.Titulo_Servicio);
-            var fecha = String(cita.Fecha_Servicio || '');
-            agregarCelda(fila, /^\d{4}-\d{2}-\d{2}/.test(fecha) ? fecha.slice(0, 10).split('-').reverse().join('/') : fecha);
-            agregarCelda(fila, String(cita.Hora_Servicio || '').slice(0, 5));
-            var estadoCelda = agregarCelda(fila, '');
-            var badge = document.createElement('span');
-            badge.className = 'badge ' + (colores[estado] || 'badge-neutral');
-            badge.textContent = estados[estado] || estado;
-            estadoCelda.appendChild(badge);
-            body.insertBefore(fila, vacio);
-          });
-          window.filtrarCitas(select.value);
-        } catch (error) {
-          errorCarga = true;
-          body.replaceChildren(vacio);
-          vacio.hidden = false;
-          vacio.querySelector('td').textContent = error instanceof Error ? error.message : 'No se pudieron cargar las solicitudes.';
-          total.textContent = '0';
-        }
-      }
-      var inicial = new URLSearchParams(location.search).get('estado');
-      if (inicial) select.value = inicial;
-      cargarCitas();
-    })();
-  </script>
+
+      <div id="citasAdmSkeleton" style="padding:20px 22px;display:grid;gap:10px;">
+        <Skeleton height="44px" />
+        <Skeleton height="44px" />
+        <Skeleton height="44px" />
+      </div>
+
+      <div class="h-table-wrap" id="citasAdmTableWrap" hidden>
+        <table class="h-table">
+          <thead>
+            <tr>
+              <th style="width:40px;"><input type="checkbox" id="citasCheckAll" class="h-check" aria-label="Seleccionar citas visibles" /></th>
+              <th>Cliente y servicio</th>
+              <th>Trabajador</th>
+              <th>Fecha y hora</th>
+              <th>Estado</th>
+              <th>Progreso</th>
+              <th style="text-align:right">Detalle</th>
+            </tr>
+          </thead>
+          <tbody id="citasBody"></tbody>
+        </table>
+      </div>
+
+      <div class="h-pagination">
+        <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+          <span id="citasPageLabel" class="h-tabular">Página 1 de 1</span>
+          <span class="h-subtitle" style="font-size:12px;">(<strong id="citasTotal" class="h-tabular">0</strong> citas)</span>
+          <span class="h-badge h-badge-primary" id="citasBulkCount" hidden>0 seleccionadas</span>
+        </div>
+        <div class="h-pagination-controls" id="citasPagination">
+          <button type="button" class="h-page-btn" id="citasPrevPage">Anterior</button>
+          <button type="button" class="h-page-btn" id="citasNextPage">Siguiente</button>
+        </div>
+      </div>
+    </section>
+
+    <Fragment slot="modals">
+      <div class="h-drawer-backdrop" id="drawerCitaAdmin" role="dialog" aria-modal="true" aria-labelledby="drawerCitaTitulo" hidden>
+        <div class="h-drawer">
+          <div class="h-modal-head">
+            <div>
+              <h3 id="drawerCitaTitulo">Detalle de cita</h3>
+              <p class="h-subtitle" id="drawerCitaSub"></p>
+            </div>
+            <button type="button" class="h-btn h-btn-ghost h-btn-icon" id="cerrarDrawerCita" aria-label="Cerrar">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+            </button>
+          </div>
+          <div class="h-modal-body" id="drawerCitaBody" style="display:grid;gap:14px;"></div>
+          <div class="h-modal-foot">
+            <button type="button" class="h-btn h-btn-secondary" id="cerrarDrawerCitaFoot">Cerrar</button>
+          </div>
+        </div>
+      </div>
+    </Fragment>
+  </AdminShell>
 </Layout>
+
+<script is:inline>
+  (function () {
+    const buscar = document.getElementById("buscarCitaAdmin");
+    const body = document.getElementById("citasBody");
+    const tableWrap = document.getElementById("citasAdmTableWrap");
+    const skeleton = document.getElementById("citasAdmSkeleton");
+    const total = document.getElementById("citasTotal");
+    const pageLabel = document.getElementById("citasPageLabel");
+    const prevBtn = document.getElementById("citasPrevPage");
+    const nextBtn = document.getElementById("citasNextPage");
+    const checkAll = document.getElementById("citasCheckAll");
+    const bulkCount = document.getElementById("citasBulkCount");
+    const drawer = document.getElementById("drawerCitaAdmin");
+
+    const estados = { pendiente: "Pendiente", aceptado: "Aceptada", en_proceso: "En proceso", rumbo_a_ubicacion: "En camino", trabajo_realizado: "Trabajo realizado", finalizado: "Finalizada", rechazado: "Rechazada", cancelada: "Cancelada" };
+    const colores = { pendiente: "h-badge-warning", aceptado: "h-badge-primary", en_proceso: "h-badge-info", rumbo_a_ubicacion: "h-badge-info", trabajo_realizado: "h-badge-success", finalizado: "h-badge-success", rechazado: "h-badge-danger", cancelada: "h-badge-danger" };
+    const progresoEst = { pendiente: 20, aceptado: 45, en_proceso: 65, rumbo_a_ubicacion: 78, trabajo_realizado: 90, finalizado: 100, rechazado: 10, cancelada: 10 };
+    const norm = (s) => String(s || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+
+    let citasData = [];
+    let estadoFiltro = "";
+    let paginaActual = 1;
+    const POR_PAGINA = 10;
+    const seleccionadas = new Set();
+
+    function abrirDrawer(cita) {
+      const est = String(cita.Estado_Solicitudes || "pendiente").toLowerCase();
+      document.getElementById("drawerCitaTitulo").textContent = cita.Titulo_Servicio || "Cita";
+      document.getElementById("drawerCitaSub").textContent = `Solicitud #${cita.Id_Solicitud}`;
+      document.getElementById("drawerCitaBody").innerHTML = `
+        <div style="padding:14px;border:1px solid var(--h-border);border-radius:14px;background:var(--h-surface-2);display:grid;gap:10px;font-size:13.5px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <span style="color:var(--h-text-3);font-weight:600;">Estado</span>
+            <span class="h-badge ${colores[est] || "h-badge-neutral"}">${estados[est] || est}</span>
+          </div>
+          <div><strong>Cliente:</strong> ${cita.Nombre_Cliente || "—"}</div>
+          <div><strong>Trabajador:</strong> ${cita.Nombre_Trabajador || "—"}</div>
+          <div class="h-tabular"><strong>Fecha:</strong> ${String(cita.Fecha_Servicio || "").slice(0, 10) || "—"} · <strong>Hora:</strong> ${String(cita.Hora_Servicio || "").slice(0, 5) || "—"}</div>
+          <div><strong>Dirección:</strong> ${cita.Direccion || "No registrada"}</div>
+          <div><strong>Teléfono:</strong> ${cita.Telefono || "No registrado"}</div>
+          ${cita.Descripcion_Solicitud ? `<div style="padding-top:8px;border-top:1px solid var(--h-border-light);color:var(--h-text-2);">${cita.Descripcion_Solicitud}</div>` : ""}
+        </div>
+      `;
+      drawer.hidden = false;
+      requestAnimationFrame(() => drawer.classList.add("open"));
+    }
+
+    function cerrarDrawer() {
+      drawer.classList.remove("open");
+      window.setTimeout(() => { drawer.hidden = true; }, 260);
+    }
+    document.getElementById("cerrarDrawerCita")?.addEventListener("click", cerrarDrawer);
+    document.getElementById("cerrarDrawerCitaFoot")?.addEventListener("click", cerrarDrawer);
+    drawer?.addEventListener("click", (e) => { if (e.target === drawer) cerrarDrawer(); });
+    document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !drawer.hidden) cerrarDrawer(); });
+
+    function getFiltradas() {
+      const q = norm(buscar?.value).trim();
+      return citasData.filter((c) => {
+        const est = String(c.Estado_Solicitudes || "pendiente").toLowerCase();
+        if (estadoFiltro && est !== estadoFiltro) return false;
+        if (q && !norm(`${c.Nombre_Cliente} ${c.Nombre_Trabajador} ${c.Titulo_Servicio} ${c.Id_Solicitud}`).includes(q)) return false;
+        return true;
+      });
+    }
+
+    function actualizarSeleccionUI(pagina) {
+      if (bulkCount) {
+        bulkCount.textContent = `${seleccionadas.size} seleccionadas`;
+        bulkCount.hidden = seleccionadas.size === 0;
+      }
+      if (checkAll) {
+        checkAll.checked = pagina.length > 0 && pagina.every((c) => seleccionadas.has(String(c.Id_Solicitud)));
+      }
+    }
+
+    function renderPagination(count) {
+      const totalPaginas = Math.max(1, Math.ceil(count / POR_PAGINA));
+      if (paginaActual > totalPaginas) paginaActual = totalPaginas;
+      if (pageLabel) pageLabel.textContent = `Página ${paginaActual} de ${totalPaginas}`;
+      if (prevBtn) prevBtn.disabled = paginaActual <= 1;
+      if (nextBtn) nextBtn.disabled = paginaActual >= totalPaginas;
+    }
+
+    prevBtn?.addEventListener("click", () => { if (paginaActual > 1) { paginaActual--; renderTabla(); } });
+    nextBtn?.addEventListener("click", () => { paginaActual++; renderTabla(); });
+
+    function renderTabla() {
+      if (skeleton) skeleton.hidden = true;
+      if (tableWrap) tableWrap.hidden = false;
+
+      const filtradas = getFiltradas();
+      total.textContent = String(filtradas.length);
+      body.replaceChildren();
+
+      if (!filtradas.length) {
+        body.innerHTML = `<tr><td colspan="7"><div class="h-empty" style="padding:30px 12px;"><h3>Sin citas en esta vista</h3><p>No hay citas que coincidan con los filtros.</p></div></td></tr>`;
+        renderPagination(0);
+        actualizarSeleccionUI([]);
+        return;
+      }
+
+      const totalPaginas = Math.max(1, Math.ceil(filtradas.length / POR_PAGINA));
+      if (paginaActual > totalPaginas) paginaActual = totalPaginas;
+      const inicio = (paginaActual - 1) * POR_PAGINA;
+      const pagina = filtradas.slice(inicio, inicio + POR_PAGINA);
+
+      pagina.forEach((cita) => {
+        const idStr = String(cita.Id_Solicitud);
+        const est = String(cita.Estado_Solicitudes || "pendiente").toLowerCase();
+        const pct = progresoEst[est] ?? 25;
+        const cliente = cita.Nombre_Cliente || "Cliente";
+        const fecha = String(cita.Fecha_Servicio || "");
+        const fechaTxt = /^\d{4}-\d{2}-\d{2}/.test(fecha) ? fecha.slice(0, 10).split("-").reverse().join("/") : (fecha || "—");
+        const horaTxt = String(cita.Hora_Servicio || "").slice(0, 5) || "—";
+
+        const tr = document.createElement("tr");
+        const tdCheck = document.createElement("td");
+        const cb = document.createElement("input");
+        cb.type = "checkbox";
+        cb.className = "h-check";
+        cb.checked = seleccionadas.has(idStr);
+        cb.setAttribute("aria-label", `Seleccionar cita ${idStr}`);
+        cb.addEventListener("change", () => {
+          if (cb.checked) seleccionadas.add(idStr); else seleccionadas.delete(idStr);
+          actualizarSeleccionUI(pagina);
+        });
+        tdCheck.appendChild(cb);
+
+        tr.innerHTML = `
+          <td>
+            <div style="display:flex;align-items:center;gap:10px;">
+              <span class="h-avatar h-avatar-sm">${cliente.charAt(0).toUpperCase()}</span>
+              <div style="min-width:0;">
+                <strong style="display:block;color:var(--h-text);">${cita.Titulo_Servicio || "Servicio"} <span class="h-tabular" style="font-weight:500;color:var(--h-text-muted);font-size:11.5px;">#${cita.Id_Solicitud}</span></strong>
+                <small style="color:var(--h-text-3);">${cliente}</small>
+              </div>
+            </div>
+          </td>
+          <td>${cita.Nombre_Trabajador || "—"}</td>
+          <td class="h-tabular">${fechaTxt} · ${horaTxt}</td>
+          <td><span class="h-badge ${colores[est] || "h-badge-neutral"}">${estados[est] || est}</span></td>
+          <td><div style="display:flex;align-items:center;gap:8px;"><div class="h-prop-bar" style="width:74px;"><span style="width:${pct}%;"></span></div><span class="h-tabular" style="font-size:11.5px;color:var(--h-text-3);">${pct}%</span></div></td>
+        `;
+        tr.prepend(tdCheck);
+
+        const tdDet = document.createElement("td");
+        tdDet.style.textAlign = "right";
+        const wrapAct = document.createElement("div");
+        wrapAct.className = "h-row-actions";
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "h-btn h-btn-secondary h-btn-sm";
+        btn.textContent = "Ver detalle";
+        btn.addEventListener("click", () => abrirDrawer(cita));
+        wrapAct.appendChild(btn);
+        tdDet.appendChild(wrapAct);
+        tr.appendChild(tdDet);
+        body.appendChild(tr);
+      });
+
+      renderPagination(filtradas.length);
+      actualizarSeleccionUI(pagina);
+    }
+
+    checkAll?.addEventListener("change", () => {
+      const filtradas = getFiltradas();
+      const inicio = (paginaActual - 1) * POR_PAGINA;
+      const pagina = filtradas.slice(inicio, inicio + POR_PAGINA);
+      pagina.forEach((c) => {
+        const idStr = String(c.Id_Solicitud);
+        if (checkAll.checked) seleccionadas.add(idStr); else seleccionadas.delete(idStr);
+      });
+      renderTabla();
+    });
+
+    window.filtrarCitas = () => { paginaActual = 1; renderTabla(); };
+    document.getElementById("filtroEstadoChips")?.addEventListener("click", (e) => {
+      const btn = e.target instanceof Element ? e.target.closest("[data-estado]") : null;
+      if (!btn) return;
+      estadoFiltro = btn.dataset.estado || "";
+      document.querySelectorAll("#filtroEstadoChips .h-chip").forEach((c) => c.classList.remove("active"));
+      btn.classList.add("active");
+      paginaActual = 1;
+      renderTabla();
+    });
+    buscar?.addEventListener("input", () => { paginaActual = 1; renderTabla(); });
+
+    async function cargarCitas() {
+      try {
+        const respuesta = await fetch("http://127.0.0.1:8000/api/solicitudes");
+        const data = await respuesta.json().catch(() => ({}));
+        if (!respuesta.ok) throw new Error(data.mensaje || "No se pudieron cargar las solicitudes.");
+        const lista = Array.isArray(data) ? data : (Array.isArray(data.value) ? data.value : []);
+        citasData = lista.sort((a, b) => Number(b.Id_Solicitud || 0) - Number(a.Id_Solicitud || 0));
+        renderTabla();
+      } catch (error) {
+        if (skeleton) skeleton.hidden = true;
+        if (tableWrap) tableWrap.hidden = false;
+        body.innerHTML = `<tr><td colspan="7" style="text-align:center;padding:32px;color:var(--h-danger);">${error instanceof Error ? error.message : "Error cargando citas."}</td></tr>`;
+      }
+    }
+
+    const inicial = new URLSearchParams(location.search).get("estado");
+    if (inicial) {
+      estadoFiltro = inicial;
+      document.querySelectorAll("#filtroEstadoChips .h-chip").forEach((c) => {
+        c.classList.toggle("active", c.dataset.estado === inicial);
+      });
+    }
+    cargarCitas();
+  })();
+</script>

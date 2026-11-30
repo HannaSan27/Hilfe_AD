@@ -1,1209 +1,2628 @@
 ---
-import Layout from '../../layouts/Layout.astro';
-import UserMenu from '../../components/UserMenu.astro';
-import '../../components/styles/design-system.css';
-import '../../components/styles/trabajador-index.css';
-import '../../components/styles/trabajador-panel-polish.css';
-
-const usuario = { nombre: 'Trabajador', inicial: 'T', rol: 'Trabajador' };
-
-const servicios: any[] = [];
-
-const solicitudes: any[] = [];
-
-const estadoInfo: Record<string, { clase: string; label: string; icono: string }> = {
-	pendiente: { clase: 'badge-warning', label: 'Pendiente', icono: 'clock' },
-	aceptado: { clase: 'badge-primary', label: 'Aceptado', icono: 'check-circle' },
-	en_proceso: { clase: 'badge-info', label: 'En proceso', icono: 'arrow-repeat' },
-	rumbo_a_ubicacion: { clase: 'badge-info', label: 'Rumbo a ubicación', icono: 'geo-alt' },
-	trabajo_realizado: { clase: 'badge-success', label: 'Trabajo realizado', icono: 'check2-circle' },
-	finalizado: { clase: 'badge-neutral', label: 'Finalizado', icono: 'check-all' },
-	rechazado: { clase: 'badge-danger', label: 'Rechazado', icono: 'x-circle' },
-};
-
-const calificaciones = [
-	{ puntaje: 5, fecha: '25/09/2026', comentario: 'Excelente trabajo, muy puntual y profesional.' },
-	{ puntaje: 4, fecha: '20/09/2026', comentario: 'Buen servicio, quedó todo funcionando perfectamente.' },
-	{ puntaje: 5, fecha: '15/09/2026', comentario: 'Muy atento y limpio. Volvería a contratarlo.' },
-];
-
-const promedio = 4.7;
-const estrellasLlenas = Math.round(promedio);
-const stars = (n: number) => '★'.repeat(n) + '☆'.repeat(5 - n);
-
-const conteos = {
-	pendiente: solicitudes.filter((s) => s.estado === 'pendiente').length,
-	aceptado: solicitudes.filter((s) => s.estado === 'aceptado').length,
-	en_proceso: solicitudes.filter((s) => s.estado === 'en_proceso').length,
-	rumbo_a_ubicacion: solicitudes.filter((s) => s.estado === 'rumbo_a_ubicacion').length,
-	trabajo_realizado: solicitudes.filter((s) => s.estado === 'trabajo_realizado').length,
-	finalizado: solicitudes.filter((s) => s.estado === 'finalizado').length,
-};
-const pendientes = conteos.pendiente;
-const nombre = usuario.nombre;
+import Layout from "../../layouts/Layout.astro";
+import TrabajadorShell from "../../components/TrabajadorShell.astro";
+import StatCard from "../../components/ui/StatCard.astro";
+import EmptyState from "../../components/ui/EmptyState.astro";
+import Skeleton from "../../components/ui/Skeleton.astro";
 ---
 
 <Layout title="Panel Trabajador — Hilf'e">
-	<slot name="head" slot="head">
-		<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css" />
-	</slot>
+  <TrabajadorShell
+    title="Dashboard"
+    subtitle="Gestiona tus servicios, horarios, fotos y solicitudes entrantes."
+    active="dashboard"
+    spaMode={true}
+  >
+    <Fragment slot="topbar-extra">
+      <button type="button" class="h-btn h-btn-primary h-btn-sm" id="topbarAgregarServicio">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+        <span class="t-hide-xs">Nuevo servicio</span>
+      </button>
+    </Fragment>
 
-	<nav class="navbar-hilfe" id="mainNav">
-		<div class="nav-inner">
-			<a href="/" class="logo">Hilf<span class="logo-accent">'e</span></a>
-			<div class="nav-actions">
-				<button type="button" class="theme-toggle" aria-label="Toggle theme">
-					<svg class="theme-icon-light" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
-					<svg class="theme-icon-dark" style="display:none" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
-				</button>
-				<UserMenu />
-			</div>
-		</div>
-	</nav>
+    <!-- ==================== SECCIÓN DASHBOARD ==================== -->
+    <section id="section-dashboard" class="t-section active">
+      <!-- Bienvenida + estado rápido -->
+      <div class="t-hero-card">
+        <div style="min-width:0;">
+          <span class="h-eyebrow">Resumen profesional</span>
+          <h2 class="h-title-xl" style="margin-top:4px;">Bienvenido, <span id="trabajadorWelcomeName" style="color:var(--h-primary);">Trabajador</span></h2>
+          <p class="h-subtitle" style="margin-top:4px;">Mantén tus horarios actualizados y responde rápido a nuevas solicitudes para mejorar tu visibilidad.</p>
+        </div>
+        <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+          <button type="button" class="h-btn h-btn-secondary" id="dashIrSolicitudes">
+            <span>Ver solicitudes</span>
+            <span class="h-badge h-badge-warning h-tabular" id="dashBadgePendientes" hidden>0</span>
+          </button>
+          <button type="button" class="h-btn h-btn-primary" id="dashAgregarServicio">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+            Crear servicio
+          </button>
+        </div>
+      </div>
 
-	<div class="page-layout page-layout-offset">
-		<aside class="sidebar">
-			<div class="sidebar-section">General</div>
-			<button class="sidebar-item active" id="nav-dashboard" onclick="showSection('dashboard')">
-				<i class="bi bi-grid-1x2-fill"></i> Dashboard
-			</button>
+      <!-- 4 KPIs Principales -->
+      <div class="h-stats-grid">
+        <StatCard label="Servicios activos" value="0" valueId="totalServicios" sub="Publicados en plataforma" tone="primary">
+          <svg slot="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2"/></svg>
+        </StatCard>
+        <StatCard label="Solicitudes recibidas" value="0" valueId="totalSolicitudesTrabajador" sub="Historial total" tone="teal">
+          <svg slot="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+        </StatCard>
+        <StatCard label="Calificación promedio" value="0.0" valueId="promedioCalificacionesTop" sub="Basada en reseñas" tone="warning">
+          <svg slot="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+        </StatCard>
+        <StatCard label="Pendientes" value="0" valueId="totalPendientesTrabajador" sub="Requieren tu respuesta" tone="danger">
+          <svg slot="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+        </StatCard>
+      </div>
 
-			<div class="sidebar-section">Mis Servicios</div>
-			<button class="sidebar-item" id="nav-servicios" onclick="showSection('servicios')">
-				<i class="bi bi-briefcase-fill"></i> Mis Servicios
-			</button>
-			<button type="button" class="sidebar-item" onclick="abrirAgregarServicio()">
-				<i class="bi bi-plus-circle-fill"></i> Agregar Servicio
-			</button>
+      <!-- Dos columnas: Pipeline de contratos + Solicitudes que requieren acción -->
+      <div class="t-dash-grid">
+        <article class="h-card">
+          <div class="h-card-head">
+            <div>
+              <h3 class="h-title-md">Estado de contratos y solicitudes</h3>
+              <p class="h-subtitle" style="font-size:12.5px;">Seguimiento por etapa operativa</p>
+            </div>
+            <button type="button" class="h-btn h-btn-ghost h-btn-sm" onclick="showSection('solicitudes')">Gestionar</button>
+          </div>
+          <div class="h-card-body" style="display:grid;gap:12px;">
+            <div class="t-pipeline-row">
+              <span>Aceptados</span>
+              <div class="t-pipeline-bar"><span id="barAceptadas" style="width:0%;background:var(--h-primary);"></span></div>
+              <strong class="h-tabular" id="conteoAceptadasTrabajador">0</strong>
+            </div>
+            <div class="t-pipeline-row">
+              <span>En proceso</span>
+              <div class="t-pipeline-bar"><span id="barProceso" style="width:0%;background:var(--h-info);"></span></div>
+              <strong class="h-tabular" id="conteoProcesoTrabajador">0</strong>
+            </div>
+            <div class="t-pipeline-row">
+              <span>Rumbo a ubicación</span>
+              <div class="t-pipeline-bar"><span id="barRumbo" style="width:0%;background:#6366f1;"></span></div>
+              <strong class="h-tabular" id="conteoRumboTrabajador">0</strong>
+            </div>
+            <div class="t-pipeline-row">
+              <span>Trabajo realizado</span>
+              <div class="t-pipeline-bar"><span id="barRealizado" style="width:0%;background:var(--h-secondary);"></span></div>
+              <strong class="h-tabular" id="conteoRealizadoTrabajador">0</strong>
+            </div>
+            <div class="t-pipeline-row">
+              <span>Finalizados</span>
+              <div class="t-pipeline-bar"><span id="barFinalizado" style="width:0%;background:var(--h-success);"></span></div>
+              <strong class="h-tabular" id="conteoFinalizadoTrabajador">0</strong>
+            </div>
+          </div>
+        </article>
 
-			<div class="sidebar-section">Solicitudes</div>
-			<button class="sidebar-item" id="nav-solicitudes" onclick="showSection('solicitudes')" aria-label="Solicitudes, 0 pendientes">
-				<i class="bi bi-calendar-check-fill"></i><span>Solicitudes</span>
-				<span class="solicitudes-bell-area" aria-hidden="true"><i class="bi bi-bell-fill"></i><span id="campanaSolicitudesPendientes" class="solicitudes-badge" hidden>0</span></span>
-			</button>
+        <article class="h-card">
+          <div class="h-card-head">
+            <div>
+              <h3 class="h-title-md">Solicitudes recientes</h3>
+              <p class="h-subtitle" style="font-size:12.5px;">Últimas peticiones recibidas</p>
+            </div>
+            <button type="button" class="h-btn h-btn-ghost h-btn-sm" onclick="showSection('solicitudes')">Ver todas</button>
+          </div>
+          <div class="h-card-body" id="dashRecentSolicitudes" style="display:grid;gap:10px;">
+            <Skeleton height="54px" radius="10px" />
+            <Skeleton height="54px" radius="10px" />
+          </div>
+        </article>
+      </div>
+    </section>
 
-			<div class="sidebar-section">Calificaciones</div>
-			<button class="sidebar-item" id="nav-calificaciones" onclick="showSection('calificaciones')">
-				<i class="bi bi-star-fill"></i> Calificaciones
-			</button>
+    <!-- ==================== SECCIÓN MIS SERVICIOS ==================== -->
+    <section id="section-servicios" class="t-section">
+      <div class="h-card">
+        <div class="h-card-head">
+          <div>
+            <h2 class="h-title-lg">Mis servicios publicados</h2>
+            <p class="h-subtitle">Administra tarifas, disponibilidad semanal y galería de trabajos de cada servicio.</p>
+          </div>
+          <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+            <div class="h-search-box" style="width:min(100%, 240px);">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+              <input type="search" id="buscarServiciosTrabajador" class="h-input" placeholder="Buscar servicio..." aria-label="Buscar entre mis servicios" />
+            </div>
+            <button type="button" class="h-btn h-btn-primary" onclick="abrirAgregarServicio()">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+              Agregar servicio
+            </button>
+          </div>
+        </div>
 
-			<div class="sidebar-section">Cuenta</div>
-			<a href="/trabajador/?section=perfil" class="sidebar-item" id="nav-perfil">
-				<i class="bi bi-person-fill"></i> Mi Perfil
-			</a>
-			<a href="/" class="sidebar-item danger" id="cerrarSesionTrabajador">
-				<i class="bi bi-box-arrow-right"></i> Cerrar sesión
-			</a>
-		</aside>
-		<script is:inline>
-			document.getElementById('cerrarSesionTrabajador')?.addEventListener('click', (event) => {
-				if (!window.confirm('¿Estás seguro de que quieres cerrar sesión?')) {
-					event.preventDefault();
-					return;
-				}
-				localStorage.removeItem('token');
-				localStorage.removeItem('usuario');
-				event.preventDefault();
-				window.location.assign('/');
-			});
-		</script>
-		<main>
+        <div class="h-card-body">
+          <div id="serviciosTrabajadorSkeleton" class="t-services-grid">
+            {Array.from({ length: 3 }).map(() => (
+              <div class="t-service-card" style="padding:16px;gap:12px;">
+                <Skeleton height="130px" radius="12px" />
+                <Skeleton width="70%" height="18px" />
+                <Skeleton width="45%" height="13px" />
+                <Skeleton width="100%" height="36px" />
+              </div>
+            ))}
+          </div>
 
-			<div class="content-header">
-				<h2 id="page-title" class="section-title-page">Dashboard</h2>
-				<div class="welcome-text" style="margin-left: auto;">
-					Bienvenido, <strong>{nombre}</strong>
-				</div>
-			</div>
-			<div id="section-dashboard" class="section-view active">
-				<div class="stats-grid">
-					<div class="stat-card">
-						<div class="stat-card-icon primary">
-							<i class="bi bi-briefcase-fill"></i>
-						</div>
-						<div class="stat-card-body">
-							<div class="stat-card-value" id="totalServicios">{servicios.length}</div>
-							<div class="stat-card-label">Servicios registrados</div>
-							<div class="stat-card-trend up">Activos</div>
-						</div>
-					</div>
-					<div class="stat-card">
-						<div class="stat-card-icon success">
-							<i class="bi bi-calendar-check-fill"></i>
-						</div>
-						<div class="stat-card-body">
-							<div class="stat-card-value" id="totalSolicitudesTrabajador">{solicitudes.length}</div>
-							<div class="stat-card-label">Solicitudes recibidas</div>
-							<div class="stat-card-trend">Total</div>
-						</div>
-					</div>
-					<div class="stat-card">
-						<div class="stat-card-icon warning">
-							<i class="bi bi-star-fill"></i>
-						</div>
-						<div class="stat-card-body">
-							<div class="stat-card-value">{promedio}</div>
-							<div class="stat-card-label">Calificación promedio</div>
-							<div class="stat-card-trend">General</div>
-						</div>
-					</div>
-					<div class="stat-card">
-						<div class="stat-card-icon warning">
-							<i class="bi bi-clock-fill"></i>
-						</div>
-						<div class="stat-card-body">
-							<div class="stat-card-value" id="totalPendientesTrabajador">{pendientes}</div>
-							<div class="stat-card-label">Pendientes</div>
-							<div class="stat-card-trend">Requieren atención</div>
-						</div>
-					</div>
-				</div>
+          <div class="t-services-grid" id="gridServiciosTrabajador" hidden></div>
 
-				<h3 class="quick-access-title">Accesos Rápidos</h3>
-				<div class="stats-grid">
-					<div class="card clickable-card" onclick="showSection('servicios')">
-						<div class="card-body flex items-center gap-md">
-							<div class="stat-card-icon primary">
-								<i class="bi bi-briefcase-fill"></i>
-							</div>
-							<div>
-								<div class="font-bold" style="color: var(--text);">Mis Servicios</div>
-								<div class="text-secondary" style="font-size: 13px;">Gestiona tus servicios activos</div>
-							</div>
-						</div>
-					</div>
-					<div class="card clickable-card" onclick="showSection('solicitudes')">
-						<div class="card-body flex items-center gap-md">
-							<div class="stat-card-icon success">
-								<i class="bi bi-calendar-check-fill"></i>
-							</div>
-							<div>
-								<div class="font-bold" style="color: var(--text);">Solicitudes</div>
-								<div class="text-secondary" style="font-size: 13px;">Revisa tus solicitudes recibidas</div>
-							</div>
-						</div>
-					</div>
-					<div class="card clickable-card" onclick="showSection('calificaciones')">
-						<div class="card-body flex items-center gap-md">
-							<div class="stat-card-icon warning">
-								<i class="bi bi-star-fill"></i>
-							</div>
-							<div>
-								<div class="font-bold" style="color: var(--text);">Calificaciones</div>
-								<div class="text-secondary" style="font-size: 13px;">Ve lo que dicen tus clientes</div>
-							</div>
-						</div>
-					</div>
-				</div>
+          <div id="serviciosEmptyState" hidden>
+            <EmptyState
+              title="Aún no tienes servicios publicados"
+              description="Crea tu primer servicio con tus tarifas, fotos de trabajos y horarios disponibles para empezar a recibir clientes."
+            >
+              <svg slot="icon" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2"/></svg>
+            </EmptyState>
+            <div style="display:flex;justify-content:center;padding-bottom:16px;">
+              <button type="button" class="h-btn h-btn-primary" onclick="abrirAgregarServicio()">Crear mi primer servicio</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
 
-				<h3 class="quick-access-title">Estado de Solicitudes</h3>
-				<div class="stats-grid">
-					<div class="stat-card">
-						<div class="stat-card-icon primary"><i class="bi bi-check-circle-fill"></i></div>
-						<div class="stat-card-body">
-							<div class="stat-card-value" id="conteoAceptadasTrabajador">{conteos.aceptado}</div>
-							<div class="stat-card-label">Aceptados</div>
-						</div>
-					</div>
-					<div class="stat-card">
-						<div class="stat-card-icon primary"><i class="bi bi-arrow-repeat"></i></div>
-						<div class="stat-card-body">
-							<div class="stat-card-value" id="conteoProcesoTrabajador">{conteos.en_proceso}</div>
-							<div class="stat-card-label">En proceso</div>
-						</div>
-					</div>
-					<div class="stat-card">
-						<div class="stat-card-icon primary"><i class="bi bi-geo-alt-fill"></i></div>
-						<div class="stat-card-body">
-							<div class="stat-card-value" id="conteoRumboTrabajador">{conteos.rumbo_a_ubicacion}</div>
-							<div class="stat-card-label">Rumbo a ubicación</div>
-						</div>
-					</div>
-					<div class="stat-card">
-						<div class="stat-card-icon success"><i class="bi bi-check2-circle"></i></div>
-						<div class="stat-card-body">
-							<div class="stat-card-value" id="conteoRealizadoTrabajador">{conteos.trabajo_realizado}</div>
-							<div class="stat-card-label">Trabajo realizado</div>
-						</div>
-					</div>
-					<div class="stat-card">
-						<div class="stat-card-icon success"><i class="bi bi-check-all"></i></div>
-						<div class="stat-card-body">
-							<div class="stat-card-value" id="conteoFinalizadoTrabajador">{conteos.finalizado}</div>
-							<div class="stat-card-label">Finalizados</div>
-						</div>
-					</div>
-				</div>
-			</div>
-			<div id="section-servicios" class="section-view">
-				<div class="workers-grid">
-					{servicios.map((s) => (
-						<div class="worker-card">
-							<div class="worker-banner" style="background: linear-gradient(135deg, var(--primary-soft), var(--primary-light));">
-								<div class="worker-avatar" style="background: var(--primary);">
-									<i class="bi bi-briefcase"></i>
-								</div>
-							</div>
-							<div class="worker-info">
-								<h4>{s.titulo}</h4>
-								<div class="worker-service">{s.categoria}</div>
-								<p>{s.descripcion}</p>
-								<div class="worker-footer">
-									<strong>$ {s.precio.toLocaleString('es-CO')}</strong>
-									{s.disponible ? (
-										<span class="badge badge-success">Disponible</span>
-									) : (
-										<span class="badge badge-neutral">No disponible</span>
-									)}
-								</div>
-								<div class="flex gap-sm" style="margin-top: 12px;">
-									<a href={`/trabajador/editar-servicio/${s.id}`} class="btn btn-sm btn-secondary"><i class="bi bi-pencil-fill"></i> Editar</a>
-									<a href={`/trabajador/subir-imagen/${s.id}`} class="btn btn-sm btn-secondary"><i class="bi bi-camera-fill"></i> Fotos</a>
-									<button type="button" class="btn btn-sm btn-outline-danger" onclick="mostrarToast('Eliminación disponible cuando el backend esté conectado (demo)')"><i class="bi bi-trash-fill"></i> Eliminar</button>
-								</div>
-							</div>
-						</div>
-					))}
-				</div>
-			</div>
-			<template id="plantillaServicio">
-				<div class="worker-card">
-					<div class="worker-banner" style="background: linear-gradient(135deg, var(--primary-soft), var(--primary-light));">
-						<div class="worker-avatar" style="background: var(--primary);"><i class="bi bi-briefcase"></i></div>
-					</div>
-					<div class="worker-info">
-						<h4 data-campo="titulo"></h4>
-						<div class="worker-service" data-campo="categoria"></div>
-						<p data-campo="descripcion"></p>
-						<div class="worker-footer"><strong data-campo="precio"></strong><span data-campo="disponibilidad"></span></div>
-						<div class="flex gap-sm" style="margin-top: 12px;">
-							<button type="button" class="btn btn-sm btn-secondary" data-accion="editar"><i class="bi bi-pencil-fill"></i> Editar</button>
-							<a class="btn btn-sm btn-secondary" data-accion="fotos"><i class="bi bi-camera-fill"></i> Fotos</a>
-							<button type="button" class="btn btn-sm btn-outline-danger" data-accion="eliminar"><i class="bi bi-trash-fill"></i> Eliminar</button>
-						</div>
-					</div>
-				</div>
-			</template>
-			<div id="section-solicitudes" class="section-view">
-				<div class="flex filter-bar gap-sm">
-					<button class="btn btn-sm btn-secondary filtro-btn active" onclick="filtrarSolicitudes('todos', this)">
-						Todos <span class="badge badge-neutral badge-sm" id="filtroTodosTrabajador">{solicitudes.length}</span>
-					</button>
-					<button class="btn btn-sm btn-secondary filtro-btn" onclick="filtrarSolicitudes('pendiente', this)">
-						Pendientes <span class="badge badge-warning badge-sm" id="filtroPendientesTrabajador">{conteos.pendiente}</span>
-					</button>
-					<button class="btn btn-sm btn-secondary filtro-btn" onclick="filtrarSolicitudes('aceptado', this)">
-						Aceptados <span class="badge badge-primary badge-sm" id="filtroAceptadosTrabajador">{conteos.aceptado}</span>
-					</button>
-					<button class="btn btn-sm btn-secondary filtro-btn" onclick="filtrarSolicitudes('en_proceso', this)">
-						En proceso <span class="badge badge-info badge-sm" id="filtroProcesoTrabajador">{conteos.en_proceso}</span>
-					</button>
-					<button class="btn btn-sm btn-secondary filtro-btn" onclick="filtrarSolicitudes('rumbo_a_ubicacion', this)">
-						Rumbo <span class="badge badge-info badge-sm" id="filtroRumboTrabajador">{conteos.rumbo_a_ubicacion}</span>
-					</button>
-					<button class="btn btn-sm btn-secondary filtro-btn" onclick="filtrarSolicitudes('trabajo_realizado', this)">
-						Realizado <span class="badge badge-success badge-sm" id="filtroRealizadoTrabajador">{conteos.trabajo_realizado}</span>
-					</button>
-					<button class="btn btn-sm btn-secondary filtro-btn" onclick="filtrarSolicitudes('finalizado', this)">
-						Finalizados <span class="badge badge-neutral badge-sm" id="filtroFinalizadosTrabajador">{conteos.finalizado}</span>
-					</button>
-				</div>
+    <!-- ==================== SECCIÓN SOLICITUDES ==================== -->
+    <section id="section-solicitudes" class="t-section">
+      <div class="h-card">
+        <div class="h-card-head">
+          <div>
+            <h2 class="h-title-lg">Solicitudes entrantes</h2>
+            <p class="h-subtitle">Acepta, rechaza o actualiza el avance de cada servicio en tiempo real.</p>
+          </div>
+          <div class="h-search-box" style="width:min(100%, 260px);">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+            <input type="search" id="buscarSolicitudesTrabajador" class="h-input" placeholder="Buscar por cliente o servicio..." aria-label="Buscar solicitudes" />
+          </div>
+        </div>
 
-				<div id="lista-solicitudes">
-					{solicitudes.map((sol) => {
-						const info = estadoInfo[sol.estado];
-						return (
-							<div class="card solicitud-card" data-id={sol.id} data-estado={sol.estado}>
-								<div class="card-body">
-									<div class="solicitud-info">
-										<div class="cliente">
-											<i class="bi bi-person-fill"></i> {sol.cliente}
-										</div>
-										<div class="servicio">
-											<i class="bi bi-briefcase"></i> {sol.servicio}
-										</div>
-										<div class="meta">
-											<i class="bi bi-calendar3"></i> {sol.fecha}
-											› <i class="bi bi-clock"></i> {sol.hora}
-											{sol.direccion ? (
-												<span> › <i class="bi bi-geo-alt"></i> {sol.direccion}</span>
-											) : null}
-										</div>
-									</div>
-									<div class="solicitud-actions">
-										<span class="badge {info.clase} estado-badge">
-											<i class="bi bi-{info.icono}"></i> {info.label}
-										</span>
-                                        <div class="accion-celda">
-									{sol.estado === 'pendiente' ? (
-									<>
-									<button type="button" class="btn btn-sm btn-success" onclick={`aceptarSolicitud(${sol.id})`}><i class="bi bi-check-lg"></i> Aceptar</button>
-									<button type="button" class="btn btn-sm btn-outline-danger js-rechazar-solicitud" data-solicitud-id={sol.id}><i class="bi bi-x-lg"></i> Rechazar</button>
-									</>
-									) : sol.estado === 'aceptado' ? (
-									<button type="button" class="btn btn-sm btn-primary" onclick={`avanzarSolicitud(${sol.id})`}><i class="bi bi-arrow-repeat"></i> En proceso</button>
-									) : sol.estado === 'en_proceso' ? (
-									<button type="button" class="btn btn-sm btn-primary" onclick={`avanzarSolicitud(${sol.id})`}><i class="bi bi-geo-alt"></i> Rumbo a ubicación</button>
-									) : sol.estado === 'rumbo_a_ubicacion' ? (
-									<button type="button" class="btn btn-sm btn-success" onclick={`avanzarSolicitud(${sol.id})`}><i class="bi bi-check2-circle"></i> Trabajo realizado</button>
-									) : sol.estado === 'trabajo_realizado' ? (
-									<button type="button" class="btn btn-sm btn-primary" onclick={`avanzarSolicitud(${sol.id})`}><i class="bi bi-check-all"></i> Finalizar</button>
-									) : null}
-									</div>
-									</div>
-								</div>
-							</div>
-						);
-					})}
-				</div>
-			</div>
-			<div id="section-calificaciones" class="section-view">
-				<div class="card" style="margin-bottom: 20px;">
-					<div class="card-body flex items-center gap-lg" style="flex-wrap: wrap;">
-						<div class="text-center">
-							<div class="promedio-valor">{promedio}</div>
-							<div class="promedio-label">Promedio</div>
-						</div>
-						<div>
-							<div class="estrellas-grandes">{stars(estrellasLlenas)}</div>
-							<div class="text-secondary" style="font-size: 13px; margin-top: 4px;">
-								Basado en {calificaciones.length} calificación(es)
-							</div>
-						</div>
-					</div>
-				</div>
+        <div style="padding:14px 22px;border-bottom:1px solid var(--h-border-light);background:var(--h-surface-2);">
+          <div class="h-chips" id="filtrosSolicitudesTrabajador">
+            <button type="button" class="h-chip filtro-btn active" onclick="filtrarSolicitudes('todos', this)">
+              Todos <span class="h-chip-count" id="filtroTodosTrabajador">0</span>
+            </button>
+            <button type="button" class="h-chip filtro-btn" onclick="filtrarSolicitudes('pendiente', this)">
+              Pendientes <span class="h-chip-count" id="filtroPendientesTrabajador">0</span>
+            </button>
+            <button type="button" class="h-chip filtro-btn" onclick="filtrarSolicitudes('aceptado', this)">
+              Aceptados <span class="h-chip-count" id="filtroAceptadosTrabajador">0</span>
+            </button>
+            <button type="button" class="h-chip filtro-btn" onclick="filtrarSolicitudes('en_proceso', this)">
+              En proceso <span class="h-chip-count" id="filtroProcesoTrabajador">0</span>
+            </button>
+            <button type="button" class="h-chip filtro-btn" onclick="filtrarSolicitudes('rumbo_a_ubicacion', this)">
+              Rumbo <span class="h-chip-count" id="filtroRumboTrabajador">0</span>
+            </button>
+            <button type="button" class="h-chip filtro-btn" onclick="filtrarSolicitudes('trabajo_realizado', this)">
+              Realizado <span class="h-chip-count" id="filtroRealizadoTrabajador">0</span>
+            </button>
+            <button type="button" class="h-chip filtro-btn" onclick="filtrarSolicitudes('finalizado', this)">
+              Finalizados <span class="h-chip-count" id="filtroFinalizadosTrabajador">0</span>
+            </button>
+          </div>
+        </div>
 
-				{calificaciones.map((c) => (
-					<div class="card calificacion-card">
-						<div class="card-body">
-							<div class="flex justify-between items-center" style="margin-bottom: 8px;">
-								<span class="estrellas">{stars(c.puntaje)}</span>
-								<span class="calificacion-fecha">
-									<i class="bi bi-calendar3"></i> {c.fecha}
-								</span>
-							</div>
-							{c.comentario ? (
-								<p class="calificacion-comentario">"{c.comentario}"</p>
-							) : (
-								<p class="calificacion-sin-comentario">Sin comentario</p>
-							)}
-						</div>
-					</div>
-				))}
-			</div>
-			<div id="section-perfil" class="section-view">
-				<div class="content-header worker-profile-heading">
-					<div>
-						<p>Actualiza tus datos de contacto y tu foto. El correo no se puede modificar.</p>
-					</div>
-				</div>
-				<div class="card worker-profile-card">
-					<div class="worker-profile-photo-panel">
-						<div class="worker-profile-photo" id="perfilFotoVista">
-							<span id="perfilFotoInicial">C</span>
-							<img id="perfilFotoImagen" alt="Foto de perfil" hidden />
-						</div>
-						<div class="worker-profile-photo-copy">
-							<strong>Foto de perfil</strong>
-							<span>JPG o PNG</span>
-							<label class="btn btn-outline-primary worker-photo-button" for="perfilFotoArchivo">Elegir foto</label>
-							<input id="perfilFotoArchivo" type="file" accept="image/jpeg,image/png" hidden />
-						</div>
-					</div>
-					<div id="perfilTrabajadorMensaje" class="worker-profile-message" role="status" hidden></div>
-					<form id="formPerfilTrabajador" class="worker-profile-form">
-						<div class="form-group">
-							<label for="perfilTrabajadorNombre">Nombre completo</label>
-							<input class="form-control" id="perfilTrabajadorNombre" name="nombre" autocomplete="name" required />
-						</div>
-						<div class="form-group">
-							<label for="perfilTrabajadorCorreo">Correo electrónico</label>
-							<input class="form-control" id="perfilTrabajadorCorreo" type="email" autocomplete="email" disabled />
-							<small class="worker-profile-hint">El correo no se puede modificar.</small>
-						</div>
-						<div class="form-group">
-							<label for="perfilTrabajadorTelefono">Teléfono</label>
-							<input class="form-control" id="perfilTrabajadorTelefono" name="telefono" type="tel" autocomplete="tel" />
-						</div>
-						<div class="form-group">
-							<label for="perfilTrabajadorUbicacion">Ubicación</label>
-							<input class="form-control" id="perfilTrabajadorUbicacion" name="ubicacion" autocomplete="address-level2" />
-						</div>
-						<div class="worker-profile-actions">
-							<button type="submit" class="btn btn-primary" id="guardarPerfilTrabajador"><i class="bi bi-check2-circle"></i> Guardar cambios</button>
-						</div>
-					</form>
-				</div>
-			</div>
+        <div class="h-card-body">
+          <div id="solicitudesTrabajadorSkeleton" style="display:grid;gap:12px;">
+            <Skeleton height="88px" radius="14px" />
+            <Skeleton height="88px" radius="14px" />
+          </div>
+          <div id="lista-solicitudes" style="display:grid;gap:12px;"></div>
+        </div>
+      </div>
+    </section>
 
-		</main>
-	</div>
+    <!-- ==================== SECCIÓN CALIFICACIONES ==================== -->
+    <section id="section-calificaciones" class="t-section">
+      <div class="t-ratings-layout">
+        <div class="h-card h-card-body" id="calificacionesResumenCard">
+          <span class="h-eyebrow">Reputación</span>
+          <div style="display:flex;align-items:baseline;gap:12px;margin-top:8px;">
+            <strong class="h-tabular" id="califPromedioValor" style="font-size:44px;font-weight:850;line-height:1;color:var(--h-text);">0.0</strong>
+            <div>
+              <div id="califEstrellasGrandes" style="color:var(--h-star);font-size:20px;letter-spacing:2px;">☆☆☆☆☆</div>
+              <small id="califTotalTexto" style="color:var(--h-text-3);">0 reseñas recibidas</small>
+            </div>
+          </div>
+          <div id="califDistribucion" style="display:grid;gap:8px;margin-top:18px;"></div>
+        </div>
 
-	<div class="modal-overlay" id="modalEditarServicio">
-		<div class="modal service-editor-modal">
-			<div class="modal-header">
-				<h3 id="tituloModalServicio">Editar servicio</h3>
-				<button type="button" class="btn-modal-close" id="cerrarEditarServicio" aria-label="Cerrar">&times;</button>
-			</div>
-			<form id="formEditarServicio">
-				<div class="modal-body">
-					<input type="hidden" id="editarServicioId" />
-					<div class="service-fields-grid">
-					<div class="form-group"><label for="editarTitulo">Título</label><input class="form-control" id="editarTitulo" required /></div>
-					<div class="form-group"><label for="editarCategoria">Categoría</label><select class="form-control" id="editarCategoria" required></select></div>
-					<div class="form-group"><label for="editarDescripcion">Descripción</label><textarea class="form-control" id="editarDescripcion" rows="3"></textarea></div>
-					<div class="form-group"><label for="editarPrecio">Precio</label><input class="form-control" id="editarPrecio" type="number" min="0" step="1" required /></div>
-					<div class="form-group"><label for="editarTipoServicio">Tipo de servicio</label><input class="form-control" id="editarTipoServicio" /></div>
-					</div>
-					<div class="form-group">
-						<div class="schedule-heading"><div><label>Disponibilidad</label><small>Define cuándo pueden reservar tus servicios.</small></div></div>
-						<label class="availability-247-option" for="disponible247"><input id="disponible247" type="checkbox" /><span><strong>Disponible 24/7</strong><small>Todos los días, a cualquier hora</small></span></label>
-						<div id="mensaje247" class="availability-247-message" hidden>Tu servicio estará disponible todos los días, durante todo el día.</div>
-						<div id="horariosServicio" class="weekly-schedule-editor"></div>
-						<small class="schedule-help">O elige los días y horarios en los que trabajas.</small>
-					</div>
-				</div>
-				<div class="modal-footer">
-					<button type="button" class="btn btn-secondary" id="cancelarEditarServicio">Cancelar</button>
-					<button type="submit" class="btn btn-primary" id="guardarEditarServicio">Guardar cambios</button>
-				</div>
-			</form>
-		</div>
-	</div>
+        <div class="h-card">
+          <div class="h-card-head">
+            <h2 class="h-title-lg">Opiniones de tus clientes</h2>
+          </div>
+          <div class="h-card-body" id="listaCalificacionesTrabajador" style="display:grid;gap:12px;">
+            <Skeleton height="74px" radius="12px" />
+            <Skeleton height="74px" radius="12px" />
+          </div>
+        </div>
+      </div>
+    </section>
 
-	<script is:inline>
-		(function () {
-			function mostrarToast(msg) {
-				var existing = document.getElementById('panelToast');
-				if (existing) existing.remove();
-				var toast = document.createElement('div');
-				toast.id = 'panelToast';
-				toast.className = 'toast-notification toast-success';
-				toast.innerHTML =
-					'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>' +
-					'<span>' + msg + '</span>';
-				document.body.appendChild(toast);
-				setTimeout(function () {
-					toast.classList.add('hide');
-					setTimeout(function () { toast.remove(); }, 400);
-				}, 3500);
-			}
-			window.mostrarToast = mostrarToast;
+    <!-- ==================== SECCIÓN MI PERFIL ==================== -->
+    <section id="section-perfil" class="t-section">
+      <div class="h-card" style="max-width:860px;">
+        <div class="t-profile-banner">
+          <div class="h-avatar h-avatar-xl" id="perfilFotoVista" style="border:3px solid var(--h-surface);box-shadow:var(--h-shadow-md);">
+            <span id="perfilFotoInicial">T</span>
+            <img id="perfilFotoImagen" alt="Foto de perfil" hidden />
+          </div>
+          <div style="min-width:0;flex:1;">
+            <span class="h-eyebrow">Perfil profesional</span>
+            <h2 class="h-title-lg" style="margin-top:2px;">Tu foto y datos de contacto</h2>
+            <p class="h-subtitle">JPG o PNG · visible para tus clientes cuando revisan tus servicios.</p>
+            <div style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap;">
+              <label class="h-btn h-btn-secondary h-btn-sm" for="perfilFotoArchivo" style="cursor:pointer;">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 4h-4l-2 3H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2-3Z"/><circle cx="12" cy="13" r="3"/></svg>
+                Cambiar foto
+              </label>
+              <input id="perfilFotoArchivo" type="file" accept="image/jpeg,image/png" hidden />
+            </div>
+          </div>
+        </div>
 
-			})();
+        <div id="perfilTrabajadorMensaje" class="t-profile-msg" role="status" hidden></div>
 
-		var titles = {
-			dashboard: 'Dashboard',
-			servicios: 'Mis Servicios',
-			solicitudes: 'Solicitudes',
-			calificaciones: 'Calificaciones',
-			perfil: 'Mi Perfil'
-		};
+        <form id="formPerfilTrabajador" class="t-profile-form">
+          <div class="h-field">
+            <label class="h-label" for="perfilTrabajadorNombre">Nombre completo</label>
+            <input class="h-input" id="perfilTrabajadorNombre" name="nombre" autocomplete="name" required />
+          </div>
+          <div class="h-field">
+            <label class="h-label" for="perfilTrabajadorCorreo">Correo electrónico</label>
+            <input class="h-input" id="perfilTrabajadorCorreo" type="email" autocomplete="email" disabled />
+            <span class="h-field-hint">El correo no se puede modificar.</span>
+          </div>
+          <div class="h-field">
+            <label class="h-label" for="perfilTrabajadorTelefono">Teléfono</label>
+            <input class="h-input" id="perfilTrabajadorTelefono" name="telefono" type="tel" autocomplete="tel" inputmode="tel" placeholder="+57 300 000 0000" />
+          </div>
+          <div class="h-field">
+            <label class="h-label" for="perfilTrabajadorUbicacion">Ciudad o ubicación</label>
+            <input class="h-input" id="perfilTrabajadorUbicacion" name="ubicacion" autocomplete="address-level2" placeholder="Ej.: Bogotá, Colombia" />
+          </div>
+          <div style="grid-column:1/-1;display:flex;justify-content:flex-end;padding-top:14px;border-top:1px solid var(--h-border-light);">
+            <button type="submit" class="h-btn h-btn-primary" id="guardarPerfilTrabajador">Guardar cambios</button>
+          </div>
+        </form>
+      </div>
+    </section>
 
-		function showSection(name) {
-			document.querySelectorAll('.section-view').forEach(function (s) { s.classList.remove('active'); });
-			document.querySelectorAll('.sidebar-item').forEach(function (s) { s.classList.remove('active'); });
-			var section = document.getElementById('section-' + name);
-			if (section) section.classList.add('active');
-			var navItem = document.getElementById('nav-' + name);
-			if (navItem) navItem.classList.add('active');
-			var title = document.getElementById('page-title');
-			if (title) title.textContent = titles[name] || name;
-		}
+    <Fragment slot="modals">
+      <!-- Modal Crear / Editar Servicio Studio + Selector Visual de Disponibilidad -->
+      <div class="h-modal-backdrop" id="modalEditarServicio" role="dialog" aria-modal="true" aria-labelledby="tituloModalServicio" hidden>
+        <div class="h-modal t-service-modal">
+          <div class="h-modal-head t-service-modal-head">
+            <div style="display:flex;align-items:center;gap:12px;min-width:0;flex:1;">
+              <span class="t-modal-icon-badge" aria-hidden="true">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2"/><line x1="12" y1="11" x2="12" y2="17"/><line x1="9" y1="14" x2="15" y2="14"/></svg>
+              </span>
+              <div style="min-width:0;">
+                <h3 id="tituloModalServicio">Agregar servicio</h3>
+                <p class="h-subtitle" id="subtituloModalServicio">Define detalles, tarifa y horarios visibles para tus clientes.</p>
+              </div>
+            </div>
+            <div style="display:flex;align-items:center;gap:8px;flex-shrink:0;">
+              <span class="h-badge h-badge-neutral h-tabular" id="serviceReadyBadge">0/4 listos</span>
+              <button type="button" class="h-btn h-btn-ghost h-btn-icon" id="cerrarEditarServicio" aria-label="Cerrar">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+              </button>
+            </div>
+          </div>
 
-		function filtrarSolicitudes(estado, btn) {
-			filtroEstadoSolicitudes = estado;
-			var cards = document.querySelectorAll('#lista-solicitudes .solicitud-card');
-			cards.forEach(function (card) {
-				card.style.display = (estado === 'todos' || card.dataset.estado === estado) ? '' : 'none';
-			});
-			document.querySelectorAll('.filtro-btn').forEach(function (b) { b.classList.remove('active'); });
-			if (btn) btn.classList.add('active');
-		}
+          <form id="formEditarServicio" style="display:flex;flex-direction:column;min-height:0;flex:1;" novalidate>
+            <div class="h-modal-body t-service-modal-body">
+              <input type="hidden" id="editarServicioId" />
 
-		var estadoInfo = {
-			pendiente: { clase: 'badge-warning', label: 'Pendiente', icono: 'clock' },
-			aceptado: { clase: 'badge-primary', label: 'Aceptado', icono: 'check-circle' },
-			en_proceso: { clase: 'badge-info', label: 'En proceso', icono: 'arrow-repeat' },
-			rumbo_a_ubicacion: { clase: 'badge-info', label: 'Rumbo a ubicación', icono: 'geo-alt' },
-			trabajo_realizado: { clase: 'badge-success', label: 'Trabajo realizado', icono: 'check2-circle' },
-			finalizado: { clase: 'badge-neutral', label: 'Finalizado', icono: 'check-all' },
-			rechazado: { clase: 'badge-danger', label: 'Rechazado', icono: 'x-circle' },
-			cancelada: { clase: 'badge-danger', label: 'Cancelada', icono: 'x-circle' }
-		};
-		var transicionesSolicitud = { aceptado: 'en_proceso', en_proceso: 'rumbo_a_ubicacion', rumbo_a_ubicacion: 'trabajo_realizado', trabajo_realizado: 'finalizado' };
+              <div class="t-modal-studio-grid">
+                <!-- Columna Principal: Formulario Estructurado -->
+                <div class="t-studio-form">
+                  <!-- Sección 1: Información del servicio -->
+                  <section class="t-studio-section" aria-label="Información del servicio">
+                    <div class="t-section-head">
+                      <div class="t-section-title">
+                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+                        <span>Información principal</span>
+                      </div>
+                      <span class="t-section-meta">Campos clave</span>
+                    </div>
 
-		async function actualizarEstadoSolicitud(id, estado) {
-			try {
-				var respuesta = await fetch('http://127.0.0.1:8000/api/solicitudes/' + encodeURIComponent(id) + '/estado', {
-					method: 'PUT', headers: { 'Content-Type': 'application/json' },
-					body: JSON.stringify({ Estado_Solicitudes: estado })
-				});
-				var resultado = await respuesta.json().catch(function () { return {}; });
-				if (!respuesta.ok) throw new Error(resultado.mensaje || 'No fue posible actualizar la solicitud.');
-				window.mostrarToast(resultado.mensaje || 'Solicitud actualizada.');
-				await cargarSolicitudesTrabajador(true);
-				return true;
-			} catch (error) {
-				window.mostrarToast(error.message || 'No fue posible actualizar la solicitud.');
-				return false;
-			}
-		}
+                    <div class="t-service-fields-grid">
+                      <div class="h-field" style="grid-column:1/-1;">
+                        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+                          <label class="h-label" for="editarTitulo">Título del servicio <span style="color:var(--h-danger-text);">*</span></label>
+                          <span class="h-field-hint h-tabular" id="tituloCounter">0 / 80</span>
+                        </div>
+                        <input
+                          class="h-input"
+                          id="editarTitulo"
+                          maxlength="80"
+                          enterkeyhint="next"
+                          placeholder="Ej: Plomería residencial y detección de fugas"
+                          required
+                        />
+                      </div>
 
-		function avanzarSolicitud(id) {
-			var card = document.querySelector('.solicitud-card[data-id="' + id + '"]');
-			var siguiente = card && transicionesSolicitud[card.dataset.estado];
-			if (siguiente) actualizarEstadoSolicitud(id, siguiente);
-		}
+                      <div class="h-field">
+                        <label class="h-label" for="editarCategoria">Categoría <span style="color:var(--h-danger-text);">*</span></label>
+                        <select class="h-select" id="editarCategoria" required></select>
+                      </div>
 
-		function aceptarSolicitud(id) { actualizarEstadoSolicitud(id, 'aceptado'); }
+                      <div class="h-field">
+                        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+                          <label class="h-label" for="editarPrecio">Precio base <span style="color:var(--h-danger-text);">*</span></label>
+                          <span class="h-field-hint h-tabular" id="precioLiveText">$ 0 COP</span>
+                        </div>
+                        <div class="t-currency-input">
+                          <span class="t-currency-prefix" aria-hidden="true">$</span>
+                          <input
+                            class="h-input h-tabular"
+                            id="editarPrecio"
+                            type="number"
+                            min="0"
+                            step="1000"
+                            inputmode="numeric"
+                            enterkeyhint="next"
+                            placeholder="50000"
+                            required
+                          />
+                          <span class="t-currency-suffix">COP</span>
+                        </div>
+                        <div class="t-quick-pills" id="priceQuickChips" aria-label="Tarifas sugeridas">
+                          <button type="button" class="t-mini-pill h-tabular" data-price="35000">$35k</button>
+                          <button type="button" class="t-mini-pill h-tabular" data-price="50000">$50k</button>
+                          <button type="button" class="t-mini-pill h-tabular" data-price="80000">$80k</button>
+                          <button type="button" class="t-mini-pill h-tabular" data-price="120000">$120k</button>
+                        </div>
+                      </div>
 
-		var listaSolicitudes = document.getElementById('lista-solicitudes');
-		if (listaSolicitudes) listaSolicitudes.addEventListener('click', function (e) {
-			var boton = e.target.closest('.js-rechazar-solicitud');
-			if (boton && window.confirm('¿Deseas rechazar esta solicitud?')) actualizarEstadoSolicitud(boton.dataset.solicitudId, 'rechazado');
-		});
+                      <div class="h-field" style="grid-column:1/-1;">
+                        <label class="h-label" for="editarTipoServicio">Modalidad de cobro o atención</label>
+                        <div class="t-quick-pills" id="tipoServicioChips" role="group" aria-label="Modalidades rápidas" style="margin-bottom:4px;">
+                          <button type="button" class="t-mini-pill" data-tipo="Por visita">Por visita</button>
+                          <button type="button" class="t-mini-pill" data-tipo="Por hora">Por hora</button>
+                          <button type="button" class="t-mini-pill" data-tipo="A domicilio">A domicilio</button>
+                          <button type="button" class="t-mini-pill" data-tipo="Por proyecto">Por proyecto</button>
+                        </div>
+                        <input
+                          class="h-input"
+                          id="editarTipoServicio"
+                          maxlength="50"
+                          enterkeyhint="next"
+                          placeholder="O escribe otra modalidad (ej: Paquete completo, Diagnóstico)"
+                        />
+                      </div>
 
-		var filtroEstadoSolicitudes = 'todos';
-		function fechaSolicitud(fecha) {
-			if (!fecha) return '—';
-			var partes = String(fecha).slice(0, 10).split('-');
-			return partes.length === 3 ? partes[2] + '/' + partes[1] + '/' + partes[0] : String(fecha);
-		}
-		function textoElemento(tag, clase, texto) {
-			var nodo = document.createElement(tag);
-			if (clase) nodo.className = clase;
-			nodo.textContent = texto || '—';
-			return nodo;
-		}
-		function botonAccionSolicitud(texto, clase, icono, accion) {
-			var boton = document.createElement('button');
-			boton.type = 'button'; boton.className = 'btn btn-sm ' + clase;
-			var icon = document.createElement('i'); icon.className = 'bi bi-' + icono;
-			boton.append(icon, document.createTextNode(' ' + texto));
-			if (accion) boton.addEventListener('click', accion);
-			return boton;
-		}
-		function agregarAccionesSolicitud(celda, solicitud) {
-			var id = solicitud.Id_Solicitud;
-			var estado = solicitud.Estado_Solicitudes;
-			if (estado === 'pendiente') {
-				celda.append(
-					botonAccionSolicitud('Aceptar', 'btn-success', 'check-lg', function () { aceptarSolicitud(id); }),
-					botonAccionSolicitud('Rechazar', 'btn-outline-danger', 'x-lg', function () {
-						if (window.confirm('¿Deseas rechazar esta solicitud?')) actualizarEstadoSolicitud(id, 'rechazado');
-					})
-				);
-				return;
-			}
-			var acciones = {
-				aceptado: ['En proceso', 'btn-primary', 'arrow-repeat'],
-				en_proceso: ['Rumbo a ubicación', 'btn-primary', 'geo-alt'],
-				rumbo_a_ubicacion: ['Trabajo realizado', 'btn-success', 'check2-circle'],
-				trabajo_realizado: ['Finalizar', 'btn-primary', 'check-all']
-			};
-			if (acciones[estado]) celda.appendChild(botonAccionSolicitud(acciones[estado][0], acciones[estado][1], acciones[estado][2], function () { avanzarSolicitud(id); }));
-		}
-		function crearTarjetaSolicitud(solicitud) {
-			var estado = String(solicitud.Estado_Solicitudes || 'pendiente').toLowerCase();
-			var tarjeta = document.createElement('div'); tarjeta.className = 'card solicitud-card';
-			tarjeta.dataset.id = solicitud.Id_Solicitud; tarjeta.dataset.estado = estado;
-			var cuerpo = document.createElement('div'); cuerpo.className = 'card-body';
-			var info = document.createElement('div'); info.className = 'solicitud-info';
-			var cliente = textoElemento('div', 'cliente', solicitud.Nombre_Cliente || 'Cliente');
-			var clienteIcon = document.createElement('i'); clienteIcon.className = 'bi bi-person-fill'; cliente.prepend(clienteIcon);
-			var servicio = textoElemento('div', 'servicio', solicitud.Titulo_Servicio || 'Servicio');
-			var servicioIcon = document.createElement('i'); servicioIcon.className = 'bi bi-briefcase'; servicio.prepend(servicioIcon);
-			var meta = document.createElement('div'); meta.className = 'meta';
-			var calendario = document.createElement('i'); calendario.className = 'bi bi-calendar3';
-			var reloj = document.createElement('i'); reloj.className = 'bi bi-clock';
-			meta.append(calendario, document.createTextNode(' ' + fechaSolicitud(solicitud.Fecha_Servicio) + ' › '), reloj, document.createTextNode(' ' + String(solicitud.Hora_Servicio || '').slice(0, 5)));
-			if (solicitud.Direccion) { var ubicacion = document.createElement('span'); var pin = document.createElement('i'); pin.className = 'bi bi-geo-alt'; ubicacion.append(document.createTextNode(' › '), pin, document.createTextNode(' ' + solicitud.Direccion)); meta.appendChild(ubicacion); }
-			if (solicitud.Telefono) { var telefono = document.createElement('span'); telefono.textContent = ' › Teléfono: ' + solicitud.Telefono; meta.appendChild(telefono); }
-			info.append(cliente, servicio, meta);
-			if (solicitud.Descripcion_Solicitud) info.appendChild(textoElemento('p', 'meta', solicitud.Descripcion_Solicitud));
-			var acciones = document.createElement('div'); acciones.className = 'solicitud-actions';
-			var datosEstado = estadoInfo[estado] || { clase: 'badge-neutral', label: estado, icono: 'info-circle' };
-			var badge = textoElemento('span', 'badge ' + datosEstado.clase + ' estado-badge', datosEstado.label);
-			var estadoIcono = document.createElement('i'); estadoIcono.className = 'bi bi-' + datosEstado.icono; badge.prepend(estadoIcono);
-			var celda = document.createElement('div'); celda.className = 'accion-celda'; agregarAccionesSolicitud(celda, solicitud);
-			acciones.append(badge, celda); cuerpo.append(info, acciones); tarjeta.appendChild(cuerpo);
-			return tarjeta;
-		}
+                      <div class="h-field" style="grid-column:1/-1;">
+                        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+                          <label class="h-label" for="editarDescripcion">Descripción del servicio</label>
+                          <span class="h-field-hint h-tabular" id="descCounter">0 / 400</span>
+                        </div>
+                        <textarea
+                          class="h-textarea"
+                          id="editarDescripcion"
+                          rows="3"
+                          maxlength="400"
+                          placeholder="Detalla qué incluye la tarifa, herramientas, tiempo estimado o garantía de tu trabajo..."
+                        ></textarea>
+                      </div>
+                    </div>
+                  </section>
 
-		async function cargarSolicitudesTrabajador(silencioso) {
-			var usuario;
-			try { usuario = JSON.parse(localStorage.getItem('usuario') || 'null'); } catch { usuario = null; }
-			if (!usuario || Number(usuario.rol) !== 2 || !usuario.id) {
-				if (!silencioso) window.mostrarToast('Inicia sesión como trabajador para consultar las solicitudes.');
-				return;
-			}
-			try {
-				var respuesta = await fetch('http://127.0.0.1:8000/api/solicitudes?trabajador=' + encodeURIComponent(usuario.id));
-				var datos = await respuesta.json().catch(function () { return {}; });
-				if (!respuesta.ok) throw new Error(datos.mensaje || 'No se pudieron cargar las solicitudes.');
-				var items = Array.isArray(datos) ? datos : (Array.isArray(datos.value) ? datos.value : []);
-				items.sort(function (a, b) { return Number(b.Id_Solicitud || 0) - Number(a.Id_Solicitud || 0); });
-				var lista = document.getElementById('lista-solicitudes');
-				lista.replaceChildren();
-				var conteosEstado = { pendiente: 0, aceptado: 0, en_proceso: 0, rumbo_a_ubicacion: 0, trabajo_realizado: 0, finalizado: 0, rechazado: 0, cancelada: 0 };
-				items.forEach(function (solicitud) {
-					var estado = String(solicitud.Estado_Solicitudes || 'pendiente').toLowerCase();
-					conteosEstado[estado] = (conteosEstado[estado] || 0) + 1;
-					lista.appendChild(crearTarjetaSolicitud(solicitud));
-				});
-				if (!items.length) lista.appendChild(textoElemento('div', 'card card-body', 'Aún no tienes solicitudes de servicio.'));
-				var idsConteo = { pendiente: 'filtroPendientesTrabajador', aceptado: 'filtroAceptadosTrabajador', en_proceso: 'filtroProcesoTrabajador', rumbo_a_ubicacion: 'filtroRumboTrabajador', trabajo_realizado: 'filtroRealizadoTrabajador', finalizado: 'filtroFinalizadosTrabajador' };
-				Object.keys(idsConteo).forEach(function (estado) { var el = document.getElementById(idsConteo[estado]); if (el) el.textContent = String(conteosEstado[estado] || 0); });
-				var numeroPendientes = Number(conteosEstado.pendiente || 0);
-				var campana = document.getElementById('campanaSolicitudesPendientes');
-				if (campana) { campana.textContent = numeroPendientes > 99 ? '99+' : String(numeroPendientes); campana.hidden = numeroPendientes === 0; }
-				var botonSolicitudes = document.getElementById('nav-solicitudes');
-				if (botonSolicitudes) botonSolicitudes.setAttribute('aria-label', 'Solicitudes, ' + numeroPendientes + ' pendientes');
-				var total = document.getElementById('totalSolicitudesTrabajador'); if (total) total.textContent = String(items.length);
-				var totalTodos = document.getElementById('filtroTodosTrabajador'); if (totalTodos) totalTodos.textContent = String(items.length);
-				var pendientes = document.getElementById('totalPendientesTrabajador'); if (pendientes) pendientes.textContent = String(conteosEstado.pendiente || 0);
-				var aceptadas = document.getElementById('conteoAceptadasTrabajador'); if (aceptadas) aceptadas.textContent = String(conteosEstado.aceptado || 0);
-				var proceso = document.getElementById('conteoProcesoTrabajador'); if (proceso) proceso.textContent = String(conteosEstado.en_proceso || 0);
-				var rumbo = document.getElementById('conteoRumboTrabajador'); if (rumbo) rumbo.textContent = String(conteosEstado.rumbo_a_ubicacion || 0);
-				var realizado = document.getElementById('conteoRealizadoTrabajador'); if (realizado) realizado.textContent = String(conteosEstado.trabajo_realizado || 0);
-				var finalizado = document.getElementById('conteoFinalizadoTrabajador'); if (finalizado) finalizado.textContent = String(conteosEstado.finalizado || 0);
-				filtrarSolicitudes(filtroEstadoSolicitudes, document.querySelector('.filtro-btn.active'));
-			} catch (error) { if (!silencioso) window.mostrarToast(error.message || 'No se pudieron cargar las solicitudes.'); }
-		}
-		cargarSolicitudesTrabajador(false);
-		window.setInterval(function () { cargarSolicitudesTrabajador(true); }, 12000);
-		window.addEventListener('focus', function () { cargarSolicitudesTrabajador(true); });
+                  <!-- Sección 2: Selector Visual de Disponibilidad -->
+                  <section class="t-studio-section" aria-label="Disponibilidad semanal">
+                    <div class="t-section-head" style="align-items:flex-start;">
+                      <div>
+                        <div class="t-section-title">
+                          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                          <span>Disponibilidad semanal</span>
+                          <span class="h-badge h-badge-primary h-tabular" id="scheduleSummaryBadge">Sin horarios</span>
+                        </div>
+                        <p class="h-field-hint" style="margin:3px 0 0;">Toca los días en que atiendes o aplica un preset con un clic.</p>
+                      </div>
+                      <div class="t-quick-pills" id="schedulePresets">
+                        <button type="button" class="t-mini-pill" data-preset="lv">Lun–Vie</button>
+                        <button type="button" class="t-mini-pill" data-preset="fds">Fines de sem.</button>
+                        <button type="button" class="t-mini-pill" data-preset="todos">Toda la sem.</button>
+                        <button type="button" class="t-mini-pill" data-preset="limpiar">Limpiar</button>
+                      </div>
+                    </div>
 
-		(function conectarServiciosTrabajador() {
-			var api = 'http://127.0.0.1:8000/api';
-			var grid = document.querySelector('#section-servicios .workers-grid');
-			var template = document.getElementById('plantillaServicio');
-			var contador = document.getElementById('totalServicios');
-			var modal = document.getElementById('modalEditarServicio');
-			var formulario = document.getElementById('formEditarServicio');
-			var categorias = [];
-			var serviciosPorId = {};
-			var horariosPorServicio = {};
-			var modoCreacion = false;
-			var diasSemana = ['Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado', 'Domingo'];
-			var horariosGuardadosAntes247 = null;
+                    <!-- Switch 24/7 estilo Apple/SaaS -->
+                    <label class="t-247-toggle" for="disponible247">
+                      <input id="disponible247" class="sr-only" type="checkbox" />
+                      <div class="t-247-copy">
+                        <span class="t-247-icon" aria-hidden="true">
+                          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v4"/><path d="m16.2 7.8 2.9-2.9"/><path d="M18 12h4"/><path d="m16.2 16.2 2.9 2.9"/><path d="M12 18v4"/><path d="m4.9 19.1 2.9-2.9"/><path d="M2 12h4"/><path d="m4.9 4.9 2.9 2.9"/></svg>
+                        </span>
+                        <div>
+                          <strong>Disponible 24/7</strong>
+                          <small>Atención continua todos los días a cualquier hora</small>
+                        </div>
+                      </div>
+                      <span class="t-switch-ui" aria-hidden="true"><span class="t-switch-knob"></span></span>
+                    </label>
 
-			function pintarEditorHorarios(horarios) {
-				var contenedor = document.getElementById('horariosServicio');
-				contenedor.replaceChildren();
-				var porDia = {};
-				(horarios || []).forEach(function (h) { porDia[h.Dia_Semana] = h; });
-				var disponible247 = diasSemana.every(function (dia) {
-					var h = porDia[dia];
-					return h && String(h.Hora_Inicio).slice(0, 5) === '00:00' && String(h.Hora_Fin) === '23:59:59';
-				}) && Object.keys(porDia).length === diasSemana.length;
-				var opcion247 = document.getElementById('disponible247');
-				opcion247.checked = disponible247;
-				document.getElementById('mensaje247').hidden = !disponible247;
-				contenedor.hidden = disponible247;
-				var encabezado = document.createElement('div'); encabezado.className = 'weekly-schedule-header';
-				['Día', 'Desde', 'Hasta'].forEach(function (texto) { var celda = document.createElement('span'); celda.textContent = texto; encabezado.appendChild(celda); });
-				contenedor.appendChild(encabezado);
-				diasSemana.forEach(function (dia) {
-					var existente = porDia[dia];
-					var fila = document.createElement('div'); fila.className = 'weekly-schedule-row';
-					var etiqueta = document.createElement('label'); etiqueta.className = 'weekly-schedule-day';
-					var check = document.createElement('input'); check.type = 'checkbox'; check.dataset.dia = dia; check.checked = !!existente;
-					etiqueta.append(check, document.createTextNode(dia));
-					var inicio = document.createElement('input'); inicio.type = 'time'; inicio.dataset.inicio = dia; inicio.value = existente ? String(existente.Hora_Inicio).slice(0, 5) : '08:00'; inicio.setAttribute('aria-label', 'Hora de inicio ' + dia);
-					var fin = document.createElement('input'); fin.type = 'time'; fin.dataset.fin = dia; fin.value = existente ? String(existente.Hora_Fin).slice(0, 5) : '17:00'; fin.setAttribute('aria-label', 'Hora de fin ' + dia);
-					if (disponible247) { check.checked = true; inicio.value = '00:00'; fin.value = '23:59'; check.disabled = true; inicio.disabled = true; fin.disabled = true; }
-					var inicioCampo = document.createElement('label'); inicioCampo.className = 'weekly-time-field'; var inicioTexto = document.createElement('span'); inicioTexto.textContent = 'Desde'; inicioCampo.append(inicioTexto, inicio);
-					var finCampo = document.createElement('label'); finCampo.className = 'weekly-time-field'; var finTexto = document.createElement('span'); finTexto.textContent = 'Hasta'; finCampo.append(finTexto, fin);
-					fila.append(etiqueta, inicioCampo, finCampo); contenedor.appendChild(fila);
-				});
-			}
+                    <div id="mensaje247" class="t-247-banner" hidden>
+                      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="flex-shrink:0;"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+                      <span>Tu servicio aparecerá disponible las 24 horas durante los 7 días de la semana.</span>
+                    </div>
 
-			function leerHorariosEditor(ignorarModo247) {
-				if (!ignorarModo247 && document.getElementById('disponible247').checked) return diasSemana.map(function (dia) { return { Dia_Semana: dia, Hora_Inicio: '00:00', Hora_Fin: '23:59:59' }; });
-				return Array.from(document.querySelectorAll('#horariosServicio [data-dia]:checked')).map(function (check) {
-					var dia = check.dataset.dia;
-					return { Dia_Semana: dia, Hora_Inicio: document.querySelector('[data-inicio="' + dia + '"]').value, Hora_Fin: document.querySelector('[data-fin="' + dia + '"]').value };
-				});
-			}
+                    <!-- Selector compacto de días L M X J V S D -->
+                    <div class="t-day-pills-wrap" id="dayPillsWrap">
+                      <div class="t-day-pills-bar" id="dayPillsBar" role="group" aria-label="Días disponibles">
+                        <button type="button" class="t-day-pill" data-pill-dia="Lunes" aria-pressed="false" title="Lunes"><span>Lun</span></button>
+                        <button type="button" class="t-day-pill" data-pill-dia="Martes" aria-pressed="false" title="Martes"><span>Mar</span></button>
+                        <button type="button" class="t-day-pill" data-pill-dia="Miércoles" aria-pressed="false" title="Miércoles"><span>Mié</span></button>
+                        <button type="button" class="t-day-pill" data-pill-dia="Jueves" aria-pressed="false" title="Jueves"><span>Jue</span></button>
+                        <button type="button" class="t-day-pill" data-pill-dia="Viernes" aria-pressed="false" title="Viernes"><span>Vie</span></button>
+                        <button type="button" class="t-day-pill" data-pill-dia="Sábado" aria-pressed="false" title="Sábado"><span>Sáb</span></button>
+                        <button type="button" class="t-day-pill" data-pill-dia="Domingo" aria-pressed="false" title="Domingo"><span>Dom</span></button>
+                      </div>
 
-			document.getElementById('disponible247').addEventListener('change', function (evento) {
-				if (evento.target.checked) {
-					horariosGuardadosAntes247 = leerHorariosEditor(true);
-					pintarEditorHorarios(diasSemana.map(function (dia) { return { Dia_Semana: dia, Hora_Inicio: '00:00', Hora_Fin: '23:59:59' }; }));
-				} else {
-					pintarEditorHorarios(horariosGuardadosAntes247 || []);
-					horariosGuardadosAntes247 = null;
-				}
-			});
+                      <div id="scheduleToolbar" class="t-schedule-toolbar" hidden>
+                        <span class="h-field-hint">Ajusta la franja horaria de cada día activo:</span>
+                        <button type="button" class="t-copy-hours-btn" id="btnCopiarHorarioATodos">Aplicar 1er horario a todos</button>
+                      </div>
 
-			async function guardarHorarios(servicioId, trabajadorId) {
-				var horarios = leerHorariosEditor();
-				if (horarios.some(function (h) { return !h.Hora_Inicio || !h.Hora_Fin || h.Hora_Inicio >= h.Hora_Fin; })) throw new Error('Revisa los horarios: la hora de inicio debe ser anterior a la hora de fin.');
-				await leerRespuesta(await fetch(api + '/disponibilidad/servicio/' + encodeURIComponent(servicioId), {
-					method: 'PUT', headers: { 'Content-Type': 'application/json' },
-					body: JSON.stringify({ Id_Trabajador: Number(trabajadorId), horarios: horarios })
-				}));
-				horariosPorServicio[String(servicioId)] = horarios;
-			}
+                      <div id="scheduleEmptyHint" class="t-schedule-empty">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+                        <span>Selecciona los días arriba o elige un preset rápido como <strong>Lun–Vie</strong>.</span>
+                      </div>
 
-			async function leerRespuesta(respuesta) {
-				var datos = await respuesta.json().catch(function () { return {}; });
-				if (!respuesta.ok) throw new Error(datos.mensaje || datos.error || 'No fue posible completar la operación.');
-				return datos;
-			}
+                      <div id="horariosServicio" class="t-weekly-grid"></div>
+                    </div>
+                  </section>
+                </div>
 
-			function mostrarError(error) { window.mostrarToast(error.message || String(error)); }
+                <!-- Columna Lateral: Vista Previa en Vivo + Checklist de Calidad -->
+                <aside class="t-studio-preview-col" aria-label="Vista previa del servicio">
+                  <div class="t-preview-sticky">
+                    <div class="t-preview-label-row">
+                      <span class="h-eyebrow">Vista previa para clientes</span>
+                      <span class="t-live-indicator"><span class="t-live-dot"></span>En vivo</span>
+                    </div>
 
-			function actualizarContador() {
-				if (contador) contador.textContent = String(grid.querySelectorAll('.worker-card').length);
-			}
+                    <article class="t-preview-card">
+                      <div class="t-preview-cover">
+                        <span class="h-badge h-badge-primary" id="prevCategoria">Categoría</span>
+                        <span class="h-badge h-badge-neutral" id="prevTipo" hidden>Modalidad</span>
+                      </div>
+                      <div class="t-preview-body">
+                        <h4 id="prevTitulo" class="t-preview-title is-placeholder">El título de tu servicio aparecerá aquí</h4>
+                        <div class="t-preview-worker">
+                          <span class="h-avatar h-avatar-sm" id="prevWorkerAvatar">T</span>
+                          <span id="prevWorkerName" style="font-size:12px;color:var(--h-text-3);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">Profesional Hilf'e</span>
+                        </div>
+                        <p id="prevDesc" class="t-preview-desc">Agrega una descripción clara para destacar qué incluye tu servicio y generar mayor confianza.</p>
+                        <div class="t-preview-schedule-pill" id="prevSchedule">
+                          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                          <span>Sin horarios definidos</span>
+                        </div>
+                        <div class="t-preview-foot">
+                          <div>
+                            <small style="display:block;font-size:11px;color:var(--h-text-muted);">Desde</small>
+                            <strong class="h-tabular" id="prevPrecio" style="font-size:17px;color:var(--h-text);">$ 0</strong>
+                            <span style="font-size:11.5px;color:var(--h-text-3);">COP</span>
+                          </div>
+                          <span class="t-preview-cta-mock">Solicitar</span>
+                        </div>
+                      </div>
+                    </article>
 
-			function llenarModal(servicio) {
-				modoCreacion = false;
-				document.getElementById('tituloModalServicio').textContent = 'Editar servicio';
-				document.getElementById('guardarEditarServicio').textContent = 'Guardar cambios';
-				document.getElementById('editarServicioId').value = servicio.Id_Servicio;
-				document.getElementById('editarTitulo').value = servicio.Titulo || '';
-				document.getElementById('editarDescripcion').value = servicio.Descripcion || '';
-				document.getElementById('editarPrecio').value = Number(servicio.Precio) || 0;
-				document.getElementById('editarTipoServicio').value = servicio.TipoServicio || '';
-				var selector = document.getElementById('editarCategoria');
-				selector.replaceChildren();
-				categorias.forEach(function (categoria) {
-					var opcion = document.createElement('option');
-					opcion.value = categoria.Id_Categoria;
-					opcion.textContent = categoria.Nombre_Categoria;
-					selector.appendChild(opcion);
-				});
-				selector.value = String(servicio.Id_Categoria);
-				pintarEditorHorarios(horariosPorServicio[String(servicio.Id_Servicio)] || []);
-				modal.classList.add('open');
-			}
+                    <div class="t-quality-card">
+                      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+                        <strong style="font-size:12.5px;color:var(--h-text);">Calidad de publicación</strong>
+                        <span class="h-tabular" id="qualityPct" style="font-size:12px;font-weight:600;color:var(--h-accent-bright);">0%</span>
+                      </div>
+                      <div class="t-quality-bar" aria-hidden="true">
+                        <span id="qualityBarFill" style="transform:scaleX(0);"></span>
+                      </div>
+                      <ul class="t-quality-list">
+                        <li id="qcTitulo"><span class="t-qc-dot"></span><span>Título descriptivo (6+ caracteres)</span></li>
+                        <li id="qcPrecio"><span class="t-qc-dot"></span><span>Tarifa válida definida</span></li>
+                        <li id="qcDesc"><span class="t-qc-dot"></span><span>Descripción útil (20+ caracteres)</span></li>
+                        <li id="qcHorario"><span class="t-qc-dot"></span><span>Horario semanal o 24/7 activo</span></li>
+                      </ul>
+                    </div>
+                  </div>
+                </aside>
+              </div>
+            </div>
 
-			window.abrirAgregarServicio = function () {
-				if (!categorias.length) {
-					window.mostrarToast('Espera a que carguen las categorías y vuelve a intentarlo.');
-					return;
-				}
-				modoCreacion = true;
-				horariosGuardadosAntes247 = null;
-				document.getElementById('tituloModalServicio').textContent = 'Agregar servicio';
-				document.getElementById('guardarEditarServicio').textContent = 'Agregar servicio';
-				document.getElementById('editarServicioId').value = '';
-				document.getElementById('editarTitulo').value = '';
-				document.getElementById('editarDescripcion').value = '';
-				document.getElementById('editarPrecio').value = '';
-				document.getElementById('editarTipoServicio').value = '';
-				pintarEditorHorarios([]);
-				var selector = document.getElementById('editarCategoria');
-				selector.replaceChildren();
-				categorias.forEach(function (categoria) {
-					var opcion = document.createElement('option');
-					opcion.value = categoria.Id_Categoria;
-					opcion.textContent = categoria.Nombre_Categoria;
-					selector.appendChild(opcion);
-				});
-				if (typeof showSection === 'function') showSection('servicios');
-				modal.classList.add('open');
-			};
+            <div class="h-modal-foot t-service-modal-foot">
+              <span class="t-form-status" id="serviceFormStatus">Completa los campos requeridos para publicar.</span>
+              <div style="display:flex;align-items:center;gap:10px;margin-left:auto;">
+                <button type="button" class="h-btn h-btn-secondary" id="cancelarEditarServicio">Cancelar</button>
+                <button type="submit" class="h-btn h-btn-primary" id="guardarEditarServicio">Publicar servicio</button>
+              </div>
+            </div>
+          </form>
+        </div>
+      </div>
 
-			function crearTarjeta(servicio, idsDisponibles) {
-				var tarjeta = template.content.firstElementChild.cloneNode(true);
-				var id = String(servicio.Id_Servicio);
-				serviciosPorId[id] = servicio;
-				tarjeta.dataset.servicioId = id;
-				tarjeta.querySelector('[data-campo="titulo"]').textContent = servicio.Titulo || '';
-				tarjeta.querySelector('[data-campo="categoria"]').textContent = servicio.Nombre_Categoria || '';
-				tarjeta.querySelector('[data-campo="descripcion"]').textContent = servicio.Descripcion || '';
-				tarjeta.querySelector('[data-campo="precio"]').textContent = '$ ' + Number(servicio.Precio || 0).toLocaleString('es-CO');
-				var estado = tarjeta.querySelector('[data-campo="disponibilidad"]');
-				var tieneDisponibilidad = idsDisponibles.has(id);
-				estado.className = tieneDisponibilidad ? 'badge badge-success' : 'badge badge-neutral';
-				estado.textContent = tieneDisponibilidad ? 'Disponible' : 'No disponible';
-				tarjeta.querySelector('[data-accion="editar"]').addEventListener('click', function () { llenarModal(servicio); });
-				tarjeta.querySelector('[data-accion="fotos"]').href = '/trabajador/fotos/?servicioId=' + encodeURIComponent(id);
-				tarjeta.querySelector('[data-accion="eliminar"]').addEventListener('click', async function () {
-					if (!window.confirm('¿Eliminar este servicio?')) return;
-					try {
-						await leerRespuesta(await fetch(api + '/servicios/' + encodeURIComponent(id), { method: 'DELETE', headers: { Authorization: 'Bearer ' + (localStorage.getItem('token') || '') } }));
-						tarjeta.remove();
-						delete serviciosPorId[id];
-						actualizarContador();
-						window.mostrarToast('Servicio eliminado correctamente.');
-					} catch (error) { mostrarError(error); }
-				});
-				return tarjeta;
-			}
+      <!-- Modal Integrado de Galería de Trabajos -->
+      <div class="h-modal-backdrop" id="modalGaleriaServicio" role="dialog" aria-modal="true" aria-labelledby="galeriaModalTitulo" hidden>
+        <div class="h-modal h-modal-lg">
+          <div class="h-modal-head">
+            <div>
+              <h3 id="galeriaModalTitulo">Galería de trabajos</h3>
+              <p class="h-subtitle" id="galeriaModalSubtitulo"></p>
+            </div>
+            <button type="button" class="h-btn h-btn-ghost h-btn-icon" id="cerrarGaleriaServicio" aria-label="Cerrar galería">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+            </button>
+          </div>
+          <div class="h-modal-body" style="display:grid;gap:18px;">
+            <form id="formGaleriaRapida" class="t-gallery-upload">
+              <input type="file" id="galeriaArchivoInput" accept="image/jpeg,image/png,image/webp" hidden />
+              <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;">
+                <button type="button" class="h-btn h-btn-secondary" id="galeriaElegirBtn">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+                  Seleccionar imagen
+                </button>
+                <span id="galeriaArchivoNombre" class="h-field-hint" style="flex:1;min-width:140px;">JPG, PNG o WEBP · máx. 8 MB</span>
+                <button type="submit" class="h-btn h-btn-primary" id="galeriaSubirBtn" disabled>Subir foto</button>
+              </div>
+            </form>
 
-			function cerrarModal() { modal.classList.remove('open'); }
-			document.getElementById('cerrarEditarServicio').addEventListener('click', cerrarModal);
-			document.getElementById('cancelarEditarServicio').addEventListener('click', cerrarModal);
-			modal.addEventListener('click', function (evento) { if (evento.target === modal) cerrarModal(); });
-
-			formulario.addEventListener('submit', async function (evento) {
-				evento.preventDefault();
-				var id = document.getElementById('editarServicioId').value;
-				var servicio = serviciosPorId[id];
-				var boton = document.getElementById('guardarEditarServicio');
-				boton.disabled = true;
-				try {
-					var usuario = JSON.parse(localStorage.getItem('usuario') || 'null');
-					var body = {
-						Id_Categoria: Number(document.getElementById('editarCategoria').value),
-						Titulo: document.getElementById('editarTitulo').value.trim(),
-						Descripcion: document.getElementById('editarDescripcion').value.trim() || null,
-						Precio: Number(document.getElementById('editarPrecio').value),
-						TipoServicio: document.getElementById('editarTipoServicio').value.trim() || null
-					};
-					if (modoCreacion) {
-						if (!usuario?.id || Number(usuario.rol) !== 2) throw new Error('Inicia sesión como trabajador para agregar un servicio.');
-						if (!body.Id_Categoria || !body.Titulo || !Number.isFinite(body.Precio) || body.Precio < 0) throw new Error('Completa el título, categoría y precio del servicio.');
-						var nuevoServicio = await leerRespuesta(await fetch(api + '/servicios', {
-							method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + (localStorage.getItem('token') || '') },
-							body: JSON.stringify({ Id_Trabajador: Number(usuario.id), ...body })
-						}));
-						if (!nuevoServicio.Id_Servicio) throw new Error('El servicio se creó, pero el servidor no devolvió su identificador para guardar los horarios.');
-						id = String(nuevoServicio.Id_Servicio);
-						document.getElementById('editarServicioId').value = id;
-						servicio = { Id_Servicio: id, Id_Trabajador: Number(usuario.id), ...body };
-						serviciosPorId[id] = servicio;
-						modoCreacion = false;
-						document.getElementById('tituloModalServicio').textContent = 'Editar servicio';
-						document.getElementById('guardarEditarServicio').textContent = 'Guardar cambios';
-						await guardarHorarios(nuevoServicio.Id_Servicio, usuario.id);
-						cerrarModal();
-						await cargarServicios();
-						window.mostrarToast(nuevoServicio.mensaje || 'Servicio agregado correctamente.');
-						return;
-					}
-					await leerRespuesta(await fetch(api + '/servicios/' + encodeURIComponent(id), {
-						method: 'PUT', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + (localStorage.getItem('token') || '') }, body: JSON.stringify(body)
-					}));
-					var usuarioActual = JSON.parse(localStorage.getItem('usuario') || 'null');
-					await guardarHorarios(id, usuarioActual && usuarioActual.id);
-					Object.assign(servicio, body);
-					var tarjeta = grid.querySelector('[data-servicio-id="' + id + '"]');
-					if (tarjeta) {
-						tarjeta.querySelector('[data-campo="titulo"]').textContent = body.Titulo;
-						tarjeta.querySelector('[data-campo="categoria"]').textContent = categorias.find(function (c) { return Number(c.Id_Categoria) === body.Id_Categoria; })?.Nombre_Categoria || '';
-						tarjeta.querySelector('[data-campo="descripcion"]').textContent = body.Descripcion || '';
-						tarjeta.querySelector('[data-campo="precio"]').textContent = '$ ' + body.Precio.toLocaleString('es-CO');
-					}
-					cerrarModal();
-					window.mostrarToast('Servicio actualizado correctamente.');
-				} catch (error) { mostrarError(error); }
-				finally { boton.disabled = false; }
-			});
-
-			async function cargarServicios() {
-				try {
-					var usuario = JSON.parse(localStorage.getItem('usuario') || 'null');
-					if (!usuario || Number(usuario.rol) !== 2 || !usuario.id) throw new Error('Inicia sesión como trabajador para ver tus servicios.');
-				var respuestas = await Promise.all([
-					fetch(api + '/servicios'), fetch(api + '/disponibilidad'), fetch(api + '/categorias')
-					]);
-					var datos = await Promise.all(respuestas.map(leerRespuesta));
-					var serviciosDelTrabajador = datos[0].filter(function (servicio) { return Number(servicio.Id_Trabajador) === Number(usuario.id); });
-					var idsDisponibles = new Set(datos[1].map(function (registro) { return String(registro.Id_Servicio); }));
-					horariosPorServicio = {};
-					datos[1].forEach(function (registro) { (horariosPorServicio[String(registro.Id_Servicio)] ||= []).push(registro); });
-					categorias = datos[2];
-					grid.replaceChildren();
-					serviciosPorId = {};
-					serviciosDelTrabajador.forEach(function (servicio) { grid.appendChild(crearTarjeta(servicio, idsDisponibles)); });
-					actualizarContador();
-				} catch (error) { mostrarError(error); }
-			}
-			cargarServicios();
-		})();
-
-		(async function cargarPerfilTrabajador() {
-			var token = localStorage.getItem('token');
-			var usuarioGuardado;
-
-			try {
-				usuarioGuardado = JSON.parse(localStorage.getItem('usuario') || 'null');
-			} catch {
-				return;
-			}
-
-			if (!token || !usuarioGuardado?.id) return;
-
-			var nombreSesion = usuarioGuardado.nombre || 'Trabajador';
-			var nombreBoton = document.querySelector('.account-trigger-name');
-			var nombreMenu = document.querySelector('.yo-menu-header h4');
-			var bienvenida = document.querySelector('.welcome-text strong');
-			if (nombreBoton) nombreBoton.textContent = nombreSesion;
-			if (nombreMenu) nombreMenu.textContent = nombreSesion;
-			if (bienvenida) bienvenida.textContent = nombreSesion;
-			document.querySelectorAll('.yo-avatar-placeholder').forEach(function (placeholder) {
-				placeholder.textContent = nombreSesion.charAt(0).toUpperCase();
-			});
-
-			try {
-				var response = await fetch('http://127.0.0.1:8000/api/usuarios/' + encodeURIComponent(usuarioGuardado.id), {
-					headers: { Authorization: 'Bearer ' + token }
-				});
-				if (!response.ok) return;
-
-				var perfil = await response.json();
-				var nombreReal = perfil.Nombre || usuarioGuardado.nombre;
-				if (nombreReal) {
-					nombreBoton = document.querySelector('.account-trigger-name');
-					nombreMenu = document.querySelector('.yo-menu-header h4');
-					bienvenida = document.querySelector('.welcome-text strong');
-					if (nombreBoton) nombreBoton.textContent = nombreReal;
-					if (nombreMenu) nombreMenu.textContent = nombreReal;
-					if (bienvenida) bienvenida.textContent = nombreReal;
-					document.querySelectorAll('.yo-avatar-placeholder').forEach(function (placeholder) {
-						placeholder.textContent = nombreReal.charAt(0).toUpperCase();
-					});
-				}
-
-				if (perfil.Foto_Perfil) {
-					var fotoUrl = 'http://127.0.0.1:8000/api/usuarios/' + encodeURIComponent(usuarioGuardado.id) + '/foto-perfil';
-					document.querySelectorAll('.yo-avatar').forEach(function (avatar) {
-						var imagen = document.createElement('img');
-						var inicial = avatar.querySelector('.yo-avatar-placeholder');
-						imagen.hidden = true;
-						imagen.alt = nombreReal ? 'Foto de ' + nombreReal : 'Foto de perfil';
-						imagen.onload = function () {
-							imagen.hidden = false;
-							if (inicial) { inicial.hidden = true; inicial.style.display = 'none'; }
-						};
-						imagen.onerror = function () {
-							imagen.remove();
-							if (inicial) { inicial.hidden = false; inicial.style.display = ''; }
-						};
-						avatar.appendChild(imagen);
-						imagen.src = fotoUrl;
-					});
-				}
-			} catch (error) {
-				console.error('No fue posible cargar el perfil del trabajador.', error);
-			}
-		})();
-
-		(function () {
-			var params = new URLSearchParams(window.location.search);
-			var section = params.get('section');
-			if (section && ['dashboard', 'servicios', 'solicitudes', 'calificaciones', 'perfil'].indexOf(section) >= 0) {
-				showSection(section);
-			}
-		})();
-	</script>
-	<script is:inline>
-		(function () {
-			var api = 'http://127.0.0.1:8000/api';
-			var form = document.getElementById('formPerfilTrabajador');
-			var feedback = document.getElementById('perfilTrabajadorMensaje');
-			var photoInput = document.getElementById('perfilFotoArchivo');
-			var photoImage = document.getElementById('perfilFotoImagen');
-			var photoInitial = document.getElementById('perfilFotoInicial');
-			var photoPreviewUrl = null;
-			var profileLoaded = false;
-
-			function getSession() {
-				try {
-					var usuario = JSON.parse(localStorage.getItem('usuario') || 'null');
-					var token = localStorage.getItem('token');
-					if (!usuario || Number(usuario.rol) !== 2 || !usuario.id || !token) return null;
-					return { usuario: usuario, token: token };
-				} catch { return null; }
-			}
-			function showFeedback(text, isError) {
-				feedback.textContent = text;
-				feedback.classList.toggle('is-error', Boolean(isError));
-				feedback.hidden = false;
-			}
-			function setPhoto(src, name) {
-				photoInitial.textContent = (name || 'T').trim().charAt(0).toUpperCase();
-				photoInitial.hidden = false;
-				photoImage.hidden = true;
-				photoImage.removeAttribute('src');
-				if (src) {
-					photoImage.onload = function () { photoImage.hidden = false; photoInitial.hidden = true; };
-					photoImage.onerror = function () { photoImage.hidden = true; photoInitial.hidden = false; };
-					photoImage.src = src;
-				}
-			}
-			function updatePanelIdentity(name, photoUrl) {
-				var nameButton = document.querySelector('.account-trigger-name');
-				var nameMenu = document.querySelector('.yo-menu-header h4');
-				var welcome = document.querySelector('.welcome-text strong');
-				if (nameButton) nameButton.textContent = name;
-				if (nameMenu) nameMenu.textContent = name;
-				if (welcome) welcome.textContent = name;
-				document.querySelectorAll('.yo-avatar-placeholder').forEach(function (placeholder) {
-					placeholder.textContent = name.trim().charAt(0).toUpperCase();
-				});
-				if (photoUrl) document.querySelectorAll('.yo-avatar').forEach(function (avatar) {
-					var image = avatar.querySelector('img');
-					if (!image) { image = document.createElement('img'); avatar.appendChild(image); }
-					var initial = avatar.querySelector('.yo-avatar-placeholder');
-					if (initial) { initial.hidden = false; initial.style.display = ''; }
-					image.hidden = true;
-					image.alt = 'Foto de ' + name;
-					image.onload = function () {
-						image.hidden = false;
-						if (initial) { initial.hidden = true; initial.style.display = 'none'; }
-					};
-					image.onerror = function () {
-						image.hidden = true;
-						if (initial) { initial.hidden = false; initial.style.display = ''; }
-					};
-					image.src = photoUrl;
-				});
-			}
-			async function readResponse(response) {
-				var result = await response.json().catch(function () { return {}; });
-				if (!response.ok) throw new Error(result.mensaje || result.error || 'No se pudo completar la solicitud.');
-				return result;
-			}
-			async function loadProfile() {
-				if (profileLoaded) return;
-				var session = getSession();
-				if (!session) {
-					showFeedback('Inicia sesión como trabajador para editar tu perfil.', true);
-					return;
-				}
-				try {
-					var response = await fetch(api + '/usuarios/' + encodeURIComponent(session.usuario.id), {
-						headers: { Authorization: 'Bearer ' + session.token }
-					});
-					var perfil = await readResponse(response);
-					document.getElementById('perfilTrabajadorNombre').value = perfil.Nombre || session.usuario.nombre || '';
-					document.getElementById('perfilTrabajadorCorreo').value = perfil.Correo || session.usuario.correo || '';
-					document.getElementById('perfilTrabajadorTelefono').value = perfil.Telefono || '';
-					document.getElementById('perfilTrabajadorUbicacion').value = perfil.Ubicacion || '';
-					if (perfil.Foto_Perfil) setPhoto(api + '/usuarios/' + encodeURIComponent(session.usuario.id) + '/foto-perfil?v=' + Date.now(), perfil.Nombre || session.usuario.nombre);
-					else setPhoto('', perfil.Nombre || session.usuario.nombre);
-					profileLoaded = true;
-				} catch (error) {
-					showFeedback(error instanceof Error ? error.message : 'No se pudo cargar tu perfil.', true);
-				}
-			}
-
-			if (!form) return;
-			window.cargarPerfilTrabajador = loadProfile;
-			var query = new URLSearchParams(window.location.search);
-			if (query.get('section') === 'perfil') loadProfile();
-
-			photoInput.addEventListener('change', function () {
-				var file = photoInput.files && photoInput.files[0];
-				if (!file) return;
-				if (!['image/jpeg', 'image/png'].includes(file.type)) {
-					photoInput.value = '';
-					showFeedback('La foto debe ser JPG o PNG.', true);
-					return;
-				}
-				if (photoPreviewUrl) URL.revokeObjectURL(photoPreviewUrl);
-				photoPreviewUrl = URL.createObjectURL(file);
-				setPhoto(photoPreviewUrl, document.getElementById('perfilTrabajadorNombre').value);
-				feedback.hidden = true;
-			});
-
-			form.addEventListener('submit', async function (event) {
-				event.preventDefault();
-				var session = getSession();
-				if (!session) { showFeedback('Inicia sesión como trabajador para guardar los cambios.', true); return; }
-				var button = document.getElementById('guardarPerfilTrabajador');
-				button.disabled = true;
-				feedback.hidden = true;
-				try {
-					var nombre = document.getElementById('perfilTrabajadorNombre').value.trim();
-					var response = await fetch(api + '/usuarios/' + encodeURIComponent(session.usuario.id), {
-						method: 'PUT',
-						headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + session.token },
-						body: JSON.stringify({
-							nombre: nombre,
-							telefono: document.getElementById('perfilTrabajadorTelefono').value.trim(),
-							ubicacion: document.getElementById('perfilTrabajadorUbicacion').value.trim()
-						})
-					});
-					var result = await readResponse(response);
-					localStorage.setItem('usuario', JSON.stringify({ ...session.usuario, nombre: nombre }));
-					updatePanelIdentity(nombre);
-					profileLoaded = true;
-					if (photoInput.files && photoInput.files[0]) {
-						var photoData = new FormData();
-						photoData.append('foto_Perfil', photoInput.files[0]);
-						try {
-							var photoResponse = await fetch(api + '/usuarios/' + encodeURIComponent(session.usuario.id) + '/foto-perfil', {
-								method: 'POST', headers: { Authorization: 'Bearer ' + session.token }, body: photoData
-							});
-							await readResponse(photoResponse);
-							photoInput.value = '';
-							if (photoPreviewUrl) { URL.revokeObjectURL(photoPreviewUrl); photoPreviewUrl = null; }
-							var photoUrl = api + '/usuarios/' + encodeURIComponent(session.usuario.id) + '/foto-perfil?v=' + Date.now();
-							setPhoto(photoUrl, nombre);
-							updatePanelIdentity(nombre, photoUrl);
-						} catch (photoError) {
-							showFeedback('Tus datos se guardaron, pero no se pudo actualizar la foto: ' + (photoError instanceof Error ? photoError.message : 'inténtalo de nuevo.'), true);
-							return;
-						}
-					}
-					showFeedback(result.mensaje || 'Perfil actualizado correctamente.', false);
-				} catch (error) {
-					showFeedback(error instanceof Error ? error.message : 'No se pudo guardar el perfil.', true);
-				} finally {
-					button.disabled = false;
-				}
-			});
-		})();
-	</script>
-	<style>
-		.service-editor-modal{max-width:680px!important;max-height:min(90vh,860px)!important}.service-editor-modal #formEditarServicio{display:flex;flex-direction:column;min-height:0;flex:1}.service-editor-modal .modal-body{min-height:0;padding:22px 28px;overscroll-behavior:contain}.service-editor-modal .form-group{margin-bottom:16px}.service-editor-modal .form-group>label{display:block;margin-bottom:7px;font-weight:600}.service-editor-modal .schedule-heading{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}.service-editor-modal .schedule-heading label{margin:0!important;font-size:15px}.schedule-heading small,.schedule-help,.availability-247-option small{display:block;color:var(--text-secondary,#64748b);font-size:12px;font-weight:400}.availability-247-option{display:flex!important;align-items:center;gap:12px;padding:13px 15px;border:1px solid #cfe0ff;border-radius:12px;background:linear-gradient(120deg,#f4f8ff,#fff);cursor:pointer}.availability-247-option input{width:18px;height:18px;accent-color:#2563eb}.availability-247-option span{display:grid;gap:3px}.availability-247-option strong{color:var(--text,#172033);font-size:14px}.availability-247-message{margin:10px 0 0;padding:12px 14px;border:1px solid #b9e7ce;border-radius:10px;background:#effbf4;color:#187343;font-size:13px}.availability-247-message[hidden],.weekly-schedule-editor[hidden]{display:none!important}.weekly-schedule-editor{display:grid;gap:0;margin-top:12px;overflow:hidden;border:1px solid var(--border,#dce4ef);border-radius:12px;background:var(--bg-card,#fff)}.weekly-schedule-header,.weekly-schedule-row{display:grid;grid-template-columns:minmax(150px,1.2fr) minmax(140px,1fr) minmax(140px,1fr);gap:14px;align-items:center;padding:9px 16px}.weekly-schedule-header{background:var(--bg-body,#f5f7fb);color:var(--text-secondary,#64748b);font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.04em}.weekly-schedule-row+.weekly-schedule-row{border-top:1px solid var(--border,#e5eaf1)}.weekly-schedule-day{display:flex;gap:10px;align-items:center;font-weight:500}.weekly-schedule-day input{width:17px;height:17px;accent-color:#2563eb}.weekly-schedule-row input[type="time"]{min-width:0;width:100%;min-height:38px;padding:6px 10px;border:1px solid #dce4ef;border-radius:8px;background:var(--bg-card,#fff);color:var(--text,#172033);font:inherit}.weekly-schedule-row input:disabled{opacity:.7}.schedule-help{margin-top:8px}.service-editor-modal .modal-footer{flex:0 0 auto;padding:14px 28px}.service-editor-modal .modal-header{padding:20px 28px 12px}.service-editor-modal .btn{min-height:42px}@media(max-width:600px){.service-editor-modal{max-height:94vh!important}.service-editor-modal .modal-body{padding:18px 16px}.service-editor-modal .modal-header{padding:16px 16px 10px}.service-editor-modal .modal-footer{padding:12px 16px}.weekly-schedule-header,.weekly-schedule-row{grid-template-columns:minmax(95px,1fr) minmax(96px,1fr) minmax(96px,1fr);gap:7px;padding:9px 8px}.weekly-schedule-day{gap:6px;font-size:12px}.weekly-schedule-row input[type="time"]{padding:5px;font-size:12px}}
-		.weekly-time-field{display:grid;gap:4px;color:var(--text-secondary,#64748b);font-size:10px}.weekly-time-field span{font-weight:600}
-		@media(max-width:600px){.weekly-schedule-header{display:none}.weekly-schedule-row{grid-template-columns:1fr 1fr;gap:10px;padding:12px}.weekly-schedule-day{grid-column:1/-1;gap:8px;font-size:13px}.weekly-time-field input[type="time"]{padding:6px;font-size:13px}}
-		.worker-profile-heading { align-items: flex-end; margin-bottom: 22px; }
-		.worker-profile-heading p { margin: 6px 0 0; color: var(--text-secondary); font-size: 14px; }
-		.worker-profile-card { max-width: 920px; padding: 0; overflow: hidden; }
-		.worker-profile-photo-panel { display: flex; align-items: center; gap: 20px; padding: 26px 30px; border-bottom: 1px solid var(--border); background: linear-gradient(115deg, var(--bg-card), var(--primary-soft)); }
-		.worker-profile-photo { width: 96px; height: 96px; flex: 0 0 96px; overflow: hidden; display: grid; place-items: center; border: 4px solid var(--bg-card); border-radius: 50%; background: var(--primary); color: #fff; font-size: 34px; font-weight: 800; box-shadow: 0 4px 16px rgba(37,99,235,.18); }
-		.worker-profile-photo img { width: 100%; height: 100%; object-fit: cover; }
-		.worker-profile-photo-copy { display: grid; justify-items: start; gap: 6px; }
-		.worker-profile-photo-copy strong { color: var(--text); font-size: 16px; }
-		.worker-profile-photo-copy span, .worker-profile-hint { color: var(--text-muted); font-size: 12px; }
-		.worker-photo-button { display: inline-flex; align-items: center; margin-top: 4px; cursor: pointer; }
-		.worker-profile-form { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px 22px; padding: 28px 30px 30px; }
-		.worker-profile-form .form-group { min-width: 0; margin-bottom: 16px; }
-		.worker-profile-form .form-control { width: 100%; }
-		.worker-profile-form .form-control:disabled { color: var(--text-secondary); background: var(--bg-body); cursor: not-allowed; }
-		.worker-profile-hint { display: block; margin-top: 6px; }
-		.worker-profile-actions { grid-column: 1 / -1; display: flex; justify-content: flex-end; padding-top: 8px; border-top: 1px solid var(--border); }
-		.worker-profile-actions .btn { min-height: 44px; padding-inline: 22px; }
-		.worker-profile-message { max-width: 920px; margin: 18px 0; padding: 13px 16px; border: 1px solid var(--success); border-radius: 12px; background: var(--success-soft); color: var(--success); font-size: 14px; }
-		.worker-profile-message[hidden] { display: none !important; }
-		.worker-profile-message.is-error { border-color: var(--danger); background: var(--danger-soft); color: var(--danger); }
-		@media (max-width: 768px) {
-			.worker-profile-heading { align-items: flex-start; }
-			.worker-profile-card { max-width: none; }
-			.worker-profile-photo-panel { padding: 22px; }
-			.worker-profile-form { padding: 22px; gap: 0 16px; }
-		}
-		@media (max-width: 560px) {
-			.worker-profile-form { grid-template-columns: minmax(0, 1fr); padding: 20px; }
-			.worker-profile-actions { grid-column: 1; }
-			.worker-profile-actions .btn { width: 100%; }
-			.worker-profile-photo-panel { gap: 15px; padding: 20px; }
-			.worker-profile-photo { width: 76px; height: 76px; flex-basis: 76px; font-size: 28px; }
-		}
-	</style>
-	<style is:global>
-		.service-editor-modal .service-fields-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 18px}
-		.service-editor-modal .service-fields-grid .form-group:nth-child(3){grid-column:1/-1}
-		.service-editor-modal .weekly-schedule-header,.service-editor-modal .weekly-schedule-row{display:grid;grid-template-columns:minmax(150px,1.2fr) minmax(140px,1fr) minmax(140px,1fr);gap:14px;align-items:center;padding:9px 16px}
-		.service-editor-modal .weekly-schedule-header{background:var(--bg-body,#f5f7fb);color:var(--text-secondary,#64748b);font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.04em}
-		.service-editor-modal .weekly-schedule-row+.weekly-schedule-row{border-top:1px solid var(--border,#e5eaf1)}
-		.service-editor-modal .weekly-schedule-day{display:flex;gap:10px;align-items:center;font-weight:500}
-		.service-editor-modal .weekly-schedule-day input{width:17px;height:17px;accent-color:#2563eb}
-		.service-editor-modal .weekly-time-field{display:grid;gap:4px;color:var(--text-secondary,#64748b);font-size:10px}
-		.service-editor-modal .weekly-time-field span{font-weight:600}
-		.service-editor-modal .weekly-schedule-row input[type="time"]{min-width:0;width:100%;min-height:38px;padding:6px 10px;border:1px solid #dce4ef;border-radius:8px;background:var(--bg-card,#fff);color:var(--text,#172033);font:inherit}
-		.service-editor-modal .weekly-schedule-row input:disabled{opacity:.7}
-		@media(max-width:600px){.service-editor-modal .service-fields-grid{grid-template-columns:minmax(0,1fr)}.service-editor-modal .service-fields-grid .form-group:nth-child(3){grid-column:auto}.service-editor-modal .weekly-schedule-header{display:none}.service-editor-modal .weekly-schedule-row{grid-template-columns:1fr 1fr;gap:10px;padding:12px}.service-editor-modal .weekly-schedule-day{grid-column:1/-1;gap:8px;font-size:13px}.service-editor-modal .weekly-time-field input[type="time"]{padding:6px;font-size:13px}}
-	</style>
+            <div id="galeriaModalGrid" class="t-gallery-grid"></div>
+          </div>
+          <div class="h-modal-foot">
+            <a id="galeriaLinkPagina" href="/trabajador/fotos/" class="h-btn h-btn-ghost h-btn-sm" style="margin-right:auto;">Abrir página completa</a>
+            <button type="button" class="h-btn h-btn-secondary" id="cerrarGaleriaFooter">Cerrar</button>
+          </div>
+        </div>
+      </div>
+    </Fragment>
+  </TrabajadorShell>
 </Layout>
+
+<style is:global>
+  .t-section {
+    display: none;
+    flex-direction: column;
+    gap: 22px;
+  }
+  .t-section.active {
+    display: flex;
+  }
+  .t-hero-card {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 16px;
+    padding: clamp(20px, 2.4vw, 28px);
+    border: 1px solid var(--h-primary-border);
+    border-radius: var(--h-radius-xl);
+    background: linear-gradient(135deg, var(--h-surface) 0%, var(--h-primary-soft) 100%);
+    box-shadow: var(--h-shadow-sm);
+  }
+  .t-dash-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 18px;
+  }
+  @media (max-width: 960px) {
+    .t-dash-grid { grid-template-columns: 1fr; }
+  }
+  .t-pipeline-row {
+    display: grid;
+    grid-template-columns: 135px 1fr 36px;
+    align-items: center;
+    gap: 12px;
+    font-size: 13px;
+    color: var(--h-text-2);
+  }
+  .t-pipeline-bar {
+    height: 8px;
+    border-radius: 999px;
+    background: var(--h-surface-3);
+    overflow: hidden;
+  }
+  .t-pipeline-bar > span {
+    display: block;
+    height: 100%;
+    border-radius: inherit;
+    transition: width 280ms var(--ease-out);
+  }
+
+  .t-services-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 16px;
+  }
+  @media (max-width: 1120px) { .t-services-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (max-width: 640px) { .t-services-grid { grid-template-columns: 1fr; } }
+
+  .t-service-card {
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    border: 1px solid var(--h-border);
+    border-radius: var(--h-radius-lg);
+    background: var(--h-surface);
+    transition: border-color 180ms ease, box-shadow 180ms ease, transform 180ms var(--ease-out);
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .t-service-card:hover {
+      border-color: var(--h-primary-border);
+      box-shadow: var(--h-shadow-md);
+      transform: translateY(-2px);
+    }
+  }
+  .t-service-cover {
+    position: relative;
+    height: 140px;
+    background: linear-gradient(135deg, var(--h-primary-soft), var(--h-surface-2));
+    display: grid;
+    place-items: center;
+    overflow: hidden;
+  }
+  .t-service-cover img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .t-service-cover-badge {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    z-index: 2;
+  }
+  .t-service-body {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 16px;
+    min-width: 0;
+  }
+  .t-service-title {
+    margin: 0;
+    font-size: 15.5px;
+    font-weight: 750;
+    color: var(--h-text);
+  }
+  .t-service-desc {
+    margin: 0;
+    font-size: 13px;
+    line-height: 1.5;
+    color: var(--h-text-3);
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+  .t-service-foot {
+    margin-top: auto;
+    padding-top: 12px;
+    border-top: 1px solid var(--h-border-light);
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .t-solicitud-card {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 14px;
+    padding: 16px 18px;
+    border: 1px solid var(--h-border);
+    border-radius: var(--h-radius-md);
+    background: var(--h-surface-2);
+  }
+  .t-solicitud-main {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    flex: 1 1 280px;
+    min-width: 0;
+  }
+  .t-solicitud-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 14px;
+    margin-top: 6px;
+    font-size: 12.5px;
+    color: var(--h-text-3);
+  }
+
+  /* Modal Studio: Crear / Editar Servicio */
+  .t-service-modal {
+    width: min(100%, 960px);
+  }
+  .t-service-modal-head {
+    background: linear-gradient(180deg, color-mix(in srgb, var(--h-accent-soft) 35%, var(--h-surface)) 0%, var(--h-surface) 100%);
+  }
+  .t-modal-icon-badge {
+    display: grid;
+    place-items: center;
+    width: 38px;
+    height: 38px;
+    flex-shrink: 0;
+    border-radius: 10px;
+    border: 1px solid var(--h-accent-border);
+    background: var(--h-accent-soft);
+    color: var(--h-accent-bright);
+  }
+  .t-service-modal-body {
+    padding: 20px;
+    background: var(--h-surface-panel);
+  }
+  .t-modal-studio-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.38fr) minmax(260px, 0.84fr);
+    gap: 20px;
+    align-items: start;
+  }
+  .t-studio-form {
+    display: grid;
+    gap: 16px;
+    min-width: 0;
+  }
+  .t-studio-section {
+    display: grid;
+    gap: 14px;
+    padding: 16px 18px;
+    border: 1px solid var(--h-border);
+    border-radius: var(--h-radius-lg);
+    background: var(--h-surface);
+    min-width: 0;
+  }
+  .t-section-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px 12px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid var(--h-border-light);
+  }
+  .t-section-title {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 13.5px;
+    font-weight: 600;
+    color: var(--h-text);
+  }
+  .t-section-title svg { color: var(--h-accent-bright); flex-shrink: 0; }
+  .t-section-meta {
+    font-size: 11px;
+    font-weight: 500;
+    color: var(--h-text-muted);
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+  }
+
+  .t-service-fields-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px;
+    min-width: 0;
+  }
+
+  .t-currency-input {
+    position: relative;
+    display: flex;
+    align-items: center;
+    min-width: 0;
+  }
+  .t-currency-prefix {
+    position: absolute;
+    left: 12px;
+    font-size: 13.5px;
+    font-weight: 600;
+    color: var(--h-text-3);
+    pointer-events: none;
+  }
+  .t-currency-input .h-input {
+    padding-left: 26px;
+    padding-right: 48px;
+  }
+  .t-currency-suffix {
+    position: absolute;
+    right: 8px;
+    padding: 2px 6px;
+    border-radius: 6px;
+    background: var(--h-surface-3);
+    color: var(--h-text-3);
+    font-size: 10.5px;
+    font-weight: 600;
+    pointer-events: none;
+  }
+
+  .t-quick-pills {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .t-mini-pill {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 28px;
+    padding: 4px 10px;
+    border: 1px solid var(--h-border);
+    border-radius: 8px;
+    background: var(--h-surface-2);
+    color: var(--h-text-3);
+    font-family: inherit;
+    font-size: 11.5px;
+    font-weight: 500;
+    cursor: pointer;
+    touch-action: manipulation;
+    user-select: none;
+    -webkit-user-select: none;
+    transition: background-color 150ms ease, border-color 150ms ease, color 150ms ease, transform 120ms var(--ease-out);
+  }
+  .t-mini-pill:active { transform: scale(0.97); }
+  .t-mini-pill.active {
+    background: var(--h-accent-soft);
+    border-color: var(--h-accent-border);
+    color: var(--h-accent-bright);
+    font-weight: 600;
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .t-mini-pill:hover:not(.active) {
+      border-color: var(--h-border-strong);
+      background: var(--h-surface-3);
+      color: var(--h-text);
+    }
+  }
+
+  /* Switch 24/7 */
+  .t-247-toggle {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 12px 14px;
+    border: 1px solid var(--h-border);
+    border-radius: 12px;
+    background: var(--h-surface-2);
+    cursor: pointer;
+    touch-action: manipulation;
+    user-select: none;
+    -webkit-user-select: none;
+    transition: border-color 160ms ease, background-color 160ms ease, transform 120ms var(--ease-out);
+  }
+  .t-247-toggle:active { transform: scale(0.99); }
+  .t-247-toggle:has(input:checked) {
+    border-color: var(--h-accent-border);
+    background: var(--h-accent-soft);
+  }
+  .t-247-toggle:has(input:focus-visible) {
+    outline: 2px solid var(--h-accent-bright);
+    outline-offset: 2px;
+  }
+  .t-247-copy {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    min-width: 0;
+  }
+  .t-247-icon {
+    display: grid;
+    place-items: center;
+    width: 32px;
+    height: 32px;
+    flex-shrink: 0;
+    border-radius: 9px;
+    background: var(--h-surface);
+    border: 1px solid var(--h-border);
+    color: var(--h-accent-bright);
+  }
+  .t-247-toggle strong { display: block; font-size: 13px; font-weight: 600; color: var(--h-text); }
+  .t-247-toggle small { display: block; font-size: 11.5px; color: var(--h-text-3); }
+
+  .t-switch-ui {
+    position: relative;
+    width: 42px;
+    height: 24px;
+    flex-shrink: 0;
+    border-radius: 999px;
+    background: var(--h-surface-3);
+    border: 1px solid var(--h-border-strong);
+    transition: background-color 180ms var(--ease-out), border-color 180ms var(--ease-out);
+  }
+  .t-switch-knob {
+    position: absolute;
+    top: 2px;
+    left: 2px;
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    background: #ffffff;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.28);
+    transition: transform 200ms var(--ease-out);
+  }
+  .t-247-toggle input:checked ~ .t-switch-ui {
+    background: var(--h-accent);
+    border-color: var(--h-accent);
+  }
+  .t-247-toggle input:checked ~ .t-switch-ui .t-switch-knob {
+    transform: translateX(18px);
+  }
+
+  .t-247-banner {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    padding: 10px 12px;
+    border: 1px solid var(--h-success-border);
+    border-radius: 10px;
+    background: var(--h-success-soft);
+    color: var(--h-success-text);
+    font-size: 12.5px;
+    font-weight: 500;
+  }
+
+  /* Selector de días tipo Pill Bar */
+  .t-day-pills-wrap {
+    display: grid;
+    gap: 10px;
+  }
+  .t-day-pills-bar {
+    display: grid;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    gap: 6px;
+  }
+  .t-day-pill {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-height: 40px;
+    padding: 6px 4px;
+    border: 1px solid var(--h-border);
+    border-radius: 10px;
+    background: var(--h-surface-2);
+    color: var(--h-text-3);
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    touch-action: manipulation;
+    user-select: none;
+    -webkit-user-select: none;
+    transition: background-color 150ms ease, border-color 150ms ease, color 150ms ease, transform 120ms var(--ease-out);
+  }
+  .t-day-pill:active { transform: scale(0.95); }
+  .t-day-pill::after {
+    content: "";
+    width: 4px;
+    height: 4px;
+    margin-top: 3px;
+    border-radius: 50%;
+    background: transparent;
+    transition: background-color 150ms ease;
+  }
+  .t-day-pill.is-active {
+    background: var(--h-accent-soft);
+    border-color: var(--h-accent-border);
+    color: var(--h-accent-bright);
+  }
+  .t-day-pill.is-active::after {
+    background: var(--h-accent);
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .t-day-pill:hover:not(.is-active) {
+      border-color: var(--h-border-strong);
+      background: var(--h-surface-3);
+      color: var(--h-text);
+    }
+  }
+
+  .t-schedule-toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px;
+    padding-top: 2px;
+  }
+  .t-copy-hours-btn {
+    border: none;
+    background: transparent;
+    padding: 2px 4px;
+    color: var(--h-accent-bright);
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    touch-action: manipulation;
+    transition: opacity 150ms ease, transform 120ms var(--ease-out);
+  }
+  .t-copy-hours-btn:active { transform: scale(0.97); }
+  @media (hover: hover) and (pointer: fine) {
+    .t-copy-hours-btn:hover { opacity: 0.8; text-decoration: underline; }
+  }
+
+  .t-schedule-empty {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 13px 14px;
+    border: 1px dashed var(--h-border-strong);
+    border-radius: 10px;
+    background: var(--h-surface-2);
+    color: var(--h-text-3);
+    font-size: 12.5px;
+  }
+  .t-schedule-empty svg { color: var(--h-text-muted); flex-shrink: 0; }
+
+  .t-weekly-grid {
+    display: grid;
+    gap: 7px;
+  }
+  .t-day-card {
+    display: grid;
+    grid-template-columns: minmax(108px, 1.1fr) minmax(0, 1fr) auto minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 11px;
+    border: 1px solid var(--h-accent-border);
+    border-radius: 10px;
+    background: var(--h-surface-2);
+    transition: border-color 150ms ease, background-color 150ms ease;
+  }
+  .t-day-card:not(.is-active) {
+    display: none;
+  }
+  .t-day-card.has-error {
+    border-color: var(--h-danger-border);
+    background: var(--h-danger-soft);
+  }
+  .t-day-check {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--h-text);
+    cursor: pointer;
+    min-width: 0;
+  }
+  .t-day-check input { width: 16px; height: 16px; accent-color: var(--h-accent); flex-shrink: 0; }
+  .t-day-sep {
+    font-size: 12px;
+    color: var(--h-text-muted);
+    text-align: center;
+  }
+  .t-day-hours-badge {
+    padding: 2px 7px;
+    border-radius: 6px;
+    background: var(--h-surface);
+    border: 1px solid var(--h-border);
+    color: var(--h-text-3);
+    font-size: 11px;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+
+  /* Columna Derecha: Vista Previa en Vivo */
+  .t-studio-preview-col {
+    min-width: 0;
+  }
+  .t-preview-sticky {
+    position: sticky;
+    top: 0;
+    display: grid;
+    gap: 12px;
+  }
+  .t-preview-label-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .t-live-indicator {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--h-success-text);
+  }
+  .t-live-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--h-success);
+  }
+  .t-preview-card {
+    border: 1px solid var(--h-border);
+    border-radius: var(--h-radius-lg);
+    background: var(--h-surface);
+    overflow: hidden;
+    box-shadow: var(--h-shadow-sm);
+  }
+  .t-preview-cover {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 8px;
+    min-height: 76px;
+    padding: 12px;
+    background: linear-gradient(135deg, var(--h-accent-soft) 0%, color-mix(in srgb, var(--h-info-soft) 70%, var(--h-surface-2)) 100%);
+    border-bottom: 1px solid var(--h-border-light);
+  }
+  .t-preview-body {
+    display: grid;
+    gap: 10px;
+    padding: 14px;
+    min-width: 0;
+  }
+  .t-preview-title {
+    margin: 0;
+    font-size: 14.5px;
+    font-weight: 600;
+    line-height: 1.3;
+    color: var(--h-text);
+    overflow-wrap: anywhere;
+  }
+  .t-preview-title.is-placeholder { color: var(--h-text-muted); font-weight: 500; }
+  .t-preview-worker {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+  }
+  .t-preview-desc {
+    margin: 0;
+    font-size: 12.5px;
+    line-height: 1.5;
+    color: var(--h-text-3);
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    overflow-wrap: anywhere;
+  }
+  .t-preview-schedule-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 10px;
+    border: 1px solid var(--h-border-light);
+    border-radius: 8px;
+    background: var(--h-surface-2);
+    color: var(--h-text-2);
+    font-size: 11.5px;
+    font-weight: 500;
+    min-width: 0;
+  }
+  .t-preview-schedule-pill span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .t-preview-foot {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding-top: 10px;
+    border-top: 1px solid var(--h-border-light);
+  }
+  .t-preview-cta-mock {
+    padding: 6px 12px;
+    border-radius: 8px;
+    background: var(--h-accent);
+    color: #ffffff;
+    font-size: 11.5px;
+    font-weight: 600;
+    opacity: 0.9;
+  }
+
+  .t-quality-card {
+    display: grid;
+    gap: 10px;
+    padding: 14px;
+    border: 1px solid var(--h-border);
+    border-radius: var(--h-radius-md);
+    background: var(--h-surface);
+  }
+  .t-quality-bar {
+    height: 6px;
+    border-radius: 999px;
+    background: var(--h-surface-3);
+    overflow: hidden;
+  }
+  .t-quality-bar > span {
+    display: block;
+    width: 100%;
+    height: 100%;
+    border-radius: inherit;
+    background: var(--h-accent);
+    transform-origin: left center;
+    transition: transform 240ms var(--ease-out), background-color 200ms ease;
+  }
+  .t-quality-list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    display: grid;
+    gap: 7px;
+  }
+  .t-quality-list li {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 12px;
+    color: var(--h-text-3);
+    transition: color 160ms ease;
+  }
+  .t-qc-dot {
+    width: 14px;
+    height: 14px;
+    flex-shrink: 0;
+    border-radius: 50%;
+    border: 1.5px solid var(--h-border-strong);
+    background: transparent;
+    position: relative;
+    transition: background-color 180ms var(--ease-out), border-color 180ms var(--ease-out);
+  }
+  .t-quality-list li.is-done {
+    color: var(--h-text);
+    font-weight: 500;
+  }
+  .t-quality-list li.is-done .t-qc-dot {
+    border-color: var(--h-success);
+    background: var(--h-success);
+  }
+  .t-quality-list li.is-done .t-qc-dot::after {
+    content: "";
+    position: absolute;
+    left: 4px;
+    top: 1.5px;
+    width: 3px;
+    height: 6px;
+    border: solid #ffffff;
+    border-width: 0 1.8px 1.8px 0;
+    transform: rotate(45deg);
+  }
+
+  .t-service-modal-foot {
+    justify-content: space-between;
+    flex-wrap: wrap;
+  }
+  .t-form-status {
+    font-size: 12px;
+    color: var(--h-text-3);
+  }
+  .t-form-status.is-error { color: var(--h-danger-text); font-weight: 500; }
+  .t-form-status.is-ready { color: var(--h-success-text); font-weight: 500; }
+
+  @media (max-width: 860px) {
+    .t-modal-studio-grid { grid-template-columns: 1fr; }
+    .t-preview-sticky { position: static; }
+  }
+  @media (max-width: 600px) {
+    .t-service-fields-grid { grid-template-columns: 1fr; }
+    .t-hide-xs { display: none; }
+    .t-service-modal-body { padding: 14px; }
+    .t-studio-section { padding: 14px; }
+    .t-day-card {
+      grid-template-columns: 1fr auto 1fr;
+    }
+    .t-day-check { grid-column: 1 / -1; }
+    .t-day-hours-badge { display: none; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .t-mini-pill, .t-day-pill, .t-247-toggle, .t-switch-knob, .t-quality-bar > span {
+      transition-duration: 100ms !important;
+      transform: none !important;
+    }
+  }
+
+  .t-gallery-upload {
+    padding: 14px;
+    border: 1.5px dashed var(--h-border-strong);
+    border-radius: var(--h-radius-md);
+    background: var(--h-surface-2);
+  }
+  .t-gallery-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px;
+  }
+  @media (max-width: 640px) { .t-gallery-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  .t-gallery-item {
+    display: grid;
+    gap: 8px;
+    padding: 8px;
+    border: 1px solid var(--h-border);
+    border-radius: 12px;
+    background: var(--h-surface-2);
+  }
+  .t-gallery-item img {
+    width: 100%;
+    height: 140px;
+    object-fit: cover;
+    border-radius: 8px;
+  }
+
+  .t-ratings-layout {
+    display: grid;
+    grid-template-columns: minmax(260px, 340px) minmax(0, 1fr);
+    align-items: start;
+    gap: 20px;
+  }
+  @media (max-width: 900px) { .t-ratings-layout { grid-template-columns: 1fr; } }
+
+  .t-profile-banner {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+    padding: 24px;
+    border-bottom: 1px solid var(--h-border-light);
+    background: linear-gradient(135deg, var(--h-surface) 0%, var(--h-primary-soft) 100%);
+  }
+  @media (max-width: 560px) { .t-profile-banner { flex-direction: column; align-items: flex-start; } }
+  .t-profile-form {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px 20px;
+    padding: 24px;
+  }
+  @media (max-width: 600px) { .t-profile-form { grid-template-columns: 1fr; } }
+  .t-profile-msg {
+    margin: 16px 24px 0;
+    padding: 12px 14px;
+    border: 1px solid var(--h-success-border);
+    border-radius: 10px;
+    background: var(--h-success-soft);
+    color: var(--h-success-text);
+    font-size: 13.5px;
+  }
+  .t-profile-msg.is-error {
+    border-color: var(--h-danger-border);
+    background: var(--h-danger-soft);
+    color: var(--h-danger-text);
+  }
+</style>
+
+<script is:inline>
+  (() => {
+    const api = "http://127.0.0.1:8000/api";
+    const leerArreglo = (d) => Array.isArray(d) ? d : Array.isArray(d?.value) ? d.value : [];
+    const norm = (s) => String(s || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").trim();
+
+    const titles = {
+      dashboard: ["Dashboard", "Resumen de actividad, métricas y solicitudes recientes."],
+      servicios: ["Mis servicios", "Administra precios, horarios y galería de trabajos."],
+      solicitudes: ["Solicitudes entrantes", "Gestiona reservas y actualiza su progreso."],
+      calificaciones: ["Calificaciones", "Revisa la opinión y puntuación de tus clientes."],
+      perfil: ["Mi perfil", "Actualiza tus datos de contacto y foto profesional."]
+    };
+
+    window.showSection = function (name) {
+      document.querySelectorAll(".t-section").forEach((s) => s.classList.remove("active"));
+      document.querySelectorAll("[data-nav-section]").forEach((b) => b.classList.remove("active"));
+      document.getElementById("section-" + name)?.classList.add("active");
+      document.getElementById("nav-" + name)?.classList.add("active");
+      const meta = titles[name] || [name, ""];
+      const titleEl = document.getElementById("hilfeTopbarTitle");
+      const subEl = document.getElementById("hilfeTopbarSubtitle");
+      if (titleEl) titleEl.textContent = meta[0];
+      if (subEl) subEl.textContent = meta[1];
+      if (name === "perfil" && typeof window.cargarPerfilTrabajador === "function") {
+        window.cargarPerfilTrabajador();
+      }
+    };
+
+    document.querySelectorAll("[data-nav-section]").forEach((btn) => {
+      btn.addEventListener("click", () => window.showSection(btn.dataset.navSection));
+    });
+    document.getElementById("nav-agregar-servicio")?.addEventListener("click", () => window.abrirAgregarServicio?.());
+    document.getElementById("topbarAgregarServicio")?.addEventListener("click", () => window.abrirAgregarServicio?.());
+    document.getElementById("dashAgregarServicio")?.addEventListener("click", () => window.abrirAgregarServicio?.());
+    document.getElementById("dashIrSolicitudes")?.addEventListener("click", () => window.showSection("solicitudes"));
+
+    const estadoInfo = {
+      pendiente: { clase: "h-badge-warning", label: "Pendiente" },
+      aceptado: { clase: "h-badge-primary", label: "Aceptado" },
+      en_proceso: { clase: "h-badge-info", label: "En proceso" },
+      rumbo_a_ubicacion: { clase: "h-badge-info", label: "Rumbo a ubicación" },
+      trabajo_realizado: { clase: "h-badge-success", label: "Trabajo realizado" },
+      finalizado: { clase: "h-badge-success", label: "Finalizado" },
+      rechazado: { clase: "h-badge-danger", label: "Rechazado" },
+      cancelada: { clase: "h-badge-danger", label: "Cancelada" }
+    };
+    const transiciones = {
+      aceptado: "en_proceso",
+      en_proceso: "rumbo_a_ubicacion",
+      rumbo_a_ubicacion: "trabajo_realizado",
+      trabajo_realizado: "finalizado"
+    };
+
+    let solicitudesCache = [];
+    let filtroEstadoSolicitudes = "todos";
+
+    window.filtrarSolicitudes = function (estado, btn) {
+      filtroEstadoSolicitudes = estado;
+      document.querySelectorAll(".filtro-btn").forEach((b) => b.classList.remove("active"));
+      if (btn) btn.classList.add("active");
+      renderSolicitudesLista();
+    };
+
+    async function actualizarEstadoSolicitud(id, estado) {
+      try {
+        const res = await fetch(`${api}/solicitudes/${encodeURIComponent(id)}/estado`, {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ Estado_Solicitudes: estado })
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) throw new Error(data.mensaje || "No fue posible actualizar la solicitud.");
+        window.hilfeToast?.(data.mensaje || "Estado de solicitud actualizado.", "success");
+        await cargarSolicitudesTrabajador(true);
+      } catch (err) {
+        window.hilfeToast?.(err instanceof Error ? err.message : "No fue posible actualizar la solicitud.", "error");
+      }
+    }
+
+    function crearAccionesSolicitud(solicitud) {
+      const wrap = document.createElement("div");
+      wrap.style.cssText = "display:flex;align-items:center;gap:6px;flex-wrap:wrap;";
+      const id = solicitud.Id_Solicitud;
+      const estado = String(solicitud.Estado_Solicitudes || "pendiente").toLowerCase();
+
+      if (estado === "pendiente") {
+        const okBtn = document.createElement("button");
+        okBtn.type = "button";
+        okBtn.className = "h-btn h-btn-success h-btn-sm";
+        okBtn.textContent = "Aceptar";
+        okBtn.addEventListener("click", () => actualizarEstadoSolicitud(id, "aceptado"));
+
+        const noBtn = document.createElement("button");
+        noBtn.type = "button";
+        noBtn.className = "h-btn h-btn-outline-danger h-btn-sm";
+        noBtn.textContent = "Rechazar";
+        noBtn.addEventListener("click", async () => {
+          const ok = window.hilfeConfirm
+            ? await window.hilfeConfirm({ title: "Rechazar solicitud", message: `¿Deseas rechazar la solicitud de ${solicitud.Nombre_Cliente || "este cliente"}?`, confirmText: "Rechazar", variant: "danger" })
+            : window.confirm("¿Deseas rechazar esta solicitud?");
+          if (ok) actualizarEstadoSolicitud(id, "rechazado");
+        });
+        wrap.append(okBtn, noBtn);
+      } else if (transiciones[estado]) {
+        const labels = {
+          aceptado: "Marcar en proceso",
+          en_proceso: "Rumbo a ubicación",
+          rumbo_a_ubicacion: "Trabajo realizado",
+          trabajo_realizado: "Finalizar servicio"
+        };
+        const nextBtn = document.createElement("button");
+        nextBtn.type = "button";
+        nextBtn.className = `h-btn ${estado === "rumbo_a_ubicacion" ? "h-btn-success" : "h-btn-primary"} h-btn-sm`;
+        nextBtn.textContent = labels[estado];
+        nextBtn.addEventListener("click", () => actualizarEstadoSolicitud(id, transiciones[estado]));
+        wrap.appendChild(nextBtn);
+      }
+      return wrap;
+    }
+
+    function fechaBonita(fecha) {
+      if (!fecha) return "—";
+      const d = new Date(fecha);
+      return Number.isNaN(d.getTime()) ? String(fecha).slice(0, 10) : d.toLocaleDateString("es-CO");
+    }
+
+    function renderSolicitudesLista() {
+      const lista = document.getElementById("lista-solicitudes");
+      if (!lista) return;
+      const query = norm(document.getElementById("buscarSolicitudesTrabajador")?.value);
+      const filtradas = solicitudesCache.filter((s) => {
+        const est = String(s.Estado_Solicitudes || "pendiente").toLowerCase();
+        if (filtroEstadoSolicitudes !== "todos" && est !== filtroEstadoSolicitudes) return false;
+        if (query && !norm(`${s.Nombre_Cliente} ${s.Titulo_Servicio} ${s.Direccion}`).includes(query)) return false;
+        return true;
+      });
+
+      lista.replaceChildren();
+      if (!filtradas.length) {
+        lista.innerHTML = `<div class="h-empty" style="padding:36px 16px;"><h3>No hay solicitudes en esta vista</h3><p>Cuando recibas nuevas solicitudes o cambies el filtro aparecerán aquí.</p></div>`;
+        return;
+      }
+
+      filtradas.forEach((sol) => {
+        const estado = String(sol.Estado_Solicitudes || "pendiente").toLowerCase();
+        const info = estadoInfo[estado] || { clase: "h-badge-neutral", label: estado };
+        const nombreCliente = sol.Nombre_Cliente || "Cliente";
+
+        const card = document.createElement("article");
+        card.className = "t-solicitud-card";
+
+        const main = document.createElement("div");
+        main.className = "t-solicitud-main";
+
+        const av = document.createElement("div");
+        av.className = "h-avatar";
+        av.textContent = nombreCliente.charAt(0).toUpperCase();
+
+        const copy = document.createElement("div");
+        copy.style.minWidth = "0";
+        copy.innerHTML = `
+          <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+            <strong style="font-size:15px;color:var(--h-text);">${nombreCliente}</strong>
+            <span class="h-badge ${info.clase}">${info.label}</span>
+          </div>
+          <div style="font-size:13.5px;font-weight:600;color:var(--h-primary);margin-top:2px;">${sol.Titulo_Servicio || "Servicio"}</div>
+          <div class="t-solicitud-meta h-tabular">
+            <span>📅 ${fechaBonita(sol.Fecha_Servicio)} · ${String(sol.Hora_Servicio || "").slice(0, 5) || "—"}</span>
+            ${sol.Direccion ? `<span>📍 ${sol.Direccion}</span>` : ""}
+            ${sol.Telefono ? `<span>📞 ${sol.Telefono}</span>` : ""}
+          </div>
+          ${sol.Descripcion_Solicitud ? `<p style="margin:6px 0 0;font-size:13px;color:var(--h-text-2);">${sol.Descripcion_Solicitud}</p>` : ""}
+        `;
+
+        main.append(av, copy);
+        const actions = crearAccionesSolicitud(sol);
+        card.append(main, actions);
+        lista.appendChild(card);
+      });
+    }
+
+    function renderDashboardRecientes() {
+      const box = document.getElementById("dashRecentSolicitudes");
+      if (!box) return;
+      box.replaceChildren();
+      const recientes = solicitudesCache.slice(0, 3);
+      if (!recientes.length) {
+        box.innerHTML = `<p style="margin:0;color:var(--h-text-3);font-size:13.5px;padding:12px 0;">Aún no has recibido solicitudes. Asegúrate de tener servicios con disponibilidad publicada.</p>`;
+        return;
+      }
+      recientes.forEach((sol) => {
+        const est = String(sol.Estado_Solicitudes || "pendiente").toLowerCase();
+        const info = estadoInfo[est] || { clase: "h-badge-neutral", label: est };
+        const row = document.createElement("div");
+        row.style.cssText = "display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px;border:1px solid var(--h-border-light);border-radius:12px;background:var(--h-surface-2);";
+        row.innerHTML = `
+          <div style="min-width:0;">
+            <strong style="display:block;font-size:13.5px;color:var(--h-text);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${sol.Nombre_Cliente || "Cliente"} · ${sol.Titulo_Servicio || "Servicio"}</strong>
+            <span class="h-tabular" style="font-size:12px;color:var(--h-text-3);">${fechaBonita(sol.Fecha_Servicio)} · ${String(sol.Hora_Servicio || "").slice(0, 5)}</span>
+          </div>
+          <span class="h-badge ${info.clase}">${info.label}</span>
+        `;
+        box.appendChild(row);
+      });
+    }
+
+    async function cargarSolicitudesTrabajador(silencioso) {
+      let usuario;
+      try { usuario = JSON.parse(localStorage.getItem("usuario") || "null"); } catch { usuario = null; }
+      if (!usuario || Number(usuario.rol) !== 2 || !usuario.id) return;
+
+      try {
+        const res = await fetch(`${api}/solicitudes?trabajador=${encodeURIComponent(usuario.id)}`);
+        const datos = await res.json().catch(() => ({}));
+        if (!res.ok) throw new Error(datos.mensaje || "No se pudieron cargar las solicitudes.");
+        solicitudesCache = leerArreglo(datos).sort((a, b) => Number(b.Id_Solicitud || 0) - Number(a.Id_Solicitud || 0));
+
+        const skel = document.getElementById("solicitudesTrabajadorSkeleton");
+        if (skel) skel.hidden = true;
+
+        const c = { pendiente: 0, aceptado: 0, en_proceso: 0, rumbo_a_ubicacion: 0, trabajo_realizado: 0, finalizado: 0 };
+        solicitudesCache.forEach((s) => {
+          const est = String(s.Estado_Solicitudes || "pendiente").toLowerCase();
+          if (est in c) c[est]++;
+        });
+
+        const total = solicitudesCache.length;
+        const pct = (v) => total ? `${Math.round((v / total) * 100)}%` : "0%";
+
+        document.getElementById("totalSolicitudesTrabajador").textContent = String(total);
+        document.getElementById("totalPendientesTrabajador").textContent = String(c.pendiente);
+        document.getElementById("filtroTodosTrabajador").textContent = String(total);
+        document.getElementById("filtroPendientesTrabajador").textContent = String(c.pendiente);
+        document.getElementById("filtroAceptadosTrabajador").textContent = String(c.aceptado);
+        document.getElementById("filtroProcesoTrabajador").textContent = String(c.en_proceso);
+        document.getElementById("filtroRumboTrabajador").textContent = String(c.rumbo_a_ubicacion);
+        document.getElementById("filtroRealizadoTrabajador").textContent = String(c.trabajo_realizado);
+        document.getElementById("filtroFinalizadosTrabajador").textContent = String(c.finalizado);
+
+        document.getElementById("conteoAceptadasTrabajador").textContent = String(c.aceptado);
+        document.getElementById("conteoProcesoTrabajador").textContent = String(c.en_proceso);
+        document.getElementById("conteoRumboTrabajador").textContent = String(c.rumbo_a_ubicacion);
+        document.getElementById("conteoRealizadoTrabajador").textContent = String(c.trabajo_realizado);
+        document.getElementById("conteoFinalizadoTrabajador").textContent = String(c.finalizado);
+
+        document.getElementById("barAceptadas").style.width = pct(c.aceptado);
+        document.getElementById("barProceso").style.width = pct(c.en_proceso);
+        document.getElementById("barRumbo").style.width = pct(c.rumbo_a_ubicacion);
+        document.getElementById("barRealizado").style.width = pct(c.trabajo_realizado);
+        document.getElementById("barFinalizado").style.width = pct(c.finalizado);
+
+        const campana = document.getElementById("campanaSolicitudesPendientes");
+        if (campana) { campana.textContent = c.pendiente > 99 ? "99+" : String(c.pendiente); campana.hidden = c.pendiente === 0; }
+        const dashBadge = document.getElementById("dashBadgePendientes");
+        if (dashBadge) { dashBadge.textContent = String(c.pendiente); dashBadge.hidden = c.pendiente === 0; }
+
+        renderDashboardRecientes();
+        renderSolicitudesLista();
+      } catch (err) {
+        document.getElementById("solicitudesTrabajadorSkeleton").hidden = true;
+        if (!silencioso) window.hilfeToast?.(err instanceof Error ? err.message : "No se pudieron cargar las solicitudes.", "error");
+      }
+    }
+
+    document.getElementById("buscarSolicitudesTrabajador")?.addEventListener("input", renderSolicitudesLista);
+
+    // ==================== CALIFICACIONES REALES ====================
+    async function cargarCalificacionesTrabajador() {
+      let usuario;
+      try { usuario = JSON.parse(localStorage.getItem("usuario") || "null"); } catch { usuario = null; }
+      if (!usuario?.id) return;
+      const listEl = document.getElementById("listaCalificacionesTrabajador");
+      try {
+        const res = await fetch(`${api}/calificaciones/trabajador/${encodeURIComponent(usuario.id)}`);
+        const data = res.ok ? leerArreglo(await res.json()) : [];
+        const total = data.length;
+        const prom = total ? data.reduce((acc, c) => acc + (Number(c.Puntaje) || 0), 0) / total : 0;
+
+        document.getElementById("promedioCalificacionesTop").textContent = prom.toFixed(1);
+        document.getElementById("califPromedioValor").textContent = prom.toFixed(1);
+        const llenas = Math.round(prom);
+        document.getElementById("califEstrellasGrandes").textContent = "★".repeat(llenas) + "☆".repeat(5 - llenas);
+        document.getElementById("califTotalTexto").textContent = `${total} ${total === 1 ? "reseña recibida" : "reseñas recibidas"}`;
+
+        const dist = document.getElementById("califDistribucion");
+        if (dist) {
+          dist.replaceChildren();
+          for (let star = 5; star >= 1; star--) {
+            const count = data.filter((c) => Math.round(Number(c.Puntaje)) === star).length;
+            const width = total ? Math.round((count / total) * 100) : 0;
+            const row = document.createElement("div");
+            row.style.cssText = "display:grid;grid-template-columns:34px 1fr 28px;align-items:center;gap:8px;font-size:12px;color:var(--h-text-3);";
+            row.innerHTML = `<span class="h-tabular">${star} ★</span><div class="t-pipeline-bar"><span style="width:${width}%;background:var(--h-star);"></span></div><span class="h-tabular" style="text-align:right;">${count}</span>`;
+            dist.appendChild(row);
+          }
+        }
+
+        if (!listEl) return;
+        listEl.replaceChildren();
+        if (!total) {
+          listEl.innerHTML = `<div class="h-empty" style="padding:30px 12px;"><h3>Sin calificaciones aún</h3><p>Cuando completes servicios, las reseñas de tus clientes aparecerán aquí.</p></div>`;
+          return;
+        }
+        data.forEach((c) => {
+          const item = document.createElement("article");
+          item.style.cssText = "padding:14px 16px;border:1px solid var(--h-border);border-left:3px solid var(--h-star);border-radius:12px;background:var(--h-surface-2);";
+          const p = Math.max(1, Math.min(5, Math.round(Number(c.Puntaje) || 0)));
+          const fecha = c.Fecha_Calificacion ? new Date(c.Fecha_Calificacion).toLocaleDateString("es-CO") : "";
+          item.innerHTML = `
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+              <span style="color:var(--h-star);font-size:15px;">${"★".repeat(p)}${"☆".repeat(5 - p)}</span>
+              <span class="h-tabular" style="font-size:12px;color:var(--h-text-muted);">${fecha}</span>
+            </div>
+            <p style="margin:8px 0 0;font-size:13.5px;color:var(--h-text-2);line-height:1.5;">${c.Comentario ? `"${c.Comentario}"` : "Sin comentario adicional."}</p>
+          `;
+          listEl.appendChild(item);
+        });
+      } catch {
+        if (listEl) listEl.innerHTML = `<p style="color:var(--h-text-3);">No se pudieron cargar las calificaciones.</p>`;
+      }
+    }
+
+    // ==================== GESTIÓN DE SERVICIOS, HORARIOS Y GALERÍA ====================
+    (function conectarServiciosTrabajador() {
+      const grid = document.getElementById("gridServiciosTrabajador");
+      const skeleton = document.getElementById("serviciosTrabajadorSkeleton");
+      const empty = document.getElementById("serviciosEmptyState");
+      const modal = document.getElementById("modalEditarServicio");
+      const formulario = document.getElementById("formEditarServicio");
+      const diasSemana = ["Lunes", "Martes", "Miércoles", "Jueves", "Viernes", "Sábado", "Domingo"];
+
+      let categorias = [];
+      let serviciosLista = [];
+      let horariosPorServicio = {};
+      let modoCreacion = false;
+      let horariosGuardadosAntes247 = null;
+
+      const diasCortos = { Lunes: "Lun", Martes: "Mar", Miércoles: "Mié", Jueves: "Jue", Viernes: "Vie", Sábado: "Sáb", Domingo: "Dom" };
+      const formatoCOP = new Intl.NumberFormat("es-CO");
+
+      function calcularHoras(ini, fin) {
+        if (!ini || !fin || ini >= fin) return null;
+        const [hi, mi] = ini.split(":").map(Number);
+        const [hf, mf] = fin.split(":").map(Number);
+        const mins = (hf * 60 + mf) - (hi * 60 + mi);
+        if (mins <= 0) return null;
+        const h = mins / 60;
+        return Number.isInteger(h) ? `${h}h` : `${h.toFixed(1)}h`;
+      }
+
+      function syncDayPillsAndScheduleMeta() {
+        const es247 = !!document.getElementById("disponible247")?.checked;
+        const checks = Array.from(document.querySelectorAll("#horariosServicio [data-dia]"));
+        const activos = checks.filter((c) => c.checked);
+
+        document.querySelectorAll("#dayPillsBar [data-pill-dia]").forEach((pill) => {
+          const dia = pill.getAttribute("data-pill-dia");
+          const match = checks.find((c) => c.dataset.dia === dia);
+          const on = es247 || !!match?.checked;
+          pill.classList.toggle("is-active", on);
+          pill.setAttribute("aria-pressed", on ? "true" : "false");
+          pill.disabled = es247;
+        });
+
+        const emptyHint = document.getElementById("scheduleEmptyHint");
+        const toolbar = document.getElementById("scheduleToolbar");
+        const copyBtn = document.getElementById("btnCopiarHorarioATodos");
+        if (emptyHint) emptyHint.hidden = es247 || activos.length > 0;
+        if (toolbar) toolbar.hidden = es247 || activos.length === 0;
+        if (copyBtn) copyBtn.hidden = activos.length < 2;
+
+        let invalidHours = false;
+        let totalHours = 0;
+        checks.forEach((chk) => {
+          const dia = chk.dataset.dia;
+          const card = chk.closest(".t-day-card");
+          const ini = document.querySelector(`[data-inicio="${dia}"]`)?.value;
+          const fin = document.querySelector(`[data-fin="${dia}"]`)?.value;
+          const durEl = card?.querySelector(".t-day-hours-badge");
+          if (chk.checked && !es247) {
+            const dur = calcularHoras(ini, fin);
+            if (!dur) {
+              invalidHours = true;
+              card?.classList.add("has-error");
+              if (durEl) durEl.textContent = "Revisar";
+            } else {
+              card?.classList.remove("has-error");
+              if (durEl) durEl.textContent = dur;
+              const [hi, mi] = ini.split(":").map(Number);
+              const [hf, mf] = fin.split(":").map(Number);
+              totalHours += ((hf * 60 + mf) - (hi * 60 + mi)) / 60;
+            }
+          } else {
+            card?.classList.remove("has-error");
+          }
+        });
+
+        const badge = document.getElementById("scheduleSummaryBadge");
+        if (badge) {
+          if (es247) {
+            badge.className = "h-badge h-badge-success h-tabular";
+            badge.textContent = "24/7 activo";
+          } else if (invalidHours) {
+            badge.className = "h-badge h-badge-danger h-tabular";
+            badge.textContent = "Horario inválido";
+          } else if (activos.length) {
+            const hrs = Number.isInteger(totalHours) ? totalHours : totalHours.toFixed(1);
+            badge.className = "h-badge h-badge-primary h-tabular";
+            badge.textContent = `${activos.length} ${activos.length === 1 ? "día" : "días"} · ${hrs}h/sem`;
+          } else {
+            badge.className = "h-badge h-badge-neutral h-tabular";
+            badge.textContent = "Sin horarios";
+          }
+        }
+        return { es247, activos, invalidHours };
+      }
+
+      function actualizarStudioPreview() {
+        const tituloEl = document.getElementById("editarTitulo");
+        const catEl = document.getElementById("editarCategoria");
+        const descEl = document.getElementById("editarDescripcion");
+        const precioEl = document.getElementById("editarPrecio");
+        const tipoEl = document.getElementById("editarTipoServicio");
+
+        const titulo = tituloEl?.value.trim() || "";
+        const desc = descEl?.value.trim() || "";
+        const precioNum = Number(precioEl?.value);
+        const tipo = tipoEl?.value.trim() || "";
+        const catNombre = catEl?.selectedOptions?.[0]?.textContent?.trim() || "Categoría";
+
+        const titCounter = document.getElementById("tituloCounter");
+        if (titCounter) titCounter.textContent = `${tituloEl?.value.length || 0} / 80`;
+        const descCounter = document.getElementById("descCounter");
+        if (descCounter) descCounter.textContent = `${descEl?.value.length || 0} / 400`;
+        const precioLive = document.getElementById("precioLiveText");
+        const precioValido = precioEl?.value !== "" && Number.isFinite(precioNum) && precioNum >= 0;
+        if (precioLive) precioLive.textContent = precioValido ? `$ ${formatoCOP.format(precioNum)} COP` : "$ 0 COP";
+
+        // Quick pills active state sync
+        document.querySelectorAll("#priceQuickChips [data-price]").forEach((btn) => {
+          btn.classList.toggle("active", precioValido && Number(btn.getAttribute("data-price")) === precioNum);
+        });
+        document.querySelectorAll("#tipoServicioChips [data-tipo]").forEach((btn) => {
+          btn.classList.toggle("active", tipo.toLowerCase() === (btn.getAttribute("data-tipo") || "").toLowerCase());
+        });
+
+        // Preview Card
+        const prevCat = document.getElementById("prevCategoria");
+        if (prevCat) prevCat.textContent = catNombre;
+        const prevTipo = document.getElementById("prevTipo");
+        if (prevTipo) {
+          prevTipo.textContent = tipo;
+          prevTipo.hidden = !tipo;
+        }
+        const prevTit = document.getElementById("prevTitulo");
+        if (prevTit) {
+          prevTit.textContent = titulo || "El título de tu servicio aparecerá aquí";
+          prevTit.classList.toggle("is-placeholder", !titulo);
+        }
+        const prevDesc = document.getElementById("prevDesc");
+        if (prevDesc) {
+          prevDesc.textContent = desc || "Agrega una descripción clara para destacar qué incluye tu servicio y generar mayor confianza.";
+        }
+        const prevPrecio = document.getElementById("prevPrecio");
+        if (prevPrecio) prevPrecio.textContent = `$ ${formatoCOP.format(precioValido ? precioNum : 0)}`;
+
+        const { es247, activos, invalidHours } = syncDayPillsAndScheduleMeta();
+        const prevSchedSpan = document.querySelector("#prevSchedule span");
+        if (prevSchedSpan) {
+          if (es247) {
+            prevSchedSpan.textContent = "Disponible 24/7";
+          } else if (activos.length) {
+            const lista = activos.map((c) => diasCortos[c.dataset.dia] || c.dataset.dia).join(", ");
+            prevSchedSpan.textContent = lista;
+          } else {
+            prevSchedSpan.textContent = "Sin horarios definidos";
+          }
+        }
+
+        // Quality checklist
+        const checks = [
+          { id: "qcTitulo", ok: titulo.length >= 6 },
+          { id: "qcPrecio", ok: precioValido && precioNum > 0 },
+          { id: "qcDesc", ok: desc.length >= 20 },
+          { id: "qcHorario", ok: (es247 || activos.length > 0) && !invalidHours },
+        ];
+        let doneCount = 0;
+        checks.forEach(({ id, ok }) => {
+          if (ok) doneCount++;
+          document.getElementById(id)?.classList.toggle("is-done", ok);
+        });
+        const pct = Math.round((doneCount / checks.length) * 100);
+        const pctEl = document.getElementById("qualityPct");
+        const barFill = document.getElementById("qualityBarFill");
+        const readyBadge = document.getElementById("serviceReadyBadge");
+        const formStatus = document.getElementById("serviceFormStatus");
+
+        if (pctEl) pctEl.textContent = `${pct}%`;
+        if (barFill) {
+          barFill.style.transform = `scaleX(${pct / 100})`;
+          barFill.style.backgroundColor = pct === 100 ? "var(--h-success)" : "var(--h-accent)";
+        }
+        if (readyBadge) {
+          readyBadge.textContent = pct === 100 ? "Listo para publicar" : `${doneCount}/4 listos`;
+          readyBadge.className = `h-badge h-tabular ${pct === 100 ? "h-badge-success" : "h-badge-neutral"}`;
+        }
+        if (formStatus) {
+          if (invalidHours) {
+            formStatus.textContent = "Hay horarios donde la hora de inicio debe ser menor a la de fin.";
+            formStatus.className = "t-form-status is-error";
+          } else if (titulo && precioValido && (es247 || activos.length > 0)) {
+            formStatus.textContent = "Todo listo para guardar tu servicio.";
+            formStatus.className = "t-form-status is-ready";
+          } else {
+            formStatus.textContent = "Completa los campos requeridos para publicar.";
+            formStatus.className = "t-form-status";
+          }
+        }
+      }
+
+      function pintarEditorHorarios(horarios) {
+        const contenedor = document.getElementById("horariosServicio");
+        contenedor.replaceChildren();
+        const porDia = {};
+        (horarios || []).forEach((h) => { porDia[h.Dia_Semana] = h; });
+        const disponible247 = diasSemana.every((dia) => {
+          const h = porDia[dia];
+          return h && String(h.Hora_Inicio).slice(0, 5) === "00:00" && String(h.Hora_Fin) === "23:59:59";
+        }) && Object.keys(porDia).length === diasSemana.length;
+
+        const opcion247 = document.getElementById("disponible247");
+        opcion247.checked = disponible247;
+        document.getElementById("mensaje247").hidden = !disponible247;
+        contenedor.hidden = disponible247;
+
+        diasSemana.forEach((dia) => {
+          const existente = porDia[dia];
+          const card = document.createElement("div");
+          card.className = `t-day-card ${existente ? "is-active" : ""}`;
+
+          const label = document.createElement("label");
+          label.className = "t-day-check";
+          const check = document.createElement("input");
+          check.type = "checkbox";
+          check.dataset.dia = dia;
+          check.checked = !!existente;
+          check.addEventListener("change", () => {
+            card.classList.toggle("is-active", check.checked);
+            actualizarStudioPreview();
+          });
+          label.append(check, document.createTextNode(dia));
+
+          const inicio = document.createElement("input");
+          inicio.type = "time";
+          inicio.className = "h-input";
+          inicio.style.minHeight = "36px";
+          inicio.dataset.inicio = dia;
+          inicio.value = existente ? String(existente.Hora_Inicio).slice(0, 5) : "08:00";
+          inicio.setAttribute("aria-label", `Inicio ${dia}`);
+          inicio.addEventListener("change", actualizarStudioPreview);
+
+          const sep = document.createElement("span");
+          sep.className = "t-day-sep";
+          sep.setAttribute("aria-hidden", "true");
+          sep.textContent = "→";
+
+          const fin = document.createElement("input");
+          fin.type = "time";
+          fin.className = "h-input";
+          fin.style.minHeight = "36px";
+          fin.dataset.fin = dia;
+          fin.value = existente ? String(existente.Hora_Fin).slice(0, 5) : "17:00";
+          fin.setAttribute("aria-label", `Fin ${dia}`);
+          fin.addEventListener("change", actualizarStudioPreview);
+
+          const durBadge = document.createElement("span");
+          durBadge.className = "t-day-hours-badge";
+          durBadge.textContent = "9h";
+
+          if (disponible247) {
+            check.checked = true;
+            inicio.value = "00:00";
+            fin.value = "23:59";
+            check.disabled = true;
+            inicio.disabled = true;
+            fin.disabled = true;
+          }
+          card.append(label, inicio, sep, fin, durBadge);
+          contenedor.appendChild(card);
+        });
+        actualizarStudioPreview();
+      }
+
+      function leerHorariosEditor(ignorarModo247) {
+        if (!ignorarModo247 && document.getElementById("disponible247").checked) {
+          return diasSemana.map((dia) => ({ Dia_Semana: dia, Hora_Inicio: "00:00", Hora_Fin: "23:59:59" }));
+        }
+        return Array.from(document.querySelectorAll("#horariosServicio [data-dia]:checked")).map((check) => {
+          const dia = check.dataset.dia;
+          return {
+            Dia_Semana: dia,
+            Hora_Inicio: document.querySelector(`[data-inicio="${dia}"]`).value,
+            Hora_Fin: document.querySelector(`[data-fin="${dia}"]`).value,
+          };
+        });
+      }
+
+      document.getElementById("dayPillsBar")?.addEventListener("click", (e) => {
+        if (document.getElementById("disponible247")?.checked) return;
+        const pill = e.target instanceof Element ? e.target.closest("[data-pill-dia]") : null;
+        if (!pill) return;
+        const dia = pill.getAttribute("data-pill-dia");
+        const chk = document.querySelector(`#horariosServicio [data-dia="${dia}"]`);
+        if (!chk) return;
+        chk.checked = !chk.checked;
+        chk.closest(".t-day-card")?.classList.toggle("is-active", chk.checked);
+        actualizarStudioPreview();
+      });
+
+      document.getElementById("btnCopiarHorarioATodos")?.addEventListener("click", () => {
+        const activos = Array.from(document.querySelectorAll("#horariosServicio [data-dia]:checked"));
+        if (activos.length < 2) return;
+        const primerDia = activos[0].dataset.dia;
+        const iniRef = document.querySelector(`[data-inicio="${primerDia}"]`)?.value;
+        const finRef = document.querySelector(`[data-fin="${primerDia}"]`)?.value;
+        if (!iniRef || !finRef) return;
+        activos.slice(1).forEach((chk) => {
+          const d = chk.dataset.dia;
+          const iEl = document.querySelector(`[data-inicio="${d}"]`);
+          const fEl = document.querySelector(`[data-fin="${d}"]`);
+          if (iEl) iEl.value = iniRef;
+          if (fEl) fEl.value = finRef;
+        });
+        actualizarStudioPreview();
+        window.hilfeToast?.(`Horario ${iniRef}–${finRef} aplicado a los ${activos.length} días activos.`, "info");
+      });
+
+      document.getElementById("priceQuickChips")?.addEventListener("click", (e) => {
+        const btn = e.target instanceof Element ? e.target.closest("[data-price]") : null;
+        if (!btn) return;
+        const precioInput = document.getElementById("editarPrecio");
+        if (precioInput) precioInput.value = btn.getAttribute("data-price") || "";
+        actualizarStudioPreview();
+      });
+
+      document.getElementById("tipoServicioChips")?.addEventListener("click", (e) => {
+        const btn = e.target instanceof Element ? e.target.closest("[data-tipo]") : null;
+        if (!btn) return;
+        const tipoInput = document.getElementById("editarTipoServicio");
+        if (tipoInput) tipoInput.value = btn.getAttribute("data-tipo") || "";
+        actualizarStudioPreview();
+      });
+
+      ["editarTitulo", "editarCategoria", "editarDescripcion", "editarPrecio", "editarTipoServicio"].forEach((id) => {
+        const el = document.getElementById(id);
+        el?.addEventListener("input", actualizarStudioPreview);
+        el?.addEventListener("change", actualizarStudioPreview);
+      });
+
+      document.getElementById("disponible247").addEventListener("change", (ev) => {
+        if (ev.target.checked) {
+          horariosGuardadosAntes247 = leerHorariosEditor(true);
+          pintarEditorHorarios(diasSemana.map((dia) => ({ Dia_Semana: dia, Hora_Inicio: "00:00", Hora_Fin: "23:59:59" })));
+        } else {
+          pintarEditorHorarios(horariosGuardadosAntes247 || []);
+          horariosGuardadosAntes247 = null;
+        }
+      });
+
+      document.getElementById("schedulePresets")?.addEventListener("click", (e) => {
+        const btn = e.target instanceof Element ? e.target.closest("[data-preset]") : null;
+        if (!btn) return;
+        const preset = btn.dataset.preset;
+        document.getElementById("disponible247").checked = false;
+        if (preset === "lv") {
+          pintarEditorHorarios(["Lunes", "Martes", "Miércoles", "Jueves", "Viernes"].map((d) => ({ Dia_Semana: d, Hora_Inicio: "08:00", Hora_Fin: "17:00" })));
+        } else if (preset === "fds") {
+          pintarEditorHorarios(["Sábado", "Domingo"].map((d) => ({ Dia_Semana: d, Hora_Inicio: "09:00", Hora_Fin: "16:00" })));
+        } else if (preset === "todos") {
+          pintarEditorHorarios(diasSemana.map((d) => ({ Dia_Semana: d, Hora_Inicio: "08:00", Hora_Fin: "17:00" })));
+        } else {
+          pintarEditorHorarios([]);
+        }
+      });
+
+      async function leerRespuesta(respuesta) {
+        const datos = await respuesta.json().catch(() => ({}));
+        if (!respuesta.ok) throw new Error(datos.mensaje || datos.error || "No fue posible completar la operación.");
+        return datos;
+      }
+
+      async function guardarHorarios(servicioId, trabajadorId) {
+        const horarios = leerHorariosEditor();
+        if (horarios.some((h) => !h.Hora_Inicio || !h.Hora_Fin || h.Hora_Inicio >= h.Hora_Fin)) {
+          throw new Error("Revisa los horarios: la hora de inicio debe ser anterior a la hora de fin.");
+        }
+        await leerRespuesta(await fetch(`${api}/disponibilidad/servicio/${encodeURIComponent(servicioId)}`, {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ Id_Trabajador: Number(trabajadorId), horarios })
+        }));
+        horariosPorServicio[String(servicioId)] = horarios;
+      }
+
+      function abrirModalServicio(servicio) {
+        modoCreacion = !servicio;
+        horariosGuardadosAntes247 = null;
+        document.getElementById("tituloModalServicio").textContent = modoCreacion ? "Agregar servicio" : "Editar servicio";
+        document.getElementById("subtituloModalServicio").textContent = modoCreacion
+          ? "Define detalles, tarifa y horarios visibles para tus clientes."
+          : "Actualiza la información y disponibilidad de este servicio.";
+        document.getElementById("guardarEditarServicio").textContent = modoCreacion ? "Publicar servicio" : "Guardar cambios";
+        document.getElementById("editarServicioId").value = servicio ? servicio.Id_Servicio : "";
+        document.getElementById("editarTitulo").value = servicio ? (servicio.Titulo || "") : "";
+        document.getElementById("editarDescripcion").value = servicio ? (servicio.Descripcion || "") : "";
+        document.getElementById("editarPrecio").value = servicio ? (Number(servicio.Precio) || 0) : "";
+        document.getElementById("editarTipoServicio").value = servicio ? (servicio.TipoServicio || "") : "";
+
+        try {
+          const u = JSON.parse(localStorage.getItem("usuario") || "null");
+          const wName = String(u?.nombre || "Profesional Hilf'e").trim();
+          const prevNameEl = document.getElementById("prevWorkerName");
+          const prevAvEl = document.getElementById("prevWorkerAvatar");
+          if (prevNameEl) prevNameEl.textContent = wName;
+          if (prevAvEl) prevAvEl.textContent = (wName.charAt(0) || "P").toUpperCase();
+        } catch {}
+
+        const selector = document.getElementById("editarCategoria");
+        selector.replaceChildren();
+        categorias.forEach((c) => {
+          const opt = document.createElement("option");
+          opt.value = c.Id_Categoria;
+          opt.textContent = c.Nombre_Categoria;
+          selector.appendChild(opt);
+        });
+        if (servicio) selector.value = String(servicio.Id_Categoria);
+
+        pintarEditorHorarios(servicio ? (horariosPorServicio[String(servicio.Id_Servicio)] || []) : []);
+        modal.hidden = false;
+        requestAnimationFrame(() => modal.classList.add("open"));
+        document.getElementById("editarTitulo")?.focus();
+      }
+
+      window.abrirAgregarServicio = () => {
+        if (!categorias.length) {
+          window.hilfeToast?.("Espera a que carguen las categorías y vuelve a intentarlo.", "info");
+          return;
+        }
+        window.showSection("servicios");
+        abrirModalServicio(null);
+      };
+
+      const cerrarModalServicio = () => {
+        modal.classList.remove("open");
+        window.setTimeout(() => { modal.hidden = true; }, 220);
+      };
+      document.getElementById("cerrarEditarServicio")?.addEventListener("click", cerrarModalServicio);
+      document.getElementById("cancelarEditarServicio")?.addEventListener("click", cerrarModalServicio);
+      modal?.addEventListener("click", (e) => { if (e.target === modal) cerrarModalServicio(); });
+
+      // Galería integrada en Modal
+      const modalGaleria = document.getElementById("modalGaleriaServicio");
+      const galeriaInput = document.getElementById("galeriaArchivoInput");
+      const galeriaSubirBtn = document.getElementById("galeriaSubirBtn");
+      const galeriaArchivoNombre = document.getElementById("galeriaArchivoNombre");
+      let galeriaServicioActual = null;
+
+      async function cargarFotosModal(servicioId) {
+        const galGrid = document.getElementById("galeriaModalGrid");
+        if (!galGrid) return;
+        galGrid.innerHTML = '<div class="h-skeleton" style="height:140px;"></div><div class="h-skeleton" style="height:140px;"></div>';
+        try {
+          const fotos = await leerRespuesta(await fetch(`${api}/imagenes-trabajos?servicio=${encodeURIComponent(servicioId)}`));
+          galGrid.replaceChildren();
+          if (!Array.isArray(fotos) || !fotos.length) {
+            galGrid.innerHTML = `<div style="grid-column:1/-1;text-align:center;padding:28px 16px;color:var(--h-text-3);">Este servicio aún no tiene fotos. Sube tu primera foto arriba.</div>`;
+            return;
+          }
+          fotos.forEach((imgObj) => {
+            const item = document.createElement("div");
+            item.className = "t-gallery-item";
+            const img = document.createElement("img");
+            img.src = `${api}/imagenes-trabajos/${encodeURIComponent(imgObj.Id_Imagen)}/archivo`;
+            img.alt = "Foto del trabajo";
+            img.onerror = () => { img.style.display = "none"; };
+
+            const del = document.createElement("button");
+            del.type = "button";
+            del.className = "h-btn h-btn-outline-danger h-btn-sm";
+            del.textContent = "Eliminar";
+            del.addEventListener("click", async () => {
+              const ok = window.hilfeConfirm
+                ? await window.hilfeConfirm({ title: "Eliminar foto", message: "¿Deseas eliminar esta foto de tu galería?", confirmText: "Eliminar", variant: "danger" })
+                : window.confirm("¿Eliminar esta foto?");
+              if (!ok) return;
+              del.disabled = true;
+              try {
+                await leerRespuesta(await fetch(`${api}/imagenes-trabajos/${encodeURIComponent(imgObj.Id_Imagen)}`, { method: "DELETE" }));
+                window.hilfeToast?.("Foto eliminada.", "success");
+                cargarFotosModal(servicioId);
+                renderServicios();
+              } catch (err) {
+                window.hilfeToast?.(err instanceof Error ? err.message : "No se pudo eliminar la foto.", "error");
+                del.disabled = false;
+              }
+            });
+            item.append(img, del);
+            galGrid.appendChild(item);
+          });
+        } catch {
+          galGrid.innerHTML = `<p style="grid-column:1/-1;color:var(--h-danger);">No se pudieron cargar las fotos.</p>`;
+        }
+      }
+
+      function abrirGaleriaModal(servicio) {
+        galeriaServicioActual = servicio;
+        document.getElementById("galeriaModalTitulo").textContent = `Fotos: ${servicio.Titulo || "Servicio"}`;
+        document.getElementById("galeriaModalSubtitulo").textContent = "Muestra resultados reales de tus trabajos para generar más confianza.";
+        document.getElementById("galeriaLinkPagina").href = `/trabajador/fotos/?servicioId=${encodeURIComponent(servicio.Id_Servicio)}`;
+        galeriaInput.value = "";
+        galeriaSubirBtn.disabled = true;
+        galeriaArchivoNombre.textContent = "JPG, PNG o WEBP · máx. 8 MB";
+        modalGaleria.hidden = false;
+        requestAnimationFrame(() => modalGaleria.classList.add("open"));
+        cargarFotosModal(servicio.Id_Servicio);
+      }
+
+      const cerrarGaleriaModal = () => {
+        modalGaleria.classList.remove("open");
+        window.setTimeout(() => { modalGaleria.hidden = true; }, 220);
+      };
+      document.getElementById("cerrarGaleriaServicio")?.addEventListener("click", cerrarGaleriaModal);
+      document.getElementById("cerrarGaleriaFooter")?.addEventListener("click", cerrarGaleriaModal);
+      modalGaleria?.addEventListener("click", (e) => { if (e.target === modalGaleria) cerrarGaleriaModal(); });
+      document.getElementById("galeriaElegirBtn")?.addEventListener("click", () => galeriaInput?.click());
+      galeriaInput?.addEventListener("change", () => {
+        const f = galeriaInput.files?.[0];
+        if (!f) { galeriaSubirBtn.disabled = true; return; }
+        if (f.size > 8 * 1024 * 1024) {
+          galeriaInput.value = "";
+          galeriaSubirBtn.disabled = true;
+          window.hilfeToast?.("La foto no puede superar 8 MB.", "warning");
+          return;
+        }
+        galeriaArchivoNombre.textContent = f.name;
+        galeriaSubirBtn.disabled = false;
+      });
+
+      document.getElementById("formGaleriaRapida")?.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const f = galeriaInput.files?.[0];
+        if (!f || !galeriaServicioActual) return;
+        const fd = new FormData();
+        fd.append("Id_Servicio", String(galeriaServicioActual.Id_Servicio));
+        fd.append("foto", f);
+        galeriaSubirBtn.disabled = true;
+        galeriaSubirBtn.textContent = "Subiendo...";
+        try {
+          await leerRespuesta(await fetch(`${api}/imagenes-trabajos`, { method: "POST", body: fd }));
+          galeriaInput.value = "";
+          galeriaArchivoNombre.textContent = "Foto subida correctamente.";
+          window.hilfeToast?.("Foto añadida a tu galería.", "success");
+          await cargarFotosModal(galeriaServicioActual.Id_Servicio);
+          renderServicios();
+        } catch (err) {
+          window.hilfeToast?.(err instanceof Error ? err.message : "Error al subir la foto.", "error");
+        } finally {
+          galeriaSubirBtn.textContent = "Subir foto";
+        }
+      });
+
+      function resumenHorarios(horarios) {
+        if (!horarios || !horarios.length) return "Sin horario";
+        if (horarios.length === 7 && horarios.every((h) => String(h.Hora_Inicio).slice(0,5) === "00:00" && String(h.Hora_Fin) === "23:59:59")) {
+          return "Disponible 24/7";
+        }
+        return `${horarios.length} ${horarios.length === 1 ? "día" : "días"} activo${horarios.length === 1 ? "" : "s"}`;
+      }
+
+      async function renderServicios() {
+        if (skeleton) skeleton.hidden = true;
+        const query = norm(document.getElementById("buscarServiciosTrabajador")?.value);
+        const filtrados = serviciosLista.filter((s) => !query || norm(`${s.Titulo} ${s.Nombre_Categoria} ${s.Descripcion}`).includes(query));
+
+        document.getElementById("totalServicios").textContent = String(serviciosLista.length);
+        grid.replaceChildren();
+
+        if (!filtrados.length) {
+          grid.hidden = true;
+          empty.hidden = false;
+          return;
+        }
+        empty.hidden = true;
+        grid.hidden = false;
+
+        filtrados.forEach((s) => {
+          const id = String(s.Id_Servicio);
+          const horarios = horariosPorServicio[id] || [];
+          const disponible = horarios.length > 0;
+
+          const card = document.createElement("article");
+          card.className = "t-service-card";
+
+          const cover = document.createElement("div");
+          cover.className = "t-service-cover";
+          cover.innerHTML = `<svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="var(--h-primary)" stroke-width="1.6"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2"/></svg>`;
+
+          const badge = document.createElement("span");
+          badge.className = `h-badge t-service-cover-badge ${disponible ? "h-badge-success" : "h-badge-neutral"}`;
+          badge.textContent = resumenHorarios(horarios);
+          cover.appendChild(badge);
+
+          // Cargar primera foto real del servicio si existe
+          fetch(`${api}/imagenes-trabajos?servicio=${encodeURIComponent(id)}`)
+            .then((r) => r.ok ? r.json() : [])
+            .then((imgs) => {
+              if (Array.isArray(imgs) && imgs[0]?.Id_Imagen) {
+                const img = document.createElement("img");
+                img.alt = s.Titulo || "Servicio";
+                img.src = `${api}/imagenes-trabajos/${encodeURIComponent(imgs[0].Id_Imagen)}/archivo`;
+                img.onerror = () => img.remove();
+                cover.insertBefore(img, badge);
+              }
+            }).catch(() => {});
+
+          const body = document.createElement("div");
+          body.className = "t-service-body";
+          body.innerHTML = `
+            <span class="h-badge h-badge-primary" style="align-self:flex-start;">${s.Nombre_Categoria || "Categoría"}</span>
+            <h3 class="t-service-title">${s.Titulo || "Servicio"}</h3>
+            <p class="t-service-desc">${s.Descripcion || "Sin descripción publicada."}</p>
+          `;
+
+          const foot = document.createElement("div");
+          foot.className = "t-service-foot";
+          foot.innerHTML = `<div style="display:flex;justify-content:space-between;align-items:center;"><strong class="h-tabular" style="font-size:17px;color:var(--h-text);">$ ${Number(s.Precio || 0).toLocaleString("es-CO")}</strong><span style="font-size:12px;color:var(--h-text-3);">${s.TipoServicio || "Por servicio"}</span></div>`;
+
+          const btns = document.createElement("div");
+          btns.style.cssText = "display:flex;gap:6px;flex-wrap:wrap;";
+
+          const bEdit = document.createElement("button");
+          bEdit.type = "button";
+          bEdit.className = "h-btn h-btn-secondary h-btn-sm";
+          bEdit.textContent = "Editar";
+          bEdit.addEventListener("click", () => abrirModalServicio(s));
+
+          const bFotos = document.createElement("button");
+          bFotos.type = "button";
+          bFotos.className = "h-btn h-btn-secondary h-btn-sm";
+          bFotos.textContent = "Fotos";
+          bFotos.addEventListener("click", () => abrirGaleriaModal(s));
+
+          const bDel = document.createElement("button");
+          bDel.type = "button";
+          bDel.className = "h-btn h-btn-outline-danger h-btn-sm";
+          bDel.textContent = "Eliminar";
+          bDel.addEventListener("click", async () => {
+            const ok = window.hilfeConfirm
+              ? await window.hilfeConfirm({ title: "Eliminar servicio", message: `¿Deseas eliminar "${s.Titulo}"? Esta acción no se puede deshacer.`, confirmText: "Eliminar", variant: "danger" })
+              : window.confirm("¿Eliminar este servicio?");
+            if (!ok) return;
+            try {
+              await leerRespuesta(await fetch(`${api}/servicios/${encodeURIComponent(id)}`, {
+                method: "DELETE",
+                headers: { Authorization: `Bearer ${localStorage.getItem("token") || ""}` }
+              }));
+              window.hilfeToast?.("Servicio eliminado correctamente.", "success");
+              await cargarServicios();
+            } catch (err) {
+              window.hilfeToast?.(err instanceof Error ? err.message : "No se pudo eliminar.", "error");
+            }
+          });
+
+          btns.append(bEdit, bFotos, bDel);
+          foot.appendChild(btns);
+          body.appendChild(foot);
+          card.append(cover, body);
+          grid.appendChild(card);
+        });
+      }
+
+      document.getElementById("buscarServiciosTrabajador")?.addEventListener("input", renderServicios);
+
+      formulario.addEventListener("submit", async (evento) => {
+        evento.preventDefault();
+        const boton = document.getElementById("guardarEditarServicio");
+        const textoOriginal = boton.textContent;
+        boton.disabled = true;
+        boton.textContent = modoCreacion ? "Publicando..." : "Guardando...";
+        try {
+          const usuario = JSON.parse(localStorage.getItem("usuario") || "null");
+          const tituloInput = document.getElementById("editarTitulo");
+          const precioInput = document.getElementById("editarPrecio");
+          const precioStr = String(precioInput?.value ?? "").trim();
+          const body = {
+            Id_Categoria: Number(document.getElementById("editarCategoria").value),
+            Titulo: tituloInput?.value.trim() || "",
+            Descripcion: document.getElementById("editarDescripcion").value.trim() || null,
+            Precio: Number(precioStr),
+            TipoServicio: document.getElementById("editarTipoServicio").value.trim() || null
+          };
+          if (!body.Titulo) {
+            tituloInput?.focus();
+            throw new Error("Escribe un título para tu servicio.");
+          }
+          if (!body.Id_Categoria) {
+            document.getElementById("editarCategoria")?.focus();
+            throw new Error("Selecciona una categoría.");
+          }
+          if (precioStr === "" || !Number.isFinite(body.Precio) || body.Precio < 0) {
+            precioInput?.focus();
+            throw new Error("Ingresa un precio base válido.");
+          }
+          const horariosPrev = leerHorariosEditor();
+          if (horariosPrev.some((h) => !h.Hora_Inicio || !h.Hora_Fin || h.Hora_Inicio >= h.Hora_Fin)) {
+            throw new Error("Revisa los horarios: la hora de inicio debe ser anterior a la hora de fin.");
+          }
+
+          if (modoCreacion) {
+            if (!usuario?.id || Number(usuario.rol) !== 2) throw new Error("Inicia sesión como trabajador para agregar un servicio.");
+            const nuevo = await leerRespuesta(await fetch(`${api}/servicios`, {
+              method: "POST",
+              headers: { "Content-Type": "application/json", Authorization: `Bearer ${localStorage.getItem("token") || ""}` },
+              body: JSON.stringify({ Id_Trabajador: Number(usuario.id), ...body })
+            }));
+            if (!nuevo.Id_Servicio) throw new Error("El servidor no devolvió el identificador del servicio.");
+            await guardarHorarios(nuevo.Id_Servicio, usuario.id);
+            cerrarModalServicio();
+            await cargarServicios();
+            window.hilfeToast?.(nuevo.mensaje || "Servicio agregado correctamente.", "success");
+            return;
+          }
+
+          const id = document.getElementById("editarServicioId").value;
+          await leerRespuesta(await fetch(`${api}/servicios/${encodeURIComponent(id)}`, {
+            method: "PUT",
+            headers: { "Content-Type": "application/json", Authorization: `Bearer ${localStorage.getItem("token") || ""}` },
+            body: JSON.stringify(body)
+          }));
+          await guardarHorarios(id, usuario?.id);
+          cerrarModalServicio();
+          await cargarServicios();
+          window.hilfeToast?.("Servicio actualizado correctamente.", "success");
+        } catch (err) {
+          window.hilfeToast?.(err instanceof Error ? err.message : "No se pudo guardar el servicio.", "error");
+        } finally {
+          boton.disabled = false;
+          boton.textContent = textoOriginal;
+        }
+      });
+
+      async function cargarServicios() {
+        try {
+          const usuario = JSON.parse(localStorage.getItem("usuario") || "null");
+          if (!usuario || Number(usuario.rol) !== 2 || !usuario.id) return;
+          const [servData, dispData, catData] = await Promise.all([
+            fetch(`${api}/servicios`).then(leerRespuesta),
+            fetch(`${api}/disponibilidad`).then(leerRespuesta),
+            fetch(`${api}/categorias`).then(leerRespuesta),
+          ]);
+          serviciosLista = leerArreglo(servData).filter((s) => Number(s.Id_Trabajador) === Number(usuario.id));
+          horariosPorServicio = {};
+          leerArreglo(dispData).forEach((reg) => {
+            (horariosPorServicio[String(reg.Id_Servicio)] ||= []).push(reg);
+          });
+          categorias = leerArreglo(catData);
+          renderServicios();
+        } catch (err) {
+          if (skeleton) skeleton.hidden = true;
+          window.hilfeToast?.(err instanceof Error ? err.message : "Error cargando servicios.", "error");
+        }
+      }
+
+      document.addEventListener("keydown", (e) => {
+        if (e.key === "Escape") {
+          if (!modal.hidden) cerrarModalServicio();
+          if (!modalGaleria.hidden) cerrarGaleriaModal();
+        }
+      });
+
+      cargarServicios();
+    })();
+
+    // ==================== PERFIL TRABAJADOR ====================
+    (function conectarPerfilTrabajador() {
+      const form = document.getElementById("formPerfilTrabajador");
+      const feedback = document.getElementById("perfilTrabajadorMensaje");
+      const photoInput = document.getElementById("perfilFotoArchivo");
+      const photoImage = document.getElementById("perfilFotoImagen");
+      const photoInitial = document.getElementById("perfilFotoInicial");
+      let photoPreviewUrl = null;
+      let profileLoaded = false;
+
+      function getSession() {
+        try {
+          const usuario = JSON.parse(localStorage.getItem("usuario") || "null");
+          const token = localStorage.getItem("token");
+          if (!usuario || Number(usuario.rol) !== 2 || !usuario.id || !token) return null;
+          return { usuario, token };
+        } catch { return null; }
+      }
+
+      function setPhoto(src, name) {
+        photoInitial.textContent = (name || "T").trim().charAt(0).toUpperCase();
+        photoInitial.hidden = false;
+        photoImage.hidden = true;
+        if (src) {
+          photoImage.onload = () => { photoImage.hidden = false; photoInitial.hidden = true; };
+          photoImage.onerror = () => { photoImage.hidden = true; photoInitial.hidden = false; };
+          photoImage.src = src;
+        }
+      }
+
+      function updateIdentity(name, photoUrl) {
+        const welcome = document.getElementById("trabajadorWelcomeName");
+        if (welcome && name) welcome.textContent = name;
+        const nameBtn = document.querySelector(".account-trigger-name");
+        const nameMenu = document.querySelector(".yo-menu-header h4");
+        if (nameBtn && name) nameBtn.textContent = name;
+        if (nameMenu && name) nameMenu.textContent = name;
+        document.querySelectorAll(".yo-avatar-placeholder").forEach((p) => { if (name) p.textContent = name.charAt(0).toUpperCase(); });
+        if (photoUrl) {
+          document.querySelectorAll(".yo-avatar").forEach((av) => {
+            let img = av.querySelector("img");
+            if (!img) { img = document.createElement("img"); av.appendChild(img); }
+            const init = av.querySelector(".yo-avatar-placeholder");
+            img.hidden = true;
+            img.onload = () => { img.hidden = false; if (init) init.hidden = true; };
+            img.onerror = () => { img.hidden = true; if (init) init.hidden = false; };
+            img.src = photoUrl;
+          });
+        }
+      }
+
+      async function loadProfile() {
+        const session = getSession();
+        if (!session) return;
+        updateIdentity(session.usuario.nombre || "Trabajador");
+        if (profileLoaded) return;
+        try {
+          const res = await fetch(`${api}/usuarios/${encodeURIComponent(session.usuario.id)}`, {
+            headers: { Authorization: `Bearer ${session.token}` }
+          });
+          if (!res.ok) return;
+          const perfil = await res.json();
+          const nombreReal = perfil.Nombre || session.usuario.nombre || "";
+          document.getElementById("perfilTrabajadorNombre").value = nombreReal;
+          document.getElementById("perfilTrabajadorCorreo").value = perfil.Correo || session.usuario.correo || "";
+          document.getElementById("perfilTrabajadorTelefono").value = perfil.Telefono || "";
+          document.getElementById("perfilTrabajadorUbicacion").value = perfil.Ubicacion || "";
+          const fotoUrl = perfil.Foto_Perfil ? `${api}/usuarios/${encodeURIComponent(session.usuario.id)}/foto-perfil?v=${Date.now()}` : "";
+          setPhoto(fotoUrl, nombreReal);
+          updateIdentity(nombreReal, fotoUrl);
+          profileLoaded = true;
+        } catch {}
+      }
+
+      window.cargarPerfilTrabajador = loadProfile;
+      loadProfile();
+
+      photoInput?.addEventListener("change", () => {
+        const file = photoInput.files?.[0];
+        if (!file) return;
+        if (!["image/jpeg", "image/png"].includes(file.type)) {
+          photoInput.value = "";
+          window.hilfeToast?.("La foto debe ser JPG o PNG.", "warning");
+          return;
+        }
+        if (photoPreviewUrl) URL.revokeObjectURL(photoPreviewUrl);
+        photoPreviewUrl = URL.createObjectURL(file);
+        setPhoto(photoPreviewUrl, document.getElementById("perfilTrabajadorNombre").value);
+      });
+
+      form?.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const session = getSession();
+        if (!session) return;
+        const button = document.getElementById("guardarPerfilTrabajador");
+        button.disabled = true;
+        feedback.hidden = true;
+        try {
+          const nombre = document.getElementById("perfilTrabajadorNombre").value.trim();
+          const res = await fetch(`${api}/usuarios/${encodeURIComponent(session.usuario.id)}`, {
+            method: "PUT",
+            headers: { "Content-Type": "application/json", Authorization: `Bearer ${session.token}` },
+            body: JSON.stringify({
+              nombre,
+              telefono: document.getElementById("perfilTrabajadorTelefono").value.trim(),
+              ubicacion: document.getElementById("perfilTrabajadorUbicacion").value.trim(),
+            })
+          });
+          const result = await res.json().catch(() => ({}));
+          if (!res.ok) throw new Error(result.mensaje || "No se pudo actualizar el perfil.");
+          localStorage.setItem("usuario", JSON.stringify({ ...session.usuario, nombre }));
+          updateIdentity(nombre);
+
+          if (photoInput.files?.[0]) {
+            const fd = new FormData();
+            fd.append("foto_Perfil", photoInput.files[0]);
+            const photoRes = await fetch(`${api}/usuarios/${encodeURIComponent(session.usuario.id)}/foto-perfil`, {
+              method: "POST",
+              headers: { Authorization: `Bearer ${session.token}` },
+              body: fd
+            });
+            if (!photoRes.ok) throw new Error("Datos guardados, pero falló la actualización de la foto.");
+            photoInput.value = "";
+            const url = `${api}/usuarios/${encodeURIComponent(session.usuario.id)}/foto-perfil?v=${Date.now()}`;
+            setPhoto(url, nombre);
+            updateIdentity(nombre, url);
+          }
+
+          window.hilfeToast?.(result.mensaje || "Perfil actualizado correctamente.", "success");
+        } catch (err) {
+          window.hilfeToast?.(err instanceof Error ? err.message : "No se pudo guardar el perfil.", "error");
+        } finally {
+          button.disabled = false;
+        }
+      });
+    })();
+
+    // Init
+    const params = new URLSearchParams(window.location.search);
+    const section = params.get("section");
+    if (section && ["dashboard", "servicios", "solicitudes", "calificaciones", "perfil"].includes(section)) {
+      window.showSection(section);
+    }
+
+    cargarSolicitudesTrabajador(false);
+    cargarCalificacionesTrabajador();
+    window.setInterval(() => cargarSolicitudesTrabajador(true), 12000);
+    window.addEventListener("focus", () => cargarSolicitudesTrabajador(true));
+  })();
+</script>

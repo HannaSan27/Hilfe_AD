@@ -1,1066 +1,519 @@
 ---
 import Layout from "../../layouts/Layout.astro";
-import AdminSidebar from "../../components/adminsidebar.astro";
-import AdminTopbar from "../../components/admintopbar.astro";
-import "../../components/styles/admintrabajador.css";
-import "../../components/styles/admin-polish.css";
+import AdminShell from "../../components/AdminShell.astro";
+import StatCard from "../../components/ui/StatCard.astro";
+import Skeleton from "../../components/ui/Skeleton.astro";
 ---
 
-<style is:global>
-  .legal-modal-backdrop {
-    position: fixed;
-    inset: 0;
-    z-index: 2000;
-    display: none;
-    align-items: center;
-    justify-content: center;
-    padding: 1rem;
-    overflow-y: auto;
-    background: rgb(15 23 42 / 58%);
-    backdrop-filter: blur(4px);
-  }
-
-  .legal-modal-backdrop.open {
-    display: flex;
-  }
-
-  .legal-modal-window {
-    display: flex;
-    flex-direction: column;
-    width: min(100%, 820px);
-    max-height: min(92vh, 960px);
-    overflow: hidden;
-    background: var(--bg-card, #fff);
-    border: 1px solid var(--border, #dbe3ee);
-    border-radius: 18px;
-    box-shadow: 0 24px 80px rgb(15 23 42 / 28%);
-  }
-
-  .legal-modal-header {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 1rem;
-    padding: 1rem 1.5rem;
-    border-bottom: 1px solid var(--border, #dbe3ee);
-  }
-
-  .legal-modal-body {
-    overflow-y: auto;
-  }
-
-  .legal-modal-window {
-    width: min(94vw, 980px);
-    max-width: 980px !important;
-    max-height: min(92vh, 1000px);
-    border-radius: 22px;
-    box-shadow: 0 28px 90px rgb(15 23 42 / 34%);
-  }
-
-  .legal-modal-header {
-    min-height: 76px;
-    padding: 1rem 1.5rem;
-    background: linear-gradient(110deg, var(--primary-soft, #eef2ff), var(--bg-card, #fff)) !important;
-  }
-
-  .legal-modal-header h3 {
-    font-size: 1.05rem !important;
-    letter-spacing: -0.025em;
-  }
-
-  .legal-modal-header #modalSubhead {
-    display: block;
-    margin-top: 0.25rem;
-    line-height: 1.45;
-  }
-
-  .legal-modal-body {
-    display: flex;
-    flex-direction: column;
-    gap: 1.1rem;
-    padding: 1.4rem 1.5rem !important;
-  }
-
-  .legal-modal-body > div:nth-child(1) {
-    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
-    gap: 1rem !important;
-    margin-bottom: 0 !important;
-    padding: 1.1rem 1.2rem !important;
-    border-radius: 15px !important;
-    background: linear-gradient(135deg, var(--hover-bg, #f8fafc), var(--bg-card, #fff)) !important;
-  }
-
-  .legal-modal-body > div:nth-child(1) > div {
-    min-width: 0;
-    padding-left: 0.85rem;
-    border-left: 2px solid var(--border, #e2e8f0);
-  }
-
-  .legal-modal-body > div:nth-child(1) > div:first-child {
-    padding-left: 0;
-    border-left: 0;
-  }
-
-  .legal-modal-body > div:nth-child(2) {
-    margin-bottom: 0 !important;
-    padding: 1.2rem !important;
-    border: 1px solid color-mix(in srgb, var(--primary) 25%, var(--border, #e2e8f0)) !important;
-    border-radius: 16px !important;
-    background: linear-gradient(145deg, color-mix(in srgb, var(--primary-soft, #eef2ff) 40%, var(--bg-card, #fff)), var(--bg-card, #fff)) !important;
-  }
-
-  .legal-modal-body > div:nth-child(2) > div:nth-child(2) {
-    gap: 1.25rem !important;
-    padding: 0.9rem 0;
-  }
-
-  .legal-modal-body > div:nth-child(2) > div:nth-child(3) {
-    border: 1px solid var(--border, #e2e8f0);
-    border-radius: 12px;
-    background: var(--hover-bg, #f8fafc);
-  }
-
-  .legal-modal-body > div:nth-child(3) {
-    gap: 1rem !important;
-    margin-bottom: 0 !important;
-  }
-
-  .legal-modal-body > div:nth-child(3) > div {
-    min-height: 150px;
-    padding: 1.1rem !important;
-    border-radius: 15px !important;
-    background: linear-gradient(145deg, var(--hover-bg, #f8fafc), var(--bg-card, #fff)) !important;
-  }
-
-  .legal-modal-body > div:nth-child(3) strong {
-    padding-bottom: 0.65rem;
-    border-bottom: 1px solid var(--border, #e2e8f0);
-  }
-
-  .legal-modal-body > div:nth-child(4) {
-    padding-top: 1.1rem !important;
-  }
-
-  .legal-modal-body > div:nth-child(4) > strong {
-    margin-bottom: 0.85rem !important;
-    font-size: 1rem !important;
-  }
-
-  .legal-modal-body > div:nth-child(4) textarea {
-    min-height: 86px;
-    border-radius: 12px;
-    background: var(--bg-card, #fff);
-  }
-
-  .legal-modal-body > div:nth-child(4) > div:last-child {
-    gap: 0.65rem !important;
-  }
-
-  .legal-modal-body > div:nth-child(4) button,
-  .legal-modal-body > div:nth-child(4) a {
-    min-height: 42px;
-    border-radius: 10px;
-  }
-
-  /* Acabado visual propio de la bandeja de verificaciones. */
-  .admin-shell > .admin-main .admin-content > .stats-grid {
-    gap: 1rem !important;
-    margin-bottom: 1.35rem !important;
-  }
-
-  .admin-shell > .admin-main .stats-grid > .stat-card {
-    position: relative;
-    display: flex;
-    align-items: center;
-    gap: 0.9rem;
-    min-height: 112px;
-    padding: 1.15rem 1.25rem;
-    overflow: hidden;
-    border: 1px solid var(--border, #e2e8f0);
-    border-radius: 18px;
-    background: linear-gradient(145deg, var(--bg-card, #fff), var(--bg-card-alt, #f8fafc));
-    box-shadow: 0 8px 24px rgb(15 23 42 / 5%);
-    transition: transform 180ms ease, box-shadow 180ms ease;
-  }
-
-  .admin-shell > .admin-main .stats-grid > .stat-card:hover {
-    transform: translateY(-2px);
-    box-shadow: 0 13px 30px rgb(15 23 42 / 9%);
-  }
-
-  .admin-shell > .admin-main .stats-grid .stat-card-icon {
-    display: grid;
-    width: 44px;
-    height: 44px;
-    flex: 0 0 44px;
-    place-items: center;
-    border: 1px solid color-mix(in srgb, currentColor 12%, transparent);
-    border-radius: 14px;
-    background: color-mix(in srgb, currentColor 10%, var(--bg-card, #fff));
-  }
-
-  .admin-shell > .admin-main .stats-grid .stat-card-value {
-    color: var(--text, #0f172a);
-    font-size: 1.75rem;
-    font-weight: 800;
-    line-height: 1.05;
-    letter-spacing: -0.045em;
-  }
-
-  .admin-shell > .admin-main .stats-grid .stat-card-label {
-    margin-top: 0.3rem;
-    color: var(--text-secondary, #475569);
-    font-size: 0.78rem;
-    font-weight: 600;
-  }
-
-  .admin-shell > .admin-main .admin-content > .admin-card {
-    margin-top: 0;
-    overflow: hidden;
-    border: 1px solid color-mix(in srgb, var(--border, #e2e8f0) 85%, transparent);
-    border-radius: 20px;
-    background: var(--bg-card, #fff);
-    box-shadow: 0 12px 32px rgb(15 23 42 / 6%);
-  }
-
-  .admin-shell > .admin-main .admin-card-header {
-    align-items: center;
-    padding: 1.15rem 1.35rem;
-    background: linear-gradient(120deg, var(--bg-card, #fff), var(--bg-card-alt, #f8fafc));
-  }
-
-  .admin-shell > .admin-main .admin-card-header > div {
-    display: grid !important;
-    grid-template-columns: repeat(2, minmax(155px, 1fr)) minmax(220px, 1.25fr);
-    flex: 1 1 590px;
-    gap: 0.65rem !important;
-    min-width: min(100%, 500px);
-  }
-
-  .admin-shell > .admin-main .admin-card-header > div > select.search-input {
-    min-width: 0;
-    min-height: 42px;
-    padding: 0.55rem 2rem 0.55rem 0.8rem !important;
-    border-radius: 11px !important;
-    font-size: 0.82rem !important;
-  }
-
-  .admin-shell > .admin-main .admin-card-header .admin-search-input {
-    width: auto;
-    min-width: 0;
-  }
-
-  .admin-shell > .admin-main .admin-card-header .admin-search-input .search-input {
-    min-height: 42px;
-    padding: 0.55rem 0.8rem 0.55rem 2.25rem;
-    border-radius: 11px;
-  }
-
-  .admin-shell > .admin-main .admin-card > .table-wrap {
-    border-top: 0;
-    background: var(--bg-card, #fff);
-  }
-
-  .admin-shell > .admin-main .admin-card .table th {
-    padding: 0.9rem 1rem;
-    background: var(--bg-card-alt, #f8fafc);
-    font-size: 0.65rem;
-    letter-spacing: 0.09em;
-  }
-
-  .admin-shell > .admin-main .admin-card .table td {
-    padding: 0.95rem 1rem;
-    vertical-align: middle;
-    font-size: 0.8rem;
-  }
-
-  .admin-shell > .admin-main .admin-card .table tbody tr:hover {
-    background: color-mix(in srgb, var(--primary-soft, #eef2ff) 48%, var(--bg-card, #fff));
-  }
-
-  .admin-shell > .admin-main .admin-card .table-footer {
-    gap: 0.75rem 1.5rem;
-    flex-wrap: wrap;
-    padding: 0.9rem 1.35rem;
-    border-top: 1px solid var(--border-light, #f1f5f9);
-  }
-
-  .admin-shell > .admin-main .admin-card .table-footer > span:last-child {
-    display: inline-flex;
-    align-items: flex-start;
-    gap: 0.35rem;
-    max-width: 650px;
-    line-height: 1.5;
-  }
-
-  @media (max-width: 900px) {
-    .admin-shell > .admin-main .admin-card-header > div {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      flex-basis: 100%;
-      min-width: 0;
-    }
-
-    .admin-shell > .admin-main .admin-card-header .admin-search-input {
-      grid-column: 1 / -1;
-    }
-  }
-
-  @media (max-width: 640px) {
-    .legal-modal-window {
-      width: 100%;
-      max-width: 100% !important;
-      max-height: 94vh;
-      border-radius: 18px 18px 0 0;
-    }
-
-    .legal-modal-header {
-      padding: 0.9rem 1rem;
-    }
-
-    .legal-modal-body {
-      gap: 0.8rem;
-      padding: 1rem !important;
-    }
-
-    .legal-modal-body > div:nth-child(1),
-    .legal-modal-body > div:nth-child(2) > div:nth-child(2) {
-      grid-template-columns: 1fr !important;
-    }
-
-    .legal-modal-body > div:nth-child(1) > div,
-    .legal-modal-body > div:nth-child(1) > div:first-child {
-      padding: 0.2rem 0 0.2rem 0.7rem;
-      border-left: 2px solid var(--border, #e2e8f0);
-    }
-
-    .legal-modal-body > div:nth-child(3) {
-      grid-template-columns: 1fr !important;
-    }
-
-    .legal-modal-body > div:nth-child(3) > div {
-      min-height: 0;
-    }
-
-    .legal-modal-body > div:nth-child(4) > div:last-child {
-      display: grid !important;
-      grid-template-columns: 1fr 1fr;
-    }
-
-    .legal-modal-body > div:nth-child(4) button {
-      justify-content: center;
-      padding-inline: 0.5rem;
-    }
-
-    .admin-shell > .admin-main .admin-content > .stats-grid {
-      grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
-      gap: 0.65rem !important;
-    }
-
-    .admin-shell > .admin-main .stats-grid > .stat-card {
-      min-height: 92px;
-      gap: 0.65rem;
-      padding: 0.85rem;
-      border-radius: 15px;
-    }
-
-    .admin-shell > .admin-main .stats-grid .stat-card-icon {
-      width: 36px;
-      height: 36px;
-      flex-basis: 36px;
-      border-radius: 11px;
-    }
-
-    .admin-shell > .admin-main .stats-grid .stat-card-icon i {
-      font-size: 1.1rem !important;
-    }
-
-    .admin-shell > .admin-main .stats-grid .stat-card-value {
-      font-size: 1.4rem;
-    }
-
-    .admin-shell > .admin-main .stats-grid .stat-card-label {
-      font-size: 0.7rem;
-    }
-
-    .admin-shell > .admin-main .admin-card-header > div {
-      grid-template-columns: minmax(0, 1fr);
-    }
-
-    .admin-shell > .admin-main .admin-card-header .admin-search-input {
-      grid-column: auto;
-    }
-
-    .admin-shell > .admin-main .admin-card .table-footer {
-      align-items: flex-start !important;
-      padding-inline: 1rem !important;
-    }
-
-    .legal-modal-backdrop {
-      align-items: flex-end;
-      padding: 0;
-    }
-
-    .legal-modal-window {
-      width: 100%;
-      max-height: 94vh;
-      border-radius: 18px 18px 0 0;
-    }
-  }
-</style>
-
 <Layout title="Verificación de Identidad — Panel Administrativo | Hilf'e">
-  <Fragment slot="head">
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" />
-  </Fragment>
+  <AdminShell
+    title="Verificación de identidad"
+    subtitle="Cotejo manual de cédulas y documentos en la Registraduría Nacional de Colombia."
+    active="verificaciones"
+  >
+    <!-- Métricas -->
+    <div class="adm-verif-stats">
+      <StatCard label="Total" value="0" valueId="statTotal" tone="primary">
+        <svg slot="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+      </StatCard>
+      <StatCard label="Pendientes" value="0" valueId="statPendientes" tone="warning">
+        <svg slot="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+      </StatCard>
+      <StatCard label="En revisión" value="0" valueId="statRevision" tone="info">
+        <svg slot="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+      </StatCard>
+      <StatCard label="Aprobadas" value="0" valueId="statAprobadas" tone="success">
+        <svg slot="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+      </StatCard>
+      <StatCard label="Rechazadas" value="0" valueId="statRechazadas" tone="danger">
+        <svg slot="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg>
+      </StatCard>
+    </div>
 
-  <div class="admin-shell">
-    <AdminSidebar active="verificaciones" />
-
-    <div class="admin-main">
-      <AdminTopbar
-        title="Verificación de Identidad"
-        subtitle="Cotejo manual de cédulas y documentos en la Registraduría Nacional de Colombia"
-      />
-
-      <div class="admin-content">
-        <!-- MÉTRICAS DE VERIFICACIÓN -->
-        <div class="stats-grid" style="display:grid;grid-template-columns:repeat(auto-fit, minmax(200px, 1fr));gap:1rem;margin-bottom:1.5rem;">
-          <div class="stat-card">
-            <div class="stat-card-icon primary">
-              <i class="bi bi-shield-check" style="font-size:1.4rem;"></i>
-            </div>
-            <div class="stat-card-body">
-              <div class="stat-card-value" id="statTotal">0</div>
-              <div class="stat-card-label">Total Solicitudes</div>
-            </div>
-          </div>
-
-          <div class="stat-card">
-            <div class="stat-card-icon warning">
-              <i class="bi bi-hourglass-split" style="font-size:1.4rem;"></i>
-            </div>
-            <div class="stat-card-body">
-              <div class="stat-card-value" id="statPendientes">0</div>
-              <div class="stat-card-label">Pendientes</div>
-            </div>
-          </div>
-
-          <div class="stat-card">
-            <div class="stat-card-icon info">
-              <i class="bi bi-eye" style="font-size:1.4rem;"></i>
-            </div>
-            <div class="stat-card-body">
-              <div class="stat-card-value" id="statRevision">0</div>
-              <div class="stat-card-label">En Revisión</div>
-            </div>
-          </div>
-
-          <div class="stat-card">
-            <div class="stat-card-icon success">
-              <i class="bi bi-patch-check-fill" style="font-size:1.4rem;"></i>
-            </div>
-            <div class="stat-card-body">
-              <div class="stat-card-value" id="statAprobadas">0</div>
-              <div class="stat-card-label">Aprobadas</div>
-            </div>
-          </div>
-
-          <div class="stat-card">
-            <div class="stat-card-icon danger">
-              <i class="bi bi-x-circle-fill" style="font-size:1.4rem;"></i>
-            </div>
-            <div class="stat-card-body">
-              <div class="stat-card-value" id="statRechazadas">0</div>
-              <div class="stat-card-label">Rechazadas</div>
-            </div>
-          </div>
+    <!-- Tabla de solicitudes -->
+    <section class="h-card">
+      <div class="h-card-head">
+        <div>
+          <h2 class="h-title-lg">Solicitudes de verificación</h2>
+          <p class="h-subtitle">Los documentos se muestran enmascarados en la tabla para proteger datos personales.</p>
         </div>
 
-        <!-- TARJETA PRINCIPAL DE SOLICITUDES -->
-        <div class="admin-card">
-          <div class="admin-card-header" style="flex-wrap:wrap;gap:1rem;">
-            <h3>
-              <i class="bi bi-person-vcard"></i>
-              Solicitudes de Verificación de Identidad
-            </h3>
+        <div class="adm-verif-filters">
+          <div class="h-chips" id="filtroEstadoChips" role="group" aria-label="Filtrar por estado">
+            <button type="button" class="h-chip active" data-estado="pendiente">Pendientes</button>
+            <button type="button" class="h-chip" data-estado="en_revision">En revisión</button>
+            <button type="button" class="h-chip" data-estado="aprobado">Aprobadas</button>
+            <button type="button" class="h-chip" data-estado="requiere_informacion">Requiere info</button>
+            <button type="button" class="h-chip" data-estado="rechazado">Rechazadas</button>
+            <button type="button" class="h-chip" data-estado="todos">Todas</button>
+          </div>
 
-            <!-- FILTROS Y BÚSQUEDA -->
-            <div style="display:flex;align-items:center;gap:0.75rem;flex-wrap:wrap;">
-              <select id="filtroEstado" class="search-input" style="padding:0.4rem 0.8rem;border-radius:var(--radius-sm);border:1px solid var(--border);background:var(--bg-card);color:var(--text);font-size:0.875rem;">
-                <option value="todos">Todos los estados</option>
-                <option value="pendiente" selected>Pendientes de revisión</option>
-                <option value="en_revision">En revisión</option>
-                <option value="aprobado">Aprobadas</option>
-                <option value="requiere_informacion">Requiere información</option>
-                <option value="rechazado">Rechazadas</option>
-              </select>
+          <select id="filtroRol" class="h-select" aria-label="Filtrar por rol">
+            <option value="0">Todos los roles</option>
+            <option value="2">Trabajadores</option>
+            <option value="3">Clientes</option>
+          </select>
 
-              <select id="filtroRol" class="search-input" style="padding:0.4rem 0.8rem;border-radius:var(--radius-sm);border:1px solid var(--border);background:var(--bg-card);color:var(--text);font-size:0.875rem;">
-                <option value="0">Todos los roles</option>
-                <option value="2">Trabajadores</option>
-                <option value="3">Clientes</option>
-              </select>
+          <div class="h-search-box">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+            <input type="search" id="buscarInput" placeholder="Buscar por nombre o correo..." class="h-input" />
+          </div>
+        </div>
+      </div>
 
-              <div class="search-wrap admin-search-input" style="min-width:220px;">
-                <i class="bi bi-search" style="margin-right:6px;color:var(--text-muted);"></i>
-                <input
-                  type="text"
-                  id="buscarInput"
-                  placeholder="Buscar por nombre, correo..."
-                  class="search-input"
-                />
+      <div id="verifSkeleton" style="padding:20px 22px;display:grid;gap:10px;">
+        <Skeleton height="46px" />
+        <Skeleton height="46px" />
+        <Skeleton height="46px" />
+      </div>
+
+      <div class="h-table-wrap" id="verifTableWrap" hidden>
+        <table class="h-table">
+          <thead>
+            <tr>
+              <th style="width:40px;"><input type="checkbox" id="verifCheckAll" class="h-check" aria-label="Seleccionar visibles" /></th>
+              <th>Usuario</th>
+              <th>Rol</th>
+              <th>Documento</th>
+              <th>Fecha</th>
+              <th>Estado</th>
+              <th style="text-align:right">Acción</th>
+            </tr>
+          </thead>
+          <tbody id="verificacionesBody"></tbody>
+        </table>
+      </div>
+
+      <div class="h-pagination">
+        <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+          <span id="verifPageLabel" class="h-tabular">Página 1 de 1</span>
+          <span class="h-subtitle" style="font-size:12px;">(<strong id="totalMostradas" class="h-tabular">0</strong> solicitudes)</span>
+          <span class="h-badge h-badge-primary" id="verifBulkCount" hidden>0 seleccionadas</span>
+        </div>
+        <div class="h-pagination-controls" id="verifPagination">
+          <button type="button" class="h-page-btn" id="verifPrevPage">Anterior</button>
+          <button type="button" class="h-page-btn" id="verifNextPage">Siguiente</button>
+        </div>
+      </div>
+    </section>
+
+    <Fragment slot="modals">
+      <div id="modalRevision" class="h-modal-backdrop" role="dialog" aria-modal="true" aria-hidden="true" hidden>
+        <div class="h-modal h-modal-lg" style="max-width:860px;">
+          <div class="h-modal-head">
+            <div>
+              <h3>Revisión de Verificación de Identidad</h3>
+              <p class="h-subtitle" id="modalSubhead">Solicitud #—</p>
+            </div>
+            <button type="button" class="h-btn h-btn-ghost h-btn-icon" id="btnCerrarModal" aria-label="Cerrar modal">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+            </button>
+          </div>
+
+          <div class="h-modal-body" style="display:grid;gap:16px;">
+            <div class="adm-verif-det-grid">
+              <div>
+                <span class="h-eyebrow">Nombre completo</span>
+                <div id="detNombre" style="font-weight:750;font-size:15px;margin-top:4px;">—</div>
+                <div id="detCorreo" style="font-size:12.5px;color:var(--h-text-3);">—</div>
+              </div>
+              <div>
+                <span class="h-eyebrow">Tipo de cuenta</span>
+                <div id="detRol" style="font-weight:750;margin-top:4px;">—</div>
+                <div id="detTelefono" style="font-size:12.5px;color:var(--h-text-3);">—</div>
+              </div>
+              <div>
+                <span class="h-eyebrow">Estado actual</span>
+                <div id="detEstadoBadge" style="margin-top:4px;">—</div>
+                <div id="detFechaSolicitud" style="font-size:12px;color:var(--h-text-3);margin-top:4px;">—</div>
               </div>
             </div>
+
+            <div style="border:1.5px solid var(--h-primary-border);border-radius:14px;padding:16px;background:var(--h-surface-2);display:grid;gap:14px;">
+              <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;">
+                <strong style="font-size:14.5px;color:var(--h-text);">Documento registrado para cotejo</strong>
+                <span class="h-badge h-badge-primary">Exclusivo Administrador</span>
+              </div>
+              <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;">
+                <div><small style="color:var(--h-text-3);display:block;">Tipo</small><strong id="detTipoDoc">—</strong></div>
+                <div><small style="color:var(--h-text-3);display:block;">Número de documento</small><strong id="detNumeroDoc" class="h-tabular" style="color:var(--h-primary);font-size:16px;">—</strong></div>
+                <div><small style="color:var(--h-text-3);display:block;">Fecha de expedición</small><strong id="detFechaExp" class="h-tabular">—</strong></div>
+              </div>
+              <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;padding-top:10px;border-top:1px solid var(--h-border-light);">
+                <span style="font-size:12.5px;color:var(--h-text-3);max-width:440px;">Abre el portal oficial e ingresa el número y fecha de expedición para verificar vigencia.</span>
+                <a href="https://certvigenciacedula.registraduria.gov.co" target="_blank" rel="noopener noreferrer" class="h-btn h-btn-primary h-btn-sm">
+                  Consultar en Registraduría ↗
+                </a>
+              </div>
+            </div>
+
+            <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px;">
+              <div style="padding:14px;border:1px solid var(--h-border);border-radius:12px;background:var(--h-surface-2);">
+                <strong style="display:block;font-size:13px;margin-bottom:6px;">Aceptaciones legales</strong>
+                <div id="detAceptaciones" style="font-size:12.5px;color:var(--h-text-3);line-height:1.5;">—</div>
+              </div>
+              <div style="padding:14px;border:1px solid var(--h-border);border-radius:12px;background:var(--h-surface-2);">
+                <strong style="display:block;font-size:13px;margin-bottom:6px;">Historial de revisión</strong>
+                <div id="detHistorial" style="font-size:12.5px;color:var(--h-text-3);line-height:1.5;">—</div>
+              </div>
+            </div>
+
+            <div class="h-field">
+              <label class="h-label" for="adminObservaciones">Observaciones / Justificación de la decisión</label>
+              <textarea id="adminObservaciones" class="h-textarea" rows="2" placeholder="Ej. Cédula consultada y vigente / Documento no coincide..."></textarea>
+            </div>
           </div>
 
-          <!-- TABLA DE SOLICITUDES -->
-          <div class="table-wrap" style="border-radius:0;border-left:none;border-right:none;border-bottom:none">
-            <table class="table">
-              <thead>
-                <tr>
-                  <th>ID</th>
-                  <th>Usuario</th>
-                  <th>Rol</th>
-                  <th>Documento (Enmascarado)</th>
-                  <th>Fecha Solicitud</th>
-                  <th>Estado</th>
-                  <th>Acciones</th>
-                </tr>
-              </thead>
-              <tbody id="verificacionesBody">
-                <tr>
-                  <td colspan="7" class="text-center text-muted" style="padding:3rem 1rem;">
-                    <div class="spinner" style="margin:0 auto 1rem auto;width:28px;height:28px;border:3px solid var(--border);border-top-color:var(--primary);border-radius:50%;animation:spin 0.8s linear infinite;"></div>
-                    Cargando solicitudes de verificación...
-                  </td>
-                </tr>
-              </tbody>
-            </table>
-          </div>
-
-          <div class="table-footer" style="display:flex;align-items:center;justify-content:space-between;padding:1rem 1.5rem;">
-            <span>Total mostradas: <strong id="totalMostradas">0</strong> solicitudes</span>
-            <span style="font-size:0.8rem;color:var(--text-secondary);">
-              <i class="bi bi-shield-lock"></i>
-              Los números de documento se muestran enmascarados en el listado para protección de datos personales.
-            </span>
+          <div class="h-modal-foot" style="flex-wrap:wrap;">
+            <button type="button" class="h-btn h-btn-secondary h-btn-sm" id="btnPonerEnRevision">En revisión</button>
+            <button type="button" class="h-btn h-btn-secondary h-btn-sm" id="btnSolicitarInfo" style="border-color:var(--h-warning-border);color:var(--h-warning-text);">Solicitar info</button>
+            <button type="button" class="h-btn h-btn-outline-danger h-btn-sm" id="btnRechazar">Rechazar</button>
+            <button type="button" class="h-btn h-btn-success h-btn-sm" id="btnAprobar">Aprobar verificación</button>
           </div>
         </div>
       </div>
-    </div>
-  </div>
+    </Fragment>
+  </AdminShell>
+</Layout>
 
-  <!-- MODAL DE REVISIÓN Y DECISIÓN ADMINISTRATIVA -->
-  <div id="modalRevision" class="legal-modal-backdrop" role="dialog" aria-modal="true" aria-hidden="true">
-    <div class="legal-modal-window" style="max-width:820px;">
-      <div class="legal-modal-header" style="background:var(--primary-soft);">
-        <div style="display:flex;align-items:center;gap:10px;">
-          <div style="width:36px;height:36px;border-radius:50%;background:var(--primary);color:#fff;display:flex;align-items:center;justify-content:center;">
-            <i class="bi bi-person-check-fill"></i>
-          </div>
-          <div>
-            <h3 style="color:var(--primary-dark);margin:0;font-size:1.15rem;">Revisión de Verificación de Identidad</h3>
-            <span style="font-size:0.8rem;color:var(--text-secondary);" id="modalSubhead">Solicitud #—</span>
-          </div>
-        </div>
+<style is:global>
+  .adm-verif-stats {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 14px;
+  }
+  @media (max-width: 1180px) { .adm-verif-stats { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+  @media (max-width: 640px) { .adm-verif-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; } }
+  .adm-verif-filters {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .adm-verif-filters > select {
+    width: auto;
+    min-width: 150px;
+  }
+  .adm-verif-det-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px;
+    padding: 14px;
+    border: 1px solid var(--h-border);
+    border-radius: 14px;
+    background: var(--h-surface-2);
+  }
+  @media (max-width: 640px) { .adm-verif-det-grid { grid-template-columns: 1fr; } }
+</style>
 
-        <button type="button" class="legal-modal-close-btn" id="btnCerrarModal" aria-label="Cerrar modal">
-          <i class="bi bi-x-lg"></i>
-        </button>
-      </div>
+<script is:inline>
+  (function () {
+    const api = "http://127.0.0.1:8000/api";
+    const token = localStorage.getItem("token");
+    let usuarioSesion = null;
+    try { usuarioSesion = JSON.parse(localStorage.getItem("usuario") || "null"); } catch {}
 
-      <div class="legal-modal-body" style="padding:1.5rem 1.75rem;">
-        <!-- INFORMACIÓN DEL USUARIO Y DOCUMENTO -->
-        <div style="display:grid;grid-template-columns:repeat(auto-fit, minmax(220px, 1fr));gap:1.25rem;background:var(--hover-bg);padding:1.25rem;border-radius:var(--radius);margin-bottom:1.5rem;border:1px solid var(--border);">
-          <div>
-            <small style="color:var(--text-muted);text-transform:uppercase;font-weight:700;font-size:0.75rem;">Nombre Completo</small>
-            <div id="detNombre" style="font-weight:700;font-size:1.05rem;color:var(--text);margin-top:2px;">—</div>
-            <div id="detCorreo" style="font-size:0.85rem;color:var(--text-secondary);">—</div>
-          </div>
+    if (!token || Number(usuarioSesion?.rol) !== 1) {
+      window.location.assign("/login/login");
+      return;
+    }
 
-          <div>
-            <small style="color:var(--text-muted);text-transform:uppercase;font-weight:700;font-size:0.75rem;">Tipo de Cuenta</small>
-            <div id="detRol" style="font-weight:700;margin-top:2px;">—</div>
-            <div id="detTelefono" style="font-size:0.85rem;color:var(--text-secondary);">—</div>
-          </div>
+    let solicitudes = [];
+    let solicitudActual = null;
+    let estadoFiltro = "pendiente";
+    let paginaActual = 1;
+    const POR_PAGINA = 10;
+    const seleccionadas = new Set();
 
-          <div>
-            <small style="color:var(--text-muted);text-transform:uppercase;font-weight:700;font-size:0.75rem;">Estado Actual</small>
-            <div id="detEstadoBadge" style="margin-top:4px;">—</div>
-            <div id="detFechaSolicitud" style="font-size:0.8rem;color:var(--text-secondary);margin-top:4px;">—</div>
-          </div>
-        </div>
+    const tablaBody = document.getElementById("verificacionesBody");
+    const tableWrap = document.getElementById("verifTableWrap");
+    const skeleton = document.getElementById("verifSkeleton");
+    const pageLabel = document.getElementById("verifPageLabel");
+    const prevBtn = document.getElementById("verifPrevPage");
+    const nextBtn = document.getElementById("verifNextPage");
+    const bulkCount = document.getElementById("verifBulkCount");
+    const checkAll = document.getElementById("verifCheckAll");
+    const filtroRol = document.getElementById("filtroRol");
+    const buscarInput = document.getElementById("buscarInput");
+    const totalMostradas = document.getElementById("totalMostradas");
+    const modalRevision = document.getElementById("modalRevision");
 
-        <!-- DATOS OFICIALES PARA COTEJO EN LA REGISTRADURÍA -->
-        <div style="border:2px solid var(--primary-light);border-radius:var(--radius);padding:1.25rem;margin-bottom:1.5rem;background:var(--bg-card);">
-          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:1rem;flex-wrap:wrap;gap:0.5rem;">
-            <div style="display:flex;align-items:center;gap:8px;">
-              <i class="bi bi-card-heading" style="font-size:1.4rem;color:var(--primary);"></i>
-              <strong style="font-size:1.05rem;color:var(--text);">Documento registrado por el trabajador</strong>
-            </div>
-            <span style="font-size:0.8rem;padding:0.25rem 0.6rem;background:var(--primary-soft);color:var(--primary-dark);border-radius:var(--radius-full);font-weight:700;">
-              Exclusivo Administrador
-            </span>
-          </div>
+    function renderBadgeEstado(estado) {
+      const config = {
+        pendiente: { class: "h-badge-warning", label: "Pendiente" },
+        en_revision: { class: "h-badge-info", label: "En revisión" },
+        aprobado: { class: "h-badge-success", label: "Aprobado" },
+        requiere_informacion: { class: "h-badge-warning", label: "Requiere info" },
+        rechazado: { class: "h-badge-danger", label: "Rechazado" },
+      };
+      const c = config[estado] || { class: "h-badge-neutral", label: estado };
+      return `<span class="h-badge ${c.class}">${c.label}</span>`;
+    }
 
-          <div style="display:grid;grid-template-columns:repeat(auto-fit, minmax(180px, 1fr));gap:1rem;margin-bottom:1.25rem;">
-            <div>
-              <span style="font-size:0.8rem;color:var(--text-muted);display:block;">Tipo de documento:</span>
-              <strong id="detTipoDoc" style="font-size:1.15rem;color:var(--text);">—</strong>
-            </div>
+    function actualizarMetricas(list) {
+      document.getElementById("statTotal").textContent = String(list.length);
+      document.getElementById("statPendientes").textContent = String(list.filter((s) => s.Estado === "pendiente").length);
+      document.getElementById("statRevision").textContent = String(list.filter((s) => s.Estado === "en_revision").length);
+      document.getElementById("statAprobadas").textContent = String(list.filter((s) => s.Estado === "aprobado").length);
+      document.getElementById("statRechazadas").textContent = String(list.filter((s) => s.Estado === "rechazado").length);
+    }
 
-            <div>
-              <span style="font-size:0.8rem;color:var(--text-muted);display:block;">Número de documento:</span>
-              <strong id="detNumeroDoc" style="font-size:1.25rem;color:var(--primary);font-family:monospace;letter-spacing:0.04em;">—</strong>
-            </div>
+    function actualizarSeleccionUI(pagina) {
+      if (bulkCount) {
+        bulkCount.textContent = `${seleccionadas.size} seleccionadas`;
+        bulkCount.hidden = seleccionadas.size === 0;
+      }
+      if (checkAll) {
+        checkAll.checked = pagina.length > 0 && pagina.every((s) => seleccionadas.has(String(s.Id_Solicitud_Verificacion)));
+      }
+    }
 
-            <div>
-              <span style="font-size:0.8rem;color:var(--text-muted);display:block;">Fecha de expedición:</span>
-              <strong id="detFechaExp" style="font-size:1.15rem;color:var(--text);font-family:monospace;">—</strong>
-            </div>
-          </div>
+    function renderPagination(total) {
+      const totalPaginas = Math.max(1, Math.ceil(total / POR_PAGINA));
+      if (paginaActual > totalPaginas) paginaActual = totalPaginas;
+      if (pageLabel) pageLabel.textContent = `Página ${paginaActual} de ${totalPaginas}`;
+      if (prevBtn) prevBtn.disabled = paginaActual <= 1;
+      if (nextBtn) nextBtn.disabled = paginaActual >= totalPaginas;
+    }
 
-          <!-- BOTÓN OFICIAL DE CONSULTA MANUAL EN REGISTRADURÍA -->
-          <div style="background:var(--hover-bg);padding:1rem;border-radius:var(--radius-sm);display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:1rem;">
-            <div style="max-width:440px;">
-              <span style="font-size:0.85rem;color:var(--text);display:block;line-height:1.4;">
-                Abre el portal oficial en una nueva pestaña. Ingresa el número y la fecha de expedición para verificar si la cédula está vigente.
-              </span>
-            </div>
+    prevBtn?.addEventListener("click", () => { if (paginaActual > 1) { paginaActual--; renderTabla(); } });
+    nextBtn?.addEventListener("click", () => { paginaActual++; renderTabla(); });
 
-            <a
-              href="https://certvigenciacedula.registraduria.gov.co"
-              target="_blank"
-              rel="noopener noreferrer"
-              class="btn-nav-next"
-              style="text-decoration:none;background:var(--primary);padding:0.65rem 1.25rem;font-size:0.875rem;"
-            >
-              <i class="bi bi-box-arrow-up-right"></i>
-              <span>Consultar en la Registraduría</span>
-            </a>
-          </div>
-        </div>
+    function renderTabla() {
+      if (skeleton) skeleton.hidden = true;
+      if (tableWrap) tableWrap.hidden = false;
+      totalMostradas.textContent = String(solicitudes.length);
 
-        <!-- HISTORIAL Y ACEPTACIONES LEGALES AUDITADAS -->
-        <div style="display:grid;grid-template-columns:repeat(auto-fit, minmax(280px, 1fr));gap:1rem;margin-bottom:1.5rem;">
-          <div style="background:var(--hover-bg);padding:1rem;border-radius:var(--radius);border:1px solid var(--border);">
-            <strong style="font-size:0.875rem;color:var(--text);display:block;margin-bottom:0.5rem;">
-              <i class="bi bi-file-earmark-check"></i>
-              Aceptaciones Legales Auditadas
-            </strong>
-            <div id="detAceptaciones" style="font-size:0.8rem;color:var(--text-secondary);line-height:1.6;">
-              Consultando consentimientos...
-            </div>
-          </div>
-
-          <div style="background:var(--hover-bg);padding:1rem;border-radius:var(--radius);border:1px solid var(--border);">
-            <strong style="font-size:0.875rem;color:var(--text);display:block;margin-bottom:0.5rem;">
-              <i class="bi bi-clock-history"></i>
-              Historial de Revisión
-            </strong>
-            <div id="detHistorial" style="font-size:0.8rem;color:var(--text-secondary);line-height:1.6;">
-              Sin revisiones previas registradas.
-            </div>
-          </div>
-        </div>
-
-        <!-- PANEL DE DECISIONES ADMINISTRATIVAS -->
-        <div style="border-top:1px solid var(--border);padding-top:1.25rem;">
-          <strong style="font-size:0.95rem;color:var(--text);display:block;margin-bottom:0.75rem;">
-            Registrar decisión administrativa sobre esta solicitud:
-          </strong>
-
-          <div class="field-group" style="margin-bottom:1rem;">
-            <label class="field-label" for="adminObservaciones">
-              Observaciones / Justificación de la decisión:
-            </label>
-            <textarea
-              id="adminObservaciones"
-              class="field-control"
-              rows="2"
-              placeholder="Ej. Cédula consultada en portal de Registraduría y verificada vigente / Documento no coincide..."
-              style="padding-left:1rem;resize:vertical;"
-            ></textarea>
-          </div>
-
-          <div style="display:flex;align-items:center;gap:0.75rem;flex-wrap:wrap;justify-content:flex-end;">
-            <button
-              type="button"
-              class="btn-nav-prev"
-              id="btnPonerEnRevision"
-              style="border-color:#38bdf8;color:#0284c7;"
-            >
-              <i class="bi bi-clock"></i>
-              <span>Mantener en revisión</span>
-            </button>
-
-            <button
-              type="button"
-              class="btn-nav-prev"
-              id="btnSolicitarInfo"
-              style="border-color:#f59e0b;color:#d97706;"
-            >
-              <i class="bi bi-question-circle"></i>
-              <span>Solicitar info adicional</span>
-            </button>
-
-            <button
-              type="button"
-              class="btn-nav-prev"
-              id="btnRechazar"
-              style="border-color:#ef4444;color:#dc2626;"
-            >
-              <i class="bi bi-x-circle"></i>
-              <span>Rechazar</span>
-            </button>
-
-            <button
-              type="button"
-              class="btn-nav-next"
-              id="btnAprobar"
-              style="background:var(--success);margin-left:0;"
-            >
-              <i class="bi bi-check-circle-fill"></i>
-              <span>Aprobar Verificación</span>
-            </button>
-          </div>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <!-- SCRIPT CLIENT-SIDE DE GESTIÓN ADMINISTRATIVA -->
-  <script is:inline>
-    (function () {
-      const api = "http://127.0.0.1:8000/api";
-      const token = localStorage.getItem("token");
-      let usuarioSesion = null;
-      try {
-        usuarioSesion = JSON.parse(localStorage.getItem("usuario") || "null");
-      } catch {}
-
-      // Control de acceso en cliente
-      if (!token || Number(usuarioSesion?.rol) !== 1) {
-        alert("Acceso restringido: Se requiere inicio de sesión con permisos de Administrador.");
-        window.location.assign("/login/login");
+      if (!solicitudes.length) {
+        tablaBody.innerHTML = `<tr><td colspan="7"><div class="h-empty" style="padding:30px 12px;"><h3>Sin solicitudes en esta vista</h3><p>No se encontraron solicitudes con los filtros aplicados.</p></div></td></tr>`;
+        renderPagination(0);
+        actualizarSeleccionUI([]);
         return;
       }
 
-      let solicitudes = [];
-      let solicitudActual = null;
+      const totalPaginas = Math.max(1, Math.ceil(solicitudes.length / POR_PAGINA));
+      if (paginaActual > totalPaginas) paginaActual = totalPaginas;
+      const inicio = (paginaActual - 1) * POR_PAGINA;
+      const pagina = solicitudes.slice(inicio, inicio + POR_PAGINA);
+      tablaBody.replaceChildren();
 
-      const tablaBody = document.getElementById("verificacionesBody");
-      const filtroEstado = document.getElementById("filtroEstado");
-      const filtroRol = document.getElementById("filtroRol");
-      const buscarInput = document.getElementById("buscarInput");
-      const totalMostradas = document.getElementById("totalMostradas");
+      pagina.forEach((sol) => {
+        const idStr = String(sol.Id_Solicitud_Verificacion);
+        const tr = document.createElement("tr");
+        const fechaStr = sol.Fecha_Creacion
+          ? new Date(sol.Fecha_Creacion).toLocaleDateString("es-CO", { day: "2-digit", month: "short", year: "numeric" })
+          : "—";
+        const rolBadge = Number(sol.Id_Rol) === 2
+          ? `<span class="h-badge h-badge-primary">Trabajador</span>`
+          : `<span class="h-badge h-badge-info">Cliente</span>`;
 
-      const statTotal = document.getElementById("statTotal");
-      const statPendientes = document.getElementById("statPendientes");
-      const statRevision = document.getElementById("statRevision");
-      const statAprobadas = document.getElementById("statAprobadas");
-      const statRechazadas = document.getElementById("statRechazadas");
+        const tdCheck = document.createElement("td");
+        const cb = document.createElement("input");
+        cb.type = "checkbox";
+        cb.className = "h-check";
+        cb.checked = seleccionadas.has(idStr);
+        cb.setAttribute("aria-label", `Seleccionar solicitud ${idStr}`);
+        cb.addEventListener("change", () => {
+          if (cb.checked) seleccionadas.add(idStr); else seleccionadas.delete(idStr);
+          actualizarSeleccionUI(pagina);
+        });
+        tdCheck.appendChild(cb);
 
-      const modalRevision = document.getElementById("modalRevision");
-      const btnCerrarModal = document.getElementById("btnCerrarModal");
-
-      // Cargar listado desde la API
-      async function cargarSolicitudes() {
-        const estado = filtroEstado.value;
-        const rol = filtroRol.value;
-        const busqueda = buscarInput.value.trim();
-
-        let url = `${api}/admin/verificaciones?`;
-        if (estado) url += `estado=${encodeURIComponent(estado)}&`;
-        if (Number(rol) > 0) url += `rol=${encodeURIComponent(rol)}&`;
-        if (busqueda) url += `busqueda=${encodeURIComponent(busqueda)}&`;
-
-        try {
-          const res = await fetch(url, {
-            headers: { Authorization: `Bearer ${token}` },
-          });
-
-          if (!res.ok) {
-            if (res.status === 403 || res.status === 401) {
-              alert("Tu sesión administrativa ha vencido o no tienes permisos.");
-              window.location.assign("/login/login");
-              return;
-            }
-            throw new Error("No se pudo cargar la lista de solicitudes.");
-          }
-
-          solicitudes = await res.json();
-          renderTabla(solicitudes);
-
-          // Las métricas resumen todos los estados, aunque la tabla esté filtrada.
-          try {
-            const resMetricas = await fetch(`${api}/admin/verificaciones?estado=todos`, {
-              headers: { Authorization: `Bearer ${token}` },
-            });
-            if (resMetricas.ok) {
-              actualizarMetricas(await resMetricas.json());
-            } else {
-              actualizarMetricas(solicitudes);
-            }
-          } catch {
-            // Si la consulta de resumen falla, se conservan los contadores de la lista visible.
-            actualizarMetricas(solicitudes);
-          }
-        } catch (err) {
-          tablaBody.innerHTML = `
-            <tr>
-              <td colspan="7" class="text-center text-muted" style="padding:2rem;color:var(--danger);">
-                <i class="bi bi-exclamation-triangle" style="font-size:1.5rem;display:block;margin-bottom:0.5rem;"></i>
-                Error al conectar con la base de datos de verificaciones.
-              </td>
-            </tr>
-          `;
-        }
-      }
-
-      function actualizarMetricas(list) {
-        statTotal.textContent = list.length;
-        statPendientes.textContent = list.filter((s) => s.Estado === "pendiente").length;
-        statRevision.textContent = list.filter((s) => s.Estado === "en_revision").length;
-        statAprobadas.textContent = list.filter((s) => s.Estado === "aprobado").length;
-        statRechazadas.textContent = list.filter((s) => s.Estado === "rechazado").length;
-      }
-
-      function renderBadgeEstado(estado) {
-        const config = {
-          pendiente: { class: "badge-warning", icon: "bi-hourglass-split", label: "Pendiente" },
-          en_revision: { class: "badge-info", icon: "bi-eye", label: "En Revisión" },
-          aprobado: { class: "badge-success", icon: "bi-check-circle-fill", label: "Aprobado" },
-          requiere_informacion: { class: "badge-warning", icon: "bi-question-circle", label: "Requiere Info" },
-          rechazado: { class: "badge-danger", icon: "bi-x-circle-fill", label: "Rechazado" },
-        };
-        const c = config[estado] || { class: "badge-neutral", icon: "bi-circle", label: estado };
-        return `<span class="badge ${c.class}" style="display:inline-flex;align-items:center;gap:4px;font-size:0.8rem;padding:0.25rem 0.65rem;">
-          <i class="bi ${c.icon}"></i> ${c.label}
-        </span>`;
-      }
-
-      function renderTabla(list) {
-        if (!list || list.length === 0) {
-          tablaBody.innerHTML = `
-            <tr>
-              <td colspan="7" class="text-center text-muted" style="padding:3rem 1rem;">
-                No se encontraron solicitudes con los filtros aplicados.
-              </td>
-            </tr>
-          `;
-          totalMostradas.textContent = "0";
-          return;
-        }
-
-        totalMostradas.textContent = String(list.length);
-        tablaBody.innerHTML = "";
-
-        list.forEach((sol) => {
-          const tr = document.createElement("tr");
-
-          const fechaStr = sol.Fecha_Creacion
-            ? new Date(sol.Fecha_Creacion).toLocaleDateString("es-CO", { day: "2-digit", month: "short", year: "numeric" })
-            : "—";
-
-          const rolBadge = Number(sol.Id_Rol) === 2
-            ? `<span style="font-size:0.75rem;padding:2px 8px;border-radius:4px;background:#f5f3ff;color:#7c3aed;font-weight:700;">Trabajador</span>`
-            : `<span style="font-size:0.75rem;padding:2px 8px;border-radius:4px;background:#eff6ff;color:#2563eb;font-weight:700;">Cliente</span>`;
-
-          tr.innerHTML = `
-            <td>#${sol.Id_Solicitud_Verificacion}</td>
-            <td>
-              <div style="display:flex;align-items:center;gap:10px;">
-                <div style="width:34px;height:34px;border-radius:50%;background:var(--border);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:0.85rem;color:var(--text-secondary);flex-shrink:0;">
-                  ${sol.Nombre_Usuario ? sol.Nombre_Usuario.charAt(0).toUpperCase() : "U"}
-                </div>
-                <div>
-                  <strong style="color:var(--text);display:block;font-size:0.9rem;">${sol.Nombre_Usuario || "Usuario"}</strong>
-                  <small style="color:var(--text-secondary);">${sol.Correo_Usuario || ""}</small>
-                </div>
+        tr.innerHTML = `
+          <td>
+            <div style="display:flex;align-items:center;gap:10px;">
+              <span class="h-avatar h-avatar-sm">${(sol.Nombre_Usuario || "U").charAt(0).toUpperCase()}</span>
+              <div style="min-width:0;">
+                <strong style="display:block;color:var(--h-text);">${sol.Nombre_Usuario || "Usuario"} <span class="h-tabular" style="font-weight:500;color:var(--h-text-muted);font-size:11.5px;">#${sol.Id_Solicitud_Verificacion}</span></strong>
+                <small style="color:var(--h-text-3);">${sol.Correo_Usuario || ""}</small>
               </div>
-            </td>
-            <td>${rolBadge}</td>
-            <td>
-              <span class="summary-masked-badge">
-                ${sol.Tipo_Documento} ${sol.Numero_Documento_Enmascarado || "••••"}
-              </span>
-            </td>
-            <td>${fechaStr}</td>
-            <td>${renderBadgeEstado(sol.Estado)}</td>
-            <td>
-              <button
-                type="button"
-                class="btn-nav-prev btn-abrir-revision"
-                data-id="${sol.Id_Solicitud_Verificacion}"
-                style="padding:0.4rem 0.85rem;font-size:0.8rem;border-color:var(--primary);color:var(--primary);"
-              >
-                <i class="bi bi-person-vcard"></i>
+            </div>
+          </td>
+          <td>${rolBadge}</td>
+          <td class="h-tabular">${sol.Tipo_Documento} ${sol.Numero_Documento_Enmascarado || "••••"}</td>
+          <td class="h-tabular">${fechaStr}</td>
+          <td>${renderBadgeEstado(sol.Estado)}</td>
+          <td style="text-align:right;">
+            <div class="h-row-actions">
+              <button type="button" class="h-btn h-btn-secondary h-btn-sm btn-abrir-revision" data-id="${sol.Id_Solicitud_Verificacion}">
                 Consultar datos
               </button>
-            </td>
-          `;
+            </div>
+          </td>
+        `;
+        tr.prepend(tdCheck);
+        tablaBody.appendChild(tr);
+      });
 
-          tablaBody.appendChild(tr);
+      document.querySelectorAll(".btn-abrir-revision").forEach((btn) => {
+        btn.addEventListener("click", () => abrirModalDetalle(Number(btn.dataset.id)));
+      });
+
+      renderPagination(solicitudes.length);
+      actualizarSeleccionUI(pagina);
+    }
+
+    checkAll?.addEventListener("change", () => {
+      const inicio = (paginaActual - 1) * POR_PAGINA;
+      const pagina = solicitudes.slice(inicio, inicio + POR_PAGINA);
+      pagina.forEach((s) => {
+        const idStr = String(s.Id_Solicitud_Verificacion);
+        if (checkAll.checked) seleccionadas.add(idStr); else seleccionadas.delete(idStr);
+      });
+      renderTabla();
+    });
+
+    async function cargarSolicitudes() {
+      const estado = estadoFiltro;
+      const rol = filtroRol.value;
+      const busqueda = buscarInput.value.trim();
+
+      let url = `${api}/admin/verificaciones?`;
+      if (estado) url += `estado=${encodeURIComponent(estado)}&`;
+      if (Number(rol) > 0) url += `rol=${encodeURIComponent(rol)}&`;
+      if (busqueda) url += `busqueda=${encodeURIComponent(busqueda)}&`;
+
+      try {
+        const res = await fetch(url, { headers: { Authorization: `Bearer ${token}` } });
+        if (!res.ok) {
+          if (res.status === 401 || res.status === 403) {
+            window.location.assign("/login/login");
+            return;
+          }
+          throw new Error("No se pudo cargar la lista de solicitudes.");
+        }
+        solicitudes = await res.json();
+        paginaActual = 1;
+        renderTabla();
+
+        fetch(`${api}/admin/verificaciones?estado=todos`, { headers: { Authorization: `Bearer ${token}` } })
+          .then((r) => r.ok ? r.json() : solicitudes)
+          .then(actualizarMetricas)
+          .catch(() => actualizarMetricas(solicitudes));
+      } catch (err) {
+        if (skeleton) skeleton.hidden = true;
+        if (tableWrap) tableWrap.hidden = false;
+        tablaBody.innerHTML = `<tr><td colspan="7" style="text-align:center;padding:32px;color:var(--h-danger);">Error al conectar con la API de verificaciones.</td></tr>`;
+      }
+    }
+
+    async function abrirModalDetalle(id) {
+      try {
+        const res = await fetch(`${api}/admin/verificaciones/${id}`, { headers: { Authorization: `Bearer ${token}` } });
+        if (!res.ok) {
+          const e = await res.json().catch(() => ({}));
+          throw new Error(e.mensaje || "No fue posible consultar los datos.");
+        }
+        solicitudActual = await res.json();
+
+        document.getElementById("modalSubhead").textContent = `Solicitud #${solicitudActual.Id_Solicitud_Verificacion} · ${new Date(solicitudActual.Fecha_Creacion).toLocaleString("es-CO")}`;
+        document.getElementById("detNombre").textContent = solicitudActual.Nombre_Usuario || "—";
+        document.getElementById("detCorreo").textContent = solicitudActual.Correo_Usuario || "—";
+        document.getElementById("detTelefono").textContent = solicitudActual.Telefono_Usuario || "Sin teléfono";
+        document.getElementById("detRol").textContent = Number(solicitudActual.Id_Rol) === 2 ? "Trabajador Independiente" : "Cliente";
+        document.getElementById("detEstadoBadge").innerHTML = renderBadgeEstado(solicitudActual.Estado);
+        document.getElementById("detFechaSolicitud").textContent = `Ubicación: ${solicitudActual.Ubicacion_Usuario || "No especificada"}`;
+        document.getElementById("detTipoDoc").textContent = solicitudActual.Tipo_Documento || "No registrado";
+        document.getElementById("detNumeroDoc").textContent = solicitudActual.Numero_Documento || "No registrado";
+        const fe = solicitudActual.Fecha_Expedicion_Documento;
+        document.getElementById("detFechaExp").textContent = fe ? new Date(`${String(fe).slice(0, 10)}T00:00:00`).toLocaleDateString("es-CO") : "No registrada";
+
+        const detAcep = document.getElementById("detAceptaciones");
+        detAcep.innerHTML = solicitudActual.aceptacionesLegales?.length
+          ? solicitudActual.aceptacionesLegales.map((a) => `<div>✓ <strong>${a.Titulo || a.Codigo_Documento}</strong> (v${a.Version})</div>`).join("")
+          : "<em>Sin aceptaciones registradas.</em>";
+
+        const detHist = document.getElementById("detHistorial");
+        detHist.innerHTML = solicitudActual.Fecha_Revision
+          ? `<div><strong>Última revisión:</strong> ${new Date(solicitudActual.Fecha_Revision).toLocaleString("es-CO")}</div><div><strong>Revisor:</strong> ${solicitudActual.Nombre_Admin_Revisor || "Admin"}</div><div><strong>Notas:</strong> ${solicitudActual.Notas_Admin || solicitudActual.Motivo_Rechazo || solicitudActual.Informacion_Requerida || "Ninguna"}</div>`
+          : "<em>Aún sin revisión previa.</em>";
+
+        document.getElementById("adminObservaciones").value = "";
+        modalRevision.hidden = false;
+        modalRevision.setAttribute("aria-hidden", "false");
+        requestAnimationFrame(() => modalRevision.classList.add("open"));
+      } catch (err) {
+        window.hilfeToast?.(err instanceof Error ? err.message : "Error cargando detalle.", "error");
+      }
+    }
+
+    function cerrarModal() {
+      modalRevision.classList.remove("open");
+      modalRevision.setAttribute("aria-hidden", "true");
+      window.setTimeout(() => { modalRevision.hidden = true; solicitudActual = null; }, 220);
+    }
+
+    document.getElementById("btnCerrarModal")?.addEventListener("click", cerrarModal);
+    modalRevision?.addEventListener("click", (e) => { if (e.target === modalRevision) cerrarModal(); });
+    document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !modalRevision.hidden) cerrarModal(); });
+
+    async function enviarDecision(endpoint, payload) {
+      if (!solicitudActual) return;
+      try {
+        const res = await fetch(`${api}/admin/verificaciones/${solicitudActual.Id_Solicitud_Verificacion}/${endpoint}`, {
+          method: "PUT",
+          headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
+          body: JSON.stringify(payload),
         });
-
-        // Event listener a botones de revisión
-        document.querySelectorAll(".btn-abrir-revision").forEach((btn) => {
-          btn.addEventListener("click", () => {
-            const solId = Number(btn.getAttribute("data-id"));
-            abrirModalDetalle(solId);
-          });
-        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) throw new Error(data.mensaje || "Error al registrar la decisión.");
+        window.hilfeToast?.(data.mensaje || "Decisión registrada.", "success");
+        cerrarModal();
+        cargarSolicitudes();
+      } catch (err) {
+        window.hilfeToast?.(err instanceof Error ? err.message : "No se pudo completar.", "error");
       }
+    }
 
-      // Abrir modal con detalle completo auditado
-      async function abrirModalDetalle(id) {
-        try {
-          const res = await fetch(`${api}/admin/verificaciones/${id}`, {
-            headers: { Authorization: `Bearer ${token}` },
-          });
-
-          if (!res.ok) {
-            const error = await res.json().catch(() => ({}));
-            throw new Error(error.mensaje || `No fue posible consultar los datos (error ${res.status}).`);
-          }
-          solicitudActual = await res.json();
-
-          document.getElementById("modalSubhead").textContent = `Solicitud #${solicitudActual.Id_Solicitud_Verificacion} • Registrada el ${new Date(solicitudActual.Fecha_Creacion).toLocaleString("es-CO")}`;
-          document.getElementById("detNombre").textContent = solicitudActual.Nombre_Usuario || "—";
-          document.getElementById("detCorreo").textContent = solicitudActual.Correo_Usuario || "—";
-          document.getElementById("detTelefono").textContent = solicitudActual.Telefono_Usuario || "Sin teléfono";
-          document.getElementById("detRol").textContent = Number(solicitudActual.Id_Rol) === 2 ? "Trabajador Independiente" : "Cliente";
-          document.getElementById("detRol").style.color = Number(solicitudActual.Id_Rol) === 2 ? "var(--accent)" : "var(--primary)";
-
-          document.getElementById("detEstadoBadge").innerHTML = renderBadgeEstado(solicitudActual.Estado);
-          document.getElementById("detFechaSolicitud").textContent = `Ubicación: ${solicitudActual.Ubicacion_Usuario || "No especificada"}`;
-
-          // Los datos completos de identidad solo se consultan en el detalle protegido para administradores.
-          document.getElementById("detTipoDoc").textContent = solicitudActual.Tipo_Documento || "No registrado";
-          document.getElementById("detNumeroDoc").textContent = solicitudActual.Numero_Documento || "No registrado";
-          const fechaExpedicion = solicitudActual.Fecha_Expedicion_Documento;
-          document.getElementById("detFechaExp").textContent = fechaExpedicion
-            ? new Date(`${String(fechaExpedicion).slice(0, 10)}T00:00:00`).toLocaleDateString("es-CO", {
-                day: "2-digit",
-                month: "2-digit",
-                year: "numeric",
-              })
-            : "No registrada";
-
-          // Aceptaciones legales
-          const detAcep = document.getElementById("detAceptaciones");
-          if (solicitudActual.aceptacionesLegales && solicitudActual.aceptacionesLegales.length > 0) {
-            detAcep.innerHTML = solicitudActual.aceptacionesLegales
-              .map((a) => `<div><i class="bi bi-check2 text-success"></i> <strong>${a.Titulo || a.Codigo_Documento}</strong> (v${a.Version}) — ${new Date(a.Fecha_Aceptacion).toLocaleDateString("es-CO")}</div>`)
-              .join("");
-          } else {
-            detAcep.innerHTML = "<em>Sin registro formal de aceptaciones previas.</em>";
-          }
-
-          // Historial de revisión
-          const detHist = document.getElementById("detHistorial");
-          if (solicitudActual.Fecha_Revision) {
-            detHist.innerHTML = `
-              <div><strong>Última revisión:</strong> ${new Date(solicitudActual.Fecha_Revision).toLocaleString("es-CO")}</div>
-              <div><strong>Revisor:</strong> ${solicitudActual.Nombre_Admin_Revisor || "Administrador #" + solicitudActual.Revisado_Por}</div>
-              <div><strong>Notas:</strong> ${solicitudActual.Notas_Admin || solicitudActual.Motivo_Rechazo || solicitudActual.Informacion_Requerida || "Ninguna"}</div>
-            `;
-          } else {
-            detHist.innerHTML = "<em>Esta solicitud aún no ha sido revisada por ningún administrador.</em>";
-          }
-
-          document.getElementById("adminObservaciones").value = "";
-          modalRevision.classList.add("open");
-          modalRevision.setAttribute("aria-hidden", "false");
-        } catch (err) {
-          const mensaje = err instanceof TypeError
-            ? "No se pudo conectar con la API. Inicia el servidor Deno en el puerto 8000 y verifica que MySQL de XAMPP esté activo."
-            : (err.message || "Error al cargar los datos del trabajador.");
-          alert(mensaje);
-        }
-      }
-
-      function cerrarModal() {
-        modalRevision.classList.remove("open");
-        modalRevision.setAttribute("aria-hidden", "true");
-        solicitudActual = null;
-      }
-      btnCerrarModal?.addEventListener("click", cerrarModal);
-      modalRevision?.addEventListener("click", (e) => {
-        if (e.target === modalRevision) cerrarModal();
+    document.getElementById("btnAprobar")?.addEventListener("click", async () => {
+      const ok = await window.hilfeConfirm?.({
+        title: "Aprobar verificación",
+        message: "¿Confirmas que consultaste la cédula en Registraduría y está vigente?",
+        confirmText: "Aprobar",
+        variant: "primary",
       });
+      if (!ok) return;
+      const notas = document.getElementById("adminObservaciones").value.trim() || "Verificación manual en Registraduría exitosa. Cédula vigente.";
+      enviarDecision("aprobar", { notas });
+    });
 
-      // ACCIONES DE DECISIÓN ADMINISTRATIVA
-      async function enviarDecision(endpoint, payload) {
-        if (!solicitudActual) return;
-        try {
-          const res = await fetch(`${api}/admin/verificaciones/${solicitudActual.Id_Solicitud_Verificacion}/${endpoint}`, {
-            method: "PUT",
-            headers: {
-              "Content-Type": "application/json",
-              Authorization: `Bearer ${token}`,
-            },
-            body: JSON.stringify(payload),
-          });
+    document.getElementById("btnPonerEnRevision")?.addEventListener("click", () => {
+      const notas = document.getElementById("adminObservaciones").value.trim() || "En proceso de revisión manual.";
+      enviarDecision("en-revision", { notas });
+    });
 
-          const data = await res.json().catch(() => ({}));
-          if (!res.ok) throw new Error(data.mensaje || "Error al registrar la decisión.");
+    document.getElementById("btnSolicitarInfo")?.addEventListener("click", () => {
+      const obs = document.getElementById("adminObservaciones").value.trim();
+      if (!obs) { window.hilfeToast?.("Escribe en observaciones la información requerida.", "warning"); return; }
+      enviarDecision("solicitar-info", { infoRequerida: obs });
+    });
 
-          alert(`Éxito: ${data.mensaje}`);
-          cerrarModal();
-          cargarSolicitudes();
-        } catch (err) {
-          alert(`Error: ${err.message}`);
-        }
-      }
-
-      // 1. APROBAR
-      document.getElementById("btnAprobar")?.addEventListener("click", () => {
-        if (!confirm("¿Confirmas que consultaste la cédula en la Registraduría y se encuentra vigente? Esta acción aprobará la cuenta y otorgará los permisos.")) return;
-        const notas = document.getElementById("adminObservaciones").value.trim() || "Verificación manual en Registraduría exitosa. Cédula vigente.";
-        enviarDecision("aprobar", { notas });
+    document.getElementById("btnRechazar")?.addEventListener("click", async () => {
+      const obs = document.getElementById("adminObservaciones").value.trim();
+      if (!obs) { window.hilfeToast?.("Indica en observaciones el motivo formal del rechazo.", "warning"); return; }
+      const ok = await window.hilfeConfirm?.({
+        title: "Rechazar verificación",
+        message: "¿Estás seguro de rechazar esta solicitud de identidad?",
+        confirmText: "Rechazar",
+        variant: "danger",
       });
+      if (ok) enviarDecision("rechazar", { motivo: obs });
+    });
 
-      // 2. EN REVISIÓN
-      document.getElementById("btnPonerEnRevision")?.addEventListener("click", () => {
-        const notas = document.getElementById("adminObservaciones").value.trim() || "En proceso de revisión manual.";
-        enviarDecision("en-revision", { notas });
-      });
-
-      // 3. SOLICITAR INFO
-      document.getElementById("btnSolicitarInfo")?.addEventListener("click", () => {
-        const obs = document.getElementById("adminObservaciones").value.trim();
-        if (!obs) {
-          alert("Debes escribir en el campo de observaciones la información específica o documento que requiere corregir el usuario.");
-          return;
-        }
-        enviarDecision("solicitar-info", { infoRequerida: obs });
-      });
-
-      // 4. RECHAZAR
-      document.getElementById("btnRechazar")?.addEventListener("click", () => {
-        const obs = document.getElementById("adminObservaciones").value.trim();
-        if (!obs) {
-          alert("Debes indicar en las observaciones el motivo formal del rechazo de la solicitud.");
-          return;
-        }
-        if (!confirm("¿Estás seguro de que deseas rechazar esta solicitud de identidad?")) return;
-        enviarDecision("rechazar", { motivo: obs });
-      });
-
-      // Listeners de filtros
-      filtroEstado?.addEventListener("change", cargarSolicitudes);
-      filtroRol?.addEventListener("change", cargarSolicitudes);
-      buscarInput?.addEventListener("input", () => {
-        clearTimeout(buscarInput._timer);
-        buscarInput._timer = setTimeout(cargarSolicitudes, 300);
-      });
-
+    document.getElementById("filtroEstadoChips")?.addEventListener("click", (e) => {
+      const btn = e.target instanceof Element ? e.target.closest("[data-estado]") : null;
+      if (!btn) return;
+      estadoFiltro = btn.dataset.estado || "pendiente";
+      document.querySelectorAll("#filtroEstadoChips .h-chip").forEach((c) => c.classList.remove("active"));
+      btn.classList.add("active");
       cargarSolicitudes();
-    })();
-  </script>
-</Layout>
+    });
+    filtroRol?.addEventListener("change", cargarSolicitudes);
+    buscarInput?.addEventListener("input", () => {
+      clearTimeout(buscarInput._timer);
+      buscarInput._timer = setTimeout(cargarSolicitudes, 300);
+    });
+
+    cargarSolicitudes();
+  })();
+</script>

@@ -1,268 +1,749 @@
 ---
-import Layout from '../../layouts/Layout.astro';
-import UserMenu from '../../components/UserMenu.astro';
-import '../../components/styles/admin.css';
-import '../../components/styles/admin-polish.css';
-
-// ─────────────────────────────────────────────
-// DATOS: reemplaza estos valores por tu backend
-// (ej: const res = await fetch('http://localhost:PUERTO/api/admin/dashboard'))
-// ─────────────────────────────────────────────
-const stats = {
-  totalUsuarios: 128,
-  totalTrabajadores: 42,
-  citasMes: 67,
-  califPromedio: 4.6,
-};
-
-interface Cita {
-  cliente: string;
-  trabajador: string;
-  servicio: string;
-  fecha: string; // ISO: YYYY-MM-DD
-  estado: 'confirmada' | 'pendiente' | 'finalizada' | 'cancelada' | string;
-}
-
-const citas: Cita[] = [
-  { cliente: 'Laura Gómez', trabajador: 'Carlos Ruiz', servicio: 'Plomería', fecha: '2026-09-22', estado: 'confirmada' },
-  { cliente: 'Andrés Peña', trabajador: 'María Torres', servicio: 'Electricidad', fecha: '2026-09-21', estado: 'pendiente' },
-  { cliente: 'Sofía Rojas', trabajador: 'Juan Díaz', servicio: 'Pintura', fecha: '2026-09-19', estado: 'finalizada' },
-  { cliente: 'Camilo Ortiz', trabajador: 'Pedro León', servicio: 'Carpintería', fecha: '2026-09-18', estado: 'cancelada' },
-];
-
-const badgeClass = (estado: string) =>
-  ({
-    confirmada: 'badge-success',
-    pendiente: 'badge-warning',
-    finalizada: 'badge-info',
-    cancelada: 'badge-danger',
-  })[estado] ?? 'badge-neutral';
-
-const formatFecha = (iso: string) =>
-  new Date(iso + 'T00:00:00').toLocaleDateString('es-CO', {
-    day: '2-digit',
-    month: '2-digit',
-    year: 'numeric',
-  });
-
-const cards = [
-  { icon: 'users', color: 'primary', value: stats.totalUsuarios, label: 'Usuarios totales', trend: 'Clientes registrados', up: true },
-  { icon: 'hard-hat', color: 'success', value: stats.totalTrabajadores, label: 'Trabajadores activos', trend: 'Trabajadores registrados', up: true },
-  { icon: 'calendar-check', color: 'warning', value: stats.citasMes, label: 'Citas este mes', trend: 'Mes actual', up: true },
-  { icon: 'star', color: 'danger', value: stats.califPromedio, label: 'Calificación promedio', trend: 'Sin cambios', up: false },
-];
+import Layout from "../../layouts/Layout.astro";
+import AdminShell from "../../components/AdminShell.astro";
+import Skeleton from "../../components/ui/Skeleton.astro";
 ---
 
-<Layout title="Dashboard">
-  <div class="admin-layout">
-    <!-- ====== SIDEBAR ====== -->
-    <aside class="sidebar">
-      <div class="sidebar-logo">
-        <div class="logo">
-          Hilf<span class="logo-accent">'e</span>
+<Layout title="Dashboard Administrativo — Hilf'e">
+  <AdminShell
+    title="Dashboard"
+    subtitle="Resumen general de la plataforma"
+    active="dashboard"
+    hasRightRail={true}
+  >
+    <Fragment slot="rail-top-extra">
+      <a href="/admin/verificaciones" class="h-icon-btn" aria-label="Verificaciones pendientes" title="Ir a verificaciones">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+        <span class="h-notif-dot" id="admRailNotifDot" hidden></span>
+      </a>
+    </Fragment>
+
+    <!-- Encabezado con saludo + Cifra Protagonista + Gráfica de Línea Interactiva -->
+    <section class="h-card adm-hero-chart-card h-stagger">
+      <div class="adm-hero-top">
+        <div>
+          <p class="h-subtitle" id="admGreeting" style="font-size:14px;">Bienvenido de vuelta, Administrador</p>
+          <div class="adm-hero-figure-row">
+            <h2 class="h-hero-figure" id="admHeroCitas">—</h2>
+            <span class="adm-hero-delta" id="admHeroDelta">Cargando actividad...</span>
+          </div>
         </div>
-        <small>"Conectamos soluciones contigo."</small>
+
+        <div class="h-chips" id="admRangeSelector" role="tablist" aria-label="Rango temporal">
+          <button type="button" class="h-chip" data-range="semana">Semana</button>
+          <button type="button" class="h-chip active" data-range="mes">Mes</button>
+          <button type="button" class="h-chip" data-range="anio">Año</button>
+        </div>
       </div>
 
-      <span class="sidebar-label">General</span>
-      <a href="/admin/admin" class="sidebar-item active">
-        <i data-lucide="layout-dashboard"></i> Dashboard
-      </a>
-      <a href="/admin/verificaciones" class="sidebar-item">
-        <i data-lucide="shield-check"></i> Verificaciones
-        <span class="admin-verification-alert" id="adminVerificationAlert" title="Solicitudes pendientes de revisión" aria-label="Solicitudes pendientes de revisión">
-          <i data-lucide="bell" aria-hidden="true"></i>
-          <span id="adminVerificationCount" aria-live="polite">0</span>
-        </span>
-      </a>
-      <a href="/admin/usuario" class="sidebar-item">
-        <i data-lucide="users"></i> Usuarios
-      </a>
-      <a href="/admin/trabajadores" class="sidebar-item">
-        <i data-lucide="hard-hat"></i> Trabajadores
-      </a>
+      <!-- Gráfica de línea animada con tooltip interactivo -->
+      <div class="adm-line-chart-wrap" id="admLineChartWrap">
+        <div class="adm-line-tooltip" id="admLineTooltip" hidden></div>
+        <svg id="admLineChartSvg" viewBox="0 0 720 210" preserveAspectRatio="none" aria-label="Tendencia de solicitudes">
+          <!-- Renderizado dinámico -->
+        </svg>
+      </div>
+    </section>
 
-      <span class="sidebar-label">Plataforma</span>
-      <a href="/admin/citas" class="sidebar-item">
-        <i data-lucide="calendar-check"></i> Citas
-      </a>
-      <a href="/admin/categoria" class="sidebar-item">
-        <i data-lucide="tag"></i> Categorías
-      </a>
+    <!-- Tabla Moderna (Checkboxes + Avatares + Badges + Barra Proporción + Paginación) -->
+    <section class="h-card h-stagger">
+      <div class="adm-table-toolbar">
+        <div class="h-chips" id="admTableFilters">
+          <button type="button" class="h-chip active" data-tbl-filter="todos">Todas</button>
+          <button type="button" class="h-chip" data-tbl-filter="pendiente">Pendientes</button>
+          <button type="button" class="h-chip" data-tbl-filter="curso">En curso</button>
+          <button type="button" class="h-chip" data-tbl-filter="finalizado">Finalizadas</button>
+        </div>
 
-      <span class="sidebar-label">Cuenta</span>
-      <a href="/" class="sidebar-item">
-        <i data-lucide="home"></i> Ver sitio
-      </a>
-      <a href="/" class="sidebar-item sidebar-item-danger" id="cerrarSesionAdmin">
-        <i data-lucide="log-out"></i> Cerrar sesión
-      </a>
-    </aside>
-
-    <!-- ====== MAIN CONTENT ====== -->
-    <div class="admin-main">
-      <!-- ====== TOP NAVBAR ====== -->
-      <nav class="navbar-hilfe">
-        <div class="nav-inner">
-          <div class="logo">
-            Hilf<span class="logo-accent">'e</span>
+        <div style="display:flex;align-items:center;gap:8px;flex:1;justify-content:flex-end;min-width:200px;">
+          <span id="admBulkCount" class="h-badge h-badge-primary" hidden>0 seleccionadas</span>
+          <div class="h-search-box" style="width:min(100%, 240px);">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+            <input type="search" id="admTableSearch" class="h-input" placeholder="Buscar cliente o servicio..." aria-label="Buscar en la tabla" />
           </div>
+        </div>
+      </div>
 
-          <div class="nav-actions">
-            <button type="button" class="theme-toggle" aria-label="Cambiar tema">
-              <svg class="theme-icon-light" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
-              <svg class="theme-icon-dark" style="display:none" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+      <div id="admTableSkeleton" style="padding:18px 20px;display:grid;gap:10px;">
+        <Skeleton height="42px" />
+        <Skeleton height="42px" />
+        <Skeleton height="42px" />
+        <Skeleton height="42px" />
+      </div>
+
+      <div class="h-table-wrap" id="admTableWrap" hidden>
+        <table class="h-table">
+          <thead>
+            <tr>
+              <th style="width:36px;">
+                <input type="checkbox" class="h-check" id="admSelectAll" aria-label="Seleccionar todas las filas visibles" />
+              </th>
+              <th>Solicitud</th>
+              <th>Trabajador</th>
+              <th>Estado</th>
+              <th>Progreso</th>
+              <th style="text-align:right;width:72px;">Acción</th>
+            </tr>
+          </thead>
+          <tbody id="admMainTableBody"></tbody>
+        </table>
+      </div>
+
+      <div class="h-pagination">
+        <span id="admPageLabel" class="h-tabular">Página 1 de 1</span>
+        <div class="h-pagination-controls">
+          <button type="button" class="h-page-btn" id="admPrevPage">Anterior</button>
+          <button type="button" class="h-page-btn" id="admNextPage">Siguiente</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== PANEL LATERAL DERECHO ==================== -->
+    <Fragment slot="right-rail">
+      <!-- 2 Tarjetas Destacadas -->
+      <section aria-label="Indicadores clave">
+        <div class="adm-rail-head">
+          <h2 class="h-title-md">Resumen rápido</h2>
+          <a href="/admin/verificaciones" class="h-subtitle" style="color:var(--h-accent-bright);font-size:12px;">Ver todo</a>
+        </div>
+
+        <div class="adm-highlight-pair">
+          <a href="/admin/verificaciones" class="adm-highlight-card">
+            <span class="adm-highlight-icon">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>
+            </span>
+            <span class="h-subtitle" style="font-size:12px;">Verificaciones</span>
+            <strong class="h-tabular" id="admRailPendVerif">0</strong>
+            <small style="color:var(--h-warning-text);">Pendientes hoy</small>
+            <span class="adm-highlight-link">Revisar →</span>
+          </a>
+
+          <a href="/admin/trabajadores" class="adm-highlight-card">
+            <span class="adm-highlight-icon">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/></svg>
+            </span>
+            <span class="h-subtitle" style="font-size:12px;">Trabajadores</span>
+            <strong class="h-tabular" id="admRailTrabajadores">0</strong>
+            <small style="color:var(--h-accent-bright);" id="admRailVerifPct">0% verificados</small>
+            <span class="adm-highlight-link">Gestionar →</span>
+          </a>
+        </div>
+      </section>
+
+      <!-- Donut Servicios por Categoría -->
+      <section class="adm-rail-box" aria-label="Servicios por categoría">
+        <div class="adm-rail-head">
+          <h3 class="h-title-md">Servicios por categoría</h3>
+          <a href="/admin/categoria" class="h-subtitle" style="font-size:12px;">Categorías</a>
+        </div>
+        <div id="admDonutBox" style="margin-top:12px;">
+          <Skeleton height="120px" radius="12px" />
+        </div>
+      </section>
+
+      <!-- Lista compacta de Actividad / Verificaciones recientes -->
+      <section aria-label="Actividad reciente" style="display:flex;flex-direction:column;gap:10px;">
+        <div class="adm-rail-head">
+          <h3 class="h-title-md">Actividad reciente</h3>
+          <a href="/admin/citas" class="h-subtitle" style="font-size:12px;">Ver más</a>
+        </div>
+        <div class="adm-compact-list" id="admActivityList">
+          <Skeleton height="44px" />
+          <Skeleton height="44px" />
+          <Skeleton height="44px" />
+        </div>
+      </section>
+    </Fragment>
+
+    <Fragment slot="modals">
+      <div class="h-drawer-backdrop" id="admQuickDrawer" role="dialog" aria-modal="true" aria-labelledby="admDrawerTitle" hidden>
+        <div class="h-drawer">
+          <div class="h-modal-head">
+            <div>
+              <h3 id="admDrawerTitle">Detalle</h3>
+              <p class="h-subtitle" id="admDrawerSub"></p>
+            </div>
+            <button type="button" class="h-btn h-btn-ghost h-btn-icon" id="admDrawerClose" aria-label="Cerrar">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
             </button>
-
-            <UserMenu />
           </div>
-        </div>
-      </nav>
-
-      <div class="admin-content">
-        <!-- Page header -->
-        <div class="content-header">
-          <h1>Dashboard</h1>
-          <p>Resumen general de la plataforma</p>
-        </div>
-
-        <!-- ====== METRICS GRID ====== -->
-        <div class="stats-grid stagger">
-          {cards.map((c) => (
-            <div class="stat-card">
-              <div class={`stat-card-icon ${c.color}`}>
-                <i data-lucide={c.icon} style="width:22px;height:22px"></i>
-              </div>
-              <div class="stat-card-body">
-                <div class="stat-card-value">{c.value}</div>
-                <div class="stat-card-label">{c.label}</div>
-                <div class={`stat-card-trend ${c.up ? 'up' : ''}`}>{c.trend}</div>
-              </div>
-            </div>
-          ))}
-        </div>
-
-        <!-- ====== BANNER VERIFICACIONES ====== -->
-        <div class="admin-card" style="margin-bottom:1.5rem;background:linear-gradient(135deg, var(--bg-card) 0%, var(--primary-soft) 100%);border:1.5px solid var(--border);">
-          <div style="padding:1.5rem;display:flex;align-items:center;justify-content:space-between;gap:1.5rem;flex-wrap:wrap;">
-            <div style="display:flex;align-items:center;gap:1rem;">
-              <div style="width:48px;height:48px;border-radius:12px;background:var(--primary);color:#fff;display:flex;align-items:center;justify-content:center;font-size:1.5rem;flex-shrink:0;">
-                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>
-              </div>
-              <div>
-                <h3 style="font-size:1.15rem;font-weight:700;color:var(--text);margin-bottom:0.25rem;">
-                  Gestión de Verificación de Identidad
-                </h3>
-                <p style="font-size:0.875rem;color:var(--text-secondary);margin:0;">
-                  Revisa solicitudes de clientes y trabajadores con cotejo manual oficial en la Registraduría Nacional del Estado Civil.
-                </p>
-              </div>
-            </div>
-            <a href="/admin/verificaciones" class="btn btn-primary" style="text-decoration:none;display:inline-flex;align-items:center;gap:8px;">
-              <span>Abrir Verificaciones</span>
-              <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
-            </a>
-          </div>
-        </div>
-
-        <!-- ====== RECENT CITAS TABLE ====== -->
-        <div class="admin-card">
-          <div class="admin-card-header">
-            <h3>
-              <i data-lucide="clipboard-list"></i>
-              Citas recientes
-            </h3>
-            <a href="/admin/citas" class="btn btn-secondary btn-sm">Ver todas →</a>
-          </div>
-          <div class="table-wrap">
-            <table class="table">
-              <thead>
-                <tr>
-                  <th>Cliente</th>
-                  <th>Trabajador</th>
-                  <th>Servicio</th>
-                  <th>Fecha</th>
-                  <th>Estado</th>
-                </tr>
-              </thead>
-              <tbody>
-                {citas.length > 0 ? (
-                  citas.map((c) => (
-                    <tr>
-                      <td><strong>{c.cliente}</strong></td>
-                      <td>{c.trabajador}</td>
-                      <td>{c.servicio}</td>
-                      <td>{formatFecha(c.fecha)}</td>
-                      <td><span class={`badge ${badgeClass(c.estado)}`}>{c.estado}</span></td>
-                    </tr>
-                  ))
-                ) : (
-                  <tr>
-                    <td colspan="5">
-                      <div class="empty-state">
-                        <div class="empty-state-icon">
-                          <i data-lucide="inbox" style="width:40px;height:40px"></i>
-                        </div>
-                        <h3>No hay citas</h3>
-                        <p>Aún no hay citas registradas en la plataforma.</p>
-                      </div>
-                    </td>
-                  </tr>
-                )}
-              </tbody>
-            </table>
+          <div class="h-modal-body" id="admDrawerBody"></div>
+          <div class="h-modal-foot">
+            <a href="/admin/citas" class="h-btn h-btn-primary h-btn-sm">Ir a Citas</a>
+            <button type="button" class="h-btn h-btn-secondary h-btn-sm" id="admDrawerCancel">Cerrar</button>
           </div>
         </div>
       </div>
-    </div>
-  </div>
+    </Fragment>
+  </AdminShell>
+</Layout>
 
-  <script is:inline src="https://unpkg.com/lucide@latest"></script>
-  <style>
-    .admin-verification-alert { display:inline-flex; align-items:center; justify-content:center; gap:4px; min-width:36px; height:25px; margin-left:auto; padding:0 7px; border:1px solid color-mix(in srgb,var(--danger,#dc2626) 20%,transparent); border-radius:999px; background:color-mix(in srgb,var(--danger,#dc2626) 9%,var(--bg-card,#fff)); color:var(--danger,#dc2626); font-size:11px; font-weight:750; line-height:1; font-variant-numeric:tabular-nums; }
-    .admin-verification-alert svg { width:14px; height:14px; }
-  </style>
-  <script is:inline>
-    // Iconos Lucide
-    if (window.lucide) lucide.createIcons();
+<style is:global>
 
-    (function () {
-      const countElement = document.getElementById('adminVerificationCount');
-      const alertElement = document.getElementById('adminVerificationAlert');
-      if (!countElement || !alertElement) return;
+  .adm-hero-chart-card {
+    padding: 22px;
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+  }
+  .adm-hero-top {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 14px;
+  }
+  .adm-hero-figure-row {
+    display: flex;
+    align-items: baseline;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-top: 8px;
+  }
+  .adm-hero-delta {
+    font-size: 12.5px;
+    font-weight: 500;
+    color: var(--h-accent-bright);
+  }
 
-      async function actualizarSolicitudesPendientes() {
-        const token = localStorage.getItem('token');
-        let usuario = null;
-        try { usuario = JSON.parse(localStorage.getItem('usuario') || 'null'); } catch {}
-        if (!token || Number(usuario?.rol) !== 1) return;
-        try {
-          const res = await fetch('http://127.0.0.1:8000/api/admin/verificaciones?estado=pendiente', {
-            headers: { Authorization: `Bearer ${token}` },
-          });
-          if (!res.ok) return;
-          const solicitudes = await res.json();
-          if (!Array.isArray(solicitudes)) return;
-          const pendientes = solicitudes.filter((solicitud) => solicitud.Estado === 'pendiente').length;
-          countElement.textContent = pendientes > 99 ? '99+' : String(pendientes);
-          alertElement.title = `${pendientes} solicitudes pendientes de revisión`;
-          alertElement.setAttribute('aria-label', `${pendientes} solicitudes pendientes de revisión`);
-        } catch {}
+  .adm-line-chart-wrap {
+    position: relative;
+    width: 100%;
+    height: 215px;
+  }
+  .adm-line-chart-wrap svg {
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+  }
+  .adm-chart-path {
+    stroke-dasharray: 1200;
+    stroke-dashoffset: 1200;
+    animation: adm-draw-line 700ms var(--ease-out) forwards;
+  }
+  @keyframes adm-draw-line {
+    to { stroke-dashoffset: 0; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .adm-chart-path { stroke-dashoffset: 0; animation: none; }
+  }
+  .adm-line-tooltip {
+    position: absolute;
+    z-index: 10;
+    pointer-events: none;
+    padding: 8px 11px;
+    border: 1px solid var(--h-border-strong);
+    border-radius: 9px;
+    background: var(--h-surface-panel);
+    box-shadow: var(--h-shadow-md);
+    font-size: 12px;
+    color: var(--h-text);
+    white-space: nowrap;
+    transform: translate(-50%, -110%);
+  }
+
+  .adm-table-toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+    padding: 14px 18px;
+    border-bottom: 1px solid var(--h-border-light);
+  }
+
+  .adm-rail-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 12px;
+  }
+  .adm-highlight-pair {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+  .adm-highlight-card {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    padding: 14px;
+    border: 1px solid var(--h-border);
+    border-radius: var(--h-radius-md);
+    background: var(--h-surface);
+    transition: border-color 160ms ease, background-color 160ms ease;
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .adm-highlight-card:hover {
+      border-color: var(--h-accent-border);
+      background: var(--h-surface-2);
+    }
+  }
+  .adm-highlight-icon {
+    display: grid;
+    place-items: center;
+    width: 30px;
+    height: 30px;
+    margin-bottom: 4px;
+    border-radius: 8px;
+    background: var(--h-accent-soft);
+    color: var(--h-accent-bright);
+  }
+  .adm-highlight-card strong {
+    font-size: 22px;
+    font-weight: 600;
+    color: var(--h-text);
+    line-height: 1.15;
+  }
+  .adm-highlight-card small {
+    font-size: 11px;
+    font-weight: 500;
+  }
+  .adm-highlight-link {
+    margin-top: 6px;
+    font-size: 11.5px;
+    font-weight: 500;
+    color: var(--h-accent-bright);
+  }
+
+  .adm-rail-box {
+    padding: 16px;
+    border: 1px solid var(--h-border);
+    border-radius: var(--h-radius-md);
+    background: var(--h-surface);
+  }
+  .adm-compact-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .adm-compact-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 9px 10px;
+    border: 1px solid var(--h-border-light);
+    border-radius: 10px;
+    background: var(--h-surface);
+    min-width: 0;
+  }
+</style>
+
+<script is:inline>
+  (() => {
+    const api = "http://127.0.0.1:8000/api";
+    const token = localStorage.getItem("token");
+    const leerArreglo = (d) => Array.isArray(d) ? d : Array.isArray(d?.value) ? d.value : [];
+    const norm = (s) => String(s || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+
+    // Greeting with admin name
+    try {
+      const u = JSON.parse(localStorage.getItem("usuario") || "null");
+      if (u?.nombre) document.getElementById("admGreeting").textContent = `Bienvenido de vuelta, ${u.nombre}`;
+    } catch {}
+
+    let solicitudesAll = [];
+    let trabajadoresAll = [];
+    let serviciosAll = [];
+    let categoriasAll = [];
+    let verificacionesPend = [];
+
+    // ==================== 1. GRÁFICA DE LÍNEA ANIMADA CON TOOLTIP ====================
+    let rangeActual = "mes";
+    const meses = ["Ene", "Feb", "Mar", "Abr", "May", "Jun", "Jul", "Ago", "Sep", "Oct", "Nov", "Dic"];
+
+    function buildSeries(range) {
+      if (range === "semana") {
+        const labels = ["Lun", "Mar", "Mié", "Jue", "Vie", "Sáb", "Dom"];
+        const totales = [0, 0, 0, 0, 0, 0, 0];
+        const finalizadas = [0, 0, 0, 0, 0, 0, 0];
+        solicitudesAll.forEach((s) => {
+          const d = new Date(s.Fecha_Servicio);
+          if (Number.isNaN(d.getTime())) return;
+          const idx = (d.getDay() + 6) % 7;
+          totales[idx]++;
+          if (s.Estado_Solicitudes === "finalizado") finalizadas[idx]++;
+        });
+        return { labels, totales, finalizadas };
       }
-      actualizarSolicitudesPendientes();
-      window.setInterval(actualizarSolicitudesPendientes, 60000);
-    })();
-
-    document.getElementById('cerrarSesionAdmin')?.addEventListener('click', function (event) {
-      if (!window.confirm('¿Estás seguro de que quieres cerrar sesión?')) {
-        event.preventDefault();
-        return;
+      if (range === "anio") {
+        const yearNow = new Date().getFullYear();
+        const labels = [String(yearNow - 2), String(yearNow - 1), String(yearNow)];
+        const totales = [0, 0, 0];
+        const finalizadas = [0, 0, 0];
+        solicitudesAll.forEach((s) => {
+          const y = new Date(s.Fecha_Servicio).getFullYear();
+          const idx = labels.indexOf(String(y));
+          if (idx >= 0) {
+            totales[idx]++;
+            if (s.Estado_Solicitudes === "finalizado") finalizadas[idx]++;
+          }
+        });
+        return { labels, totales, finalizadas };
       }
-      localStorage.removeItem('token');
-      localStorage.removeItem('usuario');
-      event.preventDefault();
-      window.location.assign('/');
+      const totales = new Array(12).fill(0);
+      const finalizadas = new Array(12).fill(0);
+      solicitudesAll.forEach((s) => {
+        const d = new Date(s.Fecha_Servicio);
+        if (Number.isNaN(d.getTime())) return;
+        const m = d.getMonth();
+        totales[m]++;
+        if (s.Estado_Solicitudes === "finalizado") finalizadas[m]++;
+      });
+      return { labels: meses, totales, finalizadas };
+    }
+
+    function renderLineChart() {
+      const svg = document.getElementById("admLineChartSvg");
+      const wrap = document.getElementById("admLineChartWrap");
+      const tooltip = document.getElementById("admLineTooltip");
+      if (!svg || !wrap) return;
+
+      const { labels, totales, finalizadas } = buildSeries(rangeActual);
+      const W = 720, H = 210, padL = 16, padR = 56, padT = 18, padB = 28;
+      const plotW = W - padL - padR;
+      const plotH = H - padT - padB;
+      const maxVal = Math.max(4, ...totales, ...finalizadas);
+
+      const xFor = (i) => padL + (labels.length > 1 ? (i / (labels.length - 1)) * plotW : plotW / 2);
+      const yFor = (v) => padT + plotH - (v / maxVal) * plotH;
+
+      const smoothPath = (pts) => {
+        if (!pts.length) return "";
+        if (pts.length === 1) return `M${pts[0].x},${pts[0].y}`;
+        let d = `M${pts[0].x.toFixed(1)},${pts[0].y.toFixed(1)}`;
+        for (let i = 0; i < pts.length - 1; i++) {
+          const p0 = pts[i], p1 = pts[i + 1];
+          const cx = (p0.x + p1.x) / 2;
+          d += ` C${cx.toFixed(1)},${p0.y.toFixed(1)} ${cx.toFixed(1)},${p1.y.toFixed(1)} ${p1.x.toFixed(1)},${p1.y.toFixed(1)}`;
+        }
+        return d;
+      };
+
+      const ptsTot = totales.map((v, i) => ({ x: xFor(i), y: yFor(v), v, label: labels[i] }));
+      const ptsFin = finalizadas.map((v, i) => ({ x: xFor(i), y: yFor(v), v, label: labels[i] }));
+
+      const gridLines = [0.25, 0.5, 0.75, 1].map((r) => {
+        const y = (padT + plotH * (1 - r)).toFixed(1);
+        return `<line x1="${padL}" y1="${y}" x2="${W - padR}" y2="${y}" stroke="var(--h-border-light)" stroke-width="1"/>`;
+      }).join("");
+
+      const xLabels = labels.map((lbl, i) =>
+        `<text x="${xFor(i).toFixed(1)}" y="${H - 6}" text-anchor="middle" fill="var(--h-text-muted)" font-size="11">${lbl}</text>`
+      ).join("");
+
+      const lastTot = ptsTot[ptsTot.length - 1];
+      const lastFin = ptsFin[ptsFin.length - 1];
+
+      svg.innerHTML = `
+        ${gridLines}
+        <path class="adm-chart-path" d="${smoothPath(ptsTot)}" fill="none" stroke="var(--h-accent-bright)" stroke-width="2.2" stroke-linecap="round"/>
+        <path class="adm-chart-path" d="${smoothPath(ptsFin)}" fill="none" stroke="var(--h-text-3)" stroke-width="1.6" stroke-dasharray="4 4" stroke-linecap="round"/>
+        <line id="admCrosshair" x1="0" y1="${padT}" x2="0" y2="${padT + plotH}" stroke="var(--h-border-strong)" stroke-width="1" opacity="0"/>
+        ${xLabels}
+        <g transform="translate(${(W - padR + 6).toFixed(1)}, ${Math.max(12, lastTot.y - 10).toFixed(1)})">
+          <rect width="46" height="20" rx="10" fill="var(--h-accent)"/>
+          <text x="23" y="13.5" text-anchor="middle" fill="var(--h-accent-fg)" font-size="10.5" font-weight="600">${lastTot.v} tot</text>
+        </g>
+        <g transform="translate(${(W - padR + 6).toFixed(1)}, ${Math.min(H - 46, lastFin.y + 4).toFixed(1)})">
+          <rect width="46" height="20" rx="10" fill="var(--h-surface-3)" stroke="var(--h-border)"/>
+          <text x="23" y="13.5" text-anchor="middle" fill="var(--h-text-2)" font-size="10.5" font-weight="600">${lastFin.v} fin</text>
+        </g>
+      `;
+
+      svg.onmousemove = (ev) => {
+        const rect = svg.getBoundingClientRect();
+        const relX = ((ev.clientX - rect.left) / rect.width) * W;
+        let nearestIdx = 0;
+        let minDist = Infinity;
+        ptsTot.forEach((p, idx) => {
+          const d = Math.abs(p.x - relX);
+          if (d < minDist) { minDist = d; nearestIdx = idx; }
+        });
+        const pt = ptsTot[nearestIdx];
+        const pf = ptsFin[nearestIdx];
+        const ch = document.getElementById("admCrosshair");
+        if (ch) { ch.setAttribute("x1", pt.x); ch.setAttribute("x2", pt.x); ch.setAttribute("opacity", "1"); }
+        if (tooltip) {
+          tooltip.innerHTML = `<strong>${pt.label}</strong><br><span style="color:var(--h-accent-bright);">●</span> Solicitudes: <b>${pt.v}</b><br><span style="color:var(--h-text-3);">●</span> Finalizadas: <b>${pf.v}</b>`;
+          tooltip.style.left = `${(pt.x / W) * rect.width}px`;
+          tooltip.style.top = `${(pt.y / H) * rect.height}px`;
+          tooltip.hidden = false;
+        }
+      };
+      svg.onmouseleave = () => {
+        const ch = document.getElementById("admCrosshair");
+        if (ch) ch.setAttribute("opacity", "0");
+        if (tooltip) tooltip.hidden = true;
+      };
+    }
+
+    document.getElementById("admRangeSelector")?.addEventListener("click", (e) => {
+      const btn = e.target instanceof Element ? e.target.closest("[data-range]") : null;
+      if (!btn) return;
+      rangeActual = btn.dataset.range || "mes";
+      document.querySelectorAll("#admRangeSelector .h-chip").forEach((c) => c.classList.remove("active"));
+      btn.classList.add("active");
+      renderLineChart();
     });
 
-  </script>
-</Layout>
+    // ==================== 2. TABLA MODERNA CON CHECKBOXES + PROPORCIÓN + PAGINACIÓN ====================
+    let filtroTabla = "todos";
+    let paginaActual = 1;
+    const POR_PAGINA = 5;
+    const seleccionadas = new Set();
+
+    const EST_LABEL = { pendiente: "Pendiente", aceptado: "Aceptada", en_proceso: "En proceso", rumbo_a_ubicacion: "En camino", trabajo_realizado: "Realizado", finalizado: "Finalizada", cancelada: "Cancelada", rechazado: "Rechazada" };
+    const EST_BADGE = { pendiente: "h-badge-warning", aceptado: "h-badge-primary", en_proceso: "h-badge-info", rumbo_a_ubicacion: "h-badge-info", trabajo_realizado: "h-badge-success", finalizado: "h-badge-success", cancelada: "h-badge-danger", rechazado: "h-badge-danger" };
+    const EST_PCT = { pendiente: 20, aceptado: 45, en_proceso: 65, rumbo_a_ubicacion: 78, trabajo_realizado: 90, finalizado: 100, cancelada: 10, rechazado: 10 };
+
+    function renderTabla() {
+      const skel = document.getElementById("admTableSkeleton");
+      const wrap = document.getElementById("admTableWrap");
+      const body = document.getElementById("admMainTableBody");
+      const pageLbl = document.getElementById("admPageLabel");
+      const prevBtn = document.getElementById("admPrevPage");
+      const nextBtn = document.getElementById("admNextPage");
+      if (skel) skel.hidden = true;
+      if (wrap) wrap.hidden = false;
+      if (!body) return;
+
+      const q = norm(document.getElementById("admTableSearch")?.value).trim();
+      const filtradas = solicitudesAll.filter((s) => {
+        const est = String(s.Estado_Solicitudes || "pendiente").toLowerCase();
+        if (filtroTabla === "pendiente" && est !== "pendiente") return false;
+        if (filtroTabla === "curso" && !["aceptado", "en_proceso", "rumbo_a_ubicacion", "trabajo_realizado"].includes(est)) return false;
+        if (filtroTabla === "finalizado" && est !== "finalizado") return false;
+        if (q && !norm(`${s.Nombre_Cliente} ${s.Nombre_Trabajador} ${s.Titulo_Servicio}`).includes(q)) return false;
+        return true;
+      });
+
+      const totalPaginas = Math.max(1, Math.ceil(filtradas.length / POR_PAGINA));
+      if (paginaActual > totalPaginas) paginaActual = totalPaginas;
+      if (pageLbl) pageLbl.textContent = `Página ${paginaActual} de ${totalPaginas}`;
+      if (prevBtn) prevBtn.disabled = paginaActual <= 1;
+      if (nextBtn) nextBtn.disabled = paginaActual >= totalPaginas;
+
+      body.replaceChildren();
+      if (!filtradas.length) {
+        body.innerHTML = `<tr><td colspan="6"><div class="h-empty" style="padding:28px 12px;"><h3>Sin registros en esta vista</h3><p>No hay solicitudes que coincidan con el filtro aplicado.</p><a href="/admin/citas" class="h-btn h-btn-secondary h-btn-sm">Ver todas las citas</a></div></td></tr>`;
+        return;
+      }
+
+      const inicio = (paginaActual - 1) * POR_PAGINA;
+      const pagina = filtradas.slice(inicio, inicio + POR_PAGINA);
+
+      pagina.forEach((s) => {
+        const id = String(s.Id_Solicitud);
+        const est = String(s.Estado_Solicitudes || "pendiente").toLowerCase();
+        const cliente = s.Nombre_Cliente || "Cliente";
+        const pct = EST_PCT[est] ?? 25;
+        const fecha = String(s.Fecha_Servicio || "").slice(0, 10);
+        const fechaTxt = /^\d{4}-\d{2}-\d{2}$/.test(fecha) ? fecha.split("-").reverse().join("/") : "—";
+
+        const tr = document.createElement("tr");
+        const tdCheck = document.createElement("td");
+        const cb = document.createElement("input");
+        cb.type = "checkbox";
+        cb.className = "h-check";
+        cb.checked = seleccionadas.has(id);
+        cb.setAttribute("aria-label", `Seleccionar solicitud ${id}`);
+        cb.addEventListener("change", () => {
+          if (cb.checked) seleccionadas.add(id); else seleccionadas.delete(id);
+          const bulk = document.getElementById("admBulkCount");
+          if (bulk) { bulk.textContent = `${seleccionadas.size} seleccionadas`; bulk.hidden = seleccionadas.size === 0; }
+        });
+        tdCheck.appendChild(cb);
+
+        const tdSol = document.createElement("td");
+        tdSol.innerHTML = `
+          <div style="display:flex;align-items:center;gap:10px;min-width:0;">
+            <span class="h-avatar h-avatar-sm">${cliente.charAt(0).toUpperCase()}</span>
+            <div style="min-width:0;">
+              <div style="font-weight:600;color:var(--h-text);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${s.Titulo_Servicio || "Servicio"}</div>
+              <small style="color:var(--h-text-muted);">${cliente} · ${fechaTxt}</small>
+            </div>
+          </div>
+        `;
+
+        const tdTrab = document.createElement("td");
+        tdTrab.textContent = s.Nombre_Trabajador || "—";
+
+        const tdEst = document.createElement("td");
+        tdEst.innerHTML = `<span class="h-badge ${EST_BADGE[est] || "h-badge-neutral"}">${EST_LABEL[est] || est}</span>`;
+
+        const tdProp = document.createElement("td");
+        tdProp.innerHTML = `<div style="display:flex;align-items:center;gap:8px;"><div class="h-prop-bar"><span style="width:${pct}%;"></span></div><span class="h-tabular" style="font-size:11.5px;color:var(--h-text-3);">${pct}%</span></div>`;
+
+        const tdAct = document.createElement("td");
+        tdAct.style.textAlign = "right";
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "h-btn h-btn-ghost h-btn-icon h-row-actions";
+        btn.setAttribute("aria-label", "Ver detalle");
+        btn.innerHTML = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="1"/><circle cx="12" cy="5" r="1"/><circle cx="12" cy="19" r="1"/></svg>`;
+        btn.addEventListener("click", () => abrirQuickDrawer(s));
+        tdAct.appendChild(btn);
+
+        tr.append(tdCheck, tdSol, tdTrab, tdEst, tdProp, tdAct);
+        body.appendChild(tr);
+      });
+    }
+
+    function abrirQuickDrawer(s) {
+      const dr = document.getElementById("admQuickDrawer");
+      if (!dr) return;
+      document.getElementById("admDrawerTitle").textContent = s.Titulo_Servicio || "Solicitud";
+      document.getElementById("admDrawerSub").textContent = `Solicitud #${s.Id_Solicitud}`;
+      document.getElementById("admDrawerBody").innerHTML = `
+        <div style="display:grid;gap:10px;padding:14px;border:1px solid var(--h-border);border-radius:12px;background:var(--h-surface-2);font-size:13px;">
+          <div><strong>Cliente:</strong> ${s.Nombre_Cliente || "—"}</div>
+          <div><strong>Trabajador:</strong> ${s.Nombre_Trabajador || "—"}</div>
+          <div class="h-tabular"><strong>Fecha:</strong> ${String(s.Fecha_Servicio || "").slice(0,10)} · ${String(s.Hora_Servicio || "").slice(0,5)}</div>
+          <div><strong>Dirección:</strong> ${s.Direccion || "No especificada"}</div>
+        </div>
+      `;
+      dr.hidden = false;
+      requestAnimationFrame(() => dr.classList.add("open"));
+    }
+    const cerrarQuickDrawer = () => {
+      const dr = document.getElementById("admQuickDrawer");
+      dr.classList.remove("open");
+      window.setTimeout(() => { dr.hidden = true; }, 260);
+    };
+    document.getElementById("admDrawerClose")?.addEventListener("click", cerrarQuickDrawer);
+    document.getElementById("admDrawerCancel")?.addEventListener("click", cerrarQuickDrawer);
+
+    document.getElementById("admTableFilters")?.addEventListener("click", (e) => {
+      const btn = e.target instanceof Element ? e.target.closest("[data-tbl-filter]") : null;
+      if (!btn) return;
+      filtroTabla = btn.dataset.tblFilter || "todos";
+      document.querySelectorAll("#admTableFilters .h-chip").forEach((c) => c.classList.remove("active"));
+      btn.classList.add("active");
+      paginaActual = 1;
+      renderTabla();
+    });
+    document.getElementById("admTableSearch")?.addEventListener("input", () => { paginaActual = 1; renderTabla(); });
+    document.getElementById("admPrevPage")?.addEventListener("click", () => { if (paginaActual > 1) { paginaActual--; renderTabla(); } });
+    document.getElementById("admNextPage")?.addEventListener("click", () => { paginaActual++; renderTabla(); });
+    document.getElementById("admSelectAll")?.addEventListener("change", (e) => {
+      const checked = e.target.checked;
+      document.querySelectorAll("#admMainTableBody .h-check").forEach((cb) => {
+        cb.checked = checked;
+        cb.dispatchEvent(new Event("change"));
+      });
+    });
+
+    // ==================== 3. RIGHT RAIL (DONUT + ACTIVIDAD) ====================
+    function renderRailDonut() {
+      const box = document.getElementById("admDonutBox");
+      if (!box) return;
+      const total = serviciosAll.length;
+      if (!total) {
+        box.innerHTML = `<p class="h-subtitle">Sin servicios publicados aún.</p>`;
+        return;
+      }
+      const palette = ["var(--h-accent)", "#38bdf8", "#f59e0b", "#a78bfa", "#f87171"];
+      const counts = new Map();
+      serviciosAll.forEach((s) => {
+        const k = s.Nombre_Categoria || "Otra";
+        counts.set(k, (counts.get(k) || 0) + 1);
+      });
+      const entries = Array.from(counts.entries()).sort((a, b) => b[1] - a[1]).slice(0, 4);
+      const r = 38, circ = 2 * Math.PI * r;
+      let off = 0;
+      const segs = entries.map(([_, val], idx) => {
+        const len = (val / total) * circ;
+        const c = `<circle cx="48" cy="48" r="${r}" fill="none" stroke="${palette[idx % palette.length]}" stroke-width="11" stroke-dasharray="${len} ${circ}" stroke-dashoffset="${-off}" transform="rotate(-90 48 48)"/>`;
+        off += len;
+        return c;
+      }).join("");
+
+      const leg = entries.map(([name, val], idx) => `
+        <div style="display:flex;align-items:center;justify-content:space-between;font-size:12px;gap:6px;">
+          <span style="display:flex;align-items:center;gap:6px;min-width:0;color:var(--h-text-2);">
+            <span style="width:8px;height:8px;border-radius:50%;flex-shrink:0;background:${palette[idx % palette.length]};"></span>
+            <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${name}</span>
+          </span>
+          <span class="h-tabular" style="color:var(--h-text-3);">${val}</span>
+        </div>
+      `).join("");
+
+      box.innerHTML = `
+        <div style="display:flex;align-items:center;gap:14px;">
+          <svg width="96" height="96" viewBox="0 0 96 96" style="flex-shrink:0;">
+            <circle cx="48" cy="48" r="${r}" fill="none" stroke="var(--h-surface-3)" stroke-width="11"/>
+            ${segs}
+            <text x="48" y="52" text-anchor="middle" fill="var(--h-text)" font-size="16" font-weight="600">${total}</text>
+          </svg>
+          <div style="flex:1;min-width:0;display:grid;gap:6px;">${leg}</div>
+        </div>
+      `;
+    }
+
+    function renderRailActivity() {
+      const box = document.getElementById("admActivityList");
+      if (!box) return;
+      box.replaceChildren();
+      const items = verificacionesPend.length ? verificacionesPend.slice(0, 4) : solicitudesAll.slice(0, 4);
+      if (!items.length) {
+        box.innerHTML = `<p class="h-subtitle">No hay actividad reciente.</p>`;
+        return;
+      }
+      items.forEach((it) => {
+        const isVerif = "Id_Solicitud_Verificacion" in it;
+        const nombre = isVerif ? (it.Nombre_Usuario || "Usuario") : (it.Nombre_Cliente || "Cliente");
+        const sub = isVerif ? `${it.Tipo_Documento || "Doc"} · Verificación` : (it.Titulo_Servicio || "Servicio");
+        const estadoTxt = isVerif ? "Pendiente" : (EST_LABEL[it.Estado_Solicitudes] || "Activa");
+        const row = document.createElement("div");
+        row.className = "adm-compact-item";
+        row.innerHTML = `
+          <span class="h-avatar h-avatar-sm">${nombre.charAt(0).toUpperCase()}</span>
+          <div style="flex:1;min-width:0;">
+            <div style="font-size:12.5px;font-weight:600;color:var(--h-text);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${nombre}</div>
+            <div style="font-size:11px;color:var(--h-text-muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${sub}</div>
+          </div>
+          <span style="font-size:11px;font-weight:500;color:var(--h-accent-bright);flex-shrink:0;">${estadoTxt}</span>
+        `;
+        box.appendChild(row);
+      });
+    }
+
+    async function init() {
+      try {
+        const [rTrab, rSol, rServ, rCat, rVerif] = await Promise.all([
+          fetch(`${api}/trabajadores`).catch(() => null),
+          fetch(`${api}/solicitudes`).catch(() => null),
+          fetch(`${api}/servicios`).catch(() => null),
+          fetch(`${api}/categorias`).catch(() => null),
+          token ? fetch(`${api}/admin/verificaciones?estado=pendiente`, { headers: { Authorization: `Bearer ${token}` } }).catch(() => null) : Promise.resolve(null),
+        ]);
+        trabajadoresAll = rTrab && rTrab.ok ? leerArreglo(await rTrab.json()) : [];
+        solicitudesAll = (rSol && rSol.ok ? leerArreglo(await rSol.json()) : []).sort((a, b) => Number(b.Id_Solicitud || 0) - Number(a.Id_Solicitud || 0));
+        serviciosAll = rServ && rServ.ok ? leerArreglo(await rServ.json()) : [];
+        categoriasAll = rCat && rCat.ok ? leerArreglo(await rCat.json()) : [];
+        verificacionesPend = rVerif && rVerif.ok ? leerArreglo(await rVerif.json()) : [];
+
+        const activas = solicitudesAll.filter((s) => ["pendiente", "aceptado", "en_proceso", "rumbo_a_ubicacion"].includes(s.Estado_Solicitudes)).length;
+        document.getElementById("admHeroCitas").textContent = `${solicitudesAll.length} solicitudes`;
+        document.getElementById("admHeroDelta").textContent = `${activas} activas · ${trabajadoresAll.length} trabajadores`;
+
+        const verifCount = trabajadoresAll.filter((t) => t.Verificado === true || Number(t.Verificado) === 1).length;
+        const pct = trabajadoresAll.length ? Math.round((verifCount / trabajadoresAll.length) * 100) : 0;
+        document.getElementById("admRailPendVerif").textContent = String(verificacionesPend.length);
+        document.getElementById("admRailTrabajadores").textContent = String(trabajadoresAll.length);
+        document.getElementById("admRailVerifPct").textContent = `${pct}% verificados`;
+        const dot = document.getElementById("admRailNotifDot");
+        if (dot) dot.hidden = verificacionesPend.length === 0;
+
+        renderLineChart();
+        renderTabla();
+        renderRailDonut();
+        renderRailActivity();
+      } catch {}
+    }
+
+    init();
+  })();
+</script>
