@@ -1,51 +1,9 @@
 ---
-<<<<<<< HEAD
 import Layout from "../../layouts/Layout.astro";
 import TrabajadorShell from "../../components/TrabajadorShell.astro";
 import StatCard from "../../components/ui/StatCard.astro";
 import EmptyState from "../../components/ui/EmptyState.astro";
 import Skeleton from "../../components/ui/Skeleton.astro";
-=======
-import Layout from '../../layouts/Layout.astro';
-import UserMenu from '../../components/UserMenu.astro';
-import '../../components/styles/design-system.css';
-import '../../components/styles/trabajador-index.css';
-import '../../components/styles/trabajador-panel-polish.css';
-import BotonBilletera from '../../components/BotonBilletera.astro';
-
-const usuario = { nombre: 'Trabajador', inicial: 'T', rol: 'Trabajador' };
-
-const servicios: any[] = [];
-
-const solicitudes: any[] = [];
-
-const estadoInfo: Record<string, { clase: string; label: string; icono: string }> = {
-	pendiente: { clase: 'badge-warning', label: 'Pendiente', icono: 'clock' },
-	aceptado: { clase: 'badge-primary', label: 'Aceptado', icono: 'check-circle' },
-	en_proceso: { clase: 'badge-info', label: 'En proceso', icono: 'arrow-repeat' },
-	rumbo_a_ubicacion: { clase: 'badge-info', label: 'Rumbo a ubicación', icono: 'geo-alt' },
-	trabajo_realizado: { clase: 'badge-success', label: 'Trabajo realizado', icono: 'check2-circle' },
-	finalizado: { clase: 'badge-neutral', label: 'Finalizado', icono: 'check-all' },
-	rechazado: { clase: 'badge-danger', label: 'Rechazado', icono: 'x-circle' },
-};
-
-const calificaciones: any[] = [];
-
-const promedio = 0;
-const estrellasLlenas = Math.round(promedio);
-const stars = (n: number) => '★'.repeat(n) + '☆'.repeat(5 - n);
-
-const conteos = {
-	pendiente: solicitudes.filter((s) => s.estado === 'pendiente').length,
-	aceptado: solicitudes.filter((s) => s.estado === 'aceptado').length,
-	en_proceso: solicitudes.filter((s) => s.estado === 'en_proceso').length,
-	rumbo_a_ubicacion: solicitudes.filter((s) => s.estado === 'rumbo_a_ubicacion').length,
-	trabajo_realizado: solicitudes.filter((s) => s.estado === 'trabajo_realizado').length,
-	finalizado: solicitudes.filter((s) => s.estado === 'finalizado').length,
-};
-const pendientes = conteos.pendiente;
-const nombre = usuario.nombre;
->>>>>>> 5f4bc8d5eea5dc5da665a8adf0af92dbee8c6e65
 ---
 
 <Layout title="Panel Trabajador — Hilf'e">
@@ -62,7 +20,6 @@ const nombre = usuario.nombre;
       </button>
     </Fragment>
 
-<<<<<<< HEAD
     <!-- ==================== SECCIÓN DASHBOARD ==================== -->
     <section id="section-dashboard" class="t-section active">
       <!-- Bienvenida + estado rápido -->
@@ -188,140 +145,6 @@ const nombre = usuario.nombre;
           </div>
 
           <div class="t-services-grid" id="gridServiciosTrabajador" hidden></div>
-=======
-	<nav class="navbar-hilfe" id="mainNav">
-  <div class="nav-inner">
-    <a href="/" class="logo">Hilf<span class="logo-accent">'e</span></a>
-    <div class="nav-actions">
-      <button type="button" class="theme-toggle" aria-label="Toggle theme">
-        <svg class="theme-icon-light" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-          <circle cx="12" cy="12" r="5"/>
-          <line x1="12" y1="1" x2="12" y2="3"/>
-          <line x1="12" y1="21" x2="12" y2="23"/>
-          <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/>
-          <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/>
-          <line x1="1" y1="12" x2="3" y2="12"/>
-          <line x1="21" y1="12" x2="23" y2="12"/>
-          <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/>
-          <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/>
-        </svg>
-        <svg class="theme-icon-dark" style="display:none" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-          <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
-        </svg>
-      </button>
-      <BotonBilletera />
-      <UserMenu />
-    </div>
-  </div>
-</nav>
-
-<div class="page-layout page-layout-offset">
-  <aside class="sidebar">
-    <div class="sidebar-section">General</div>
-    <button class="sidebar-item active" id="nav-dashboard" onclick="showSection('dashboard')">
-      <i class="bi bi-grid-1x2-fill"></i> Dashboard
-    </button>
-
-    <div class="sidebar-section">Mis Servicios</div>
-    <button class="sidebar-item" id="nav-servicios" onclick="showSection('servicios')">
-      <i class="bi bi-briefcase-fill"></i> Mis Servicios
-    </button>
-    <button type="button" class="sidebar-item" onclick="abrirAgregarServicio()">
-      <i class="bi bi-plus-circle-fill"></i> Agregar Servicio
-    </button>
-
-    <div class="sidebar-section">Solicitudes</div>
-    <button class="sidebar-item" id="nav-solicitudes" onclick="showSection('solicitudes')" aria-label="Solicitudes, 0 pendientes">
-      <i class="bi bi-calendar-check-fill"></i><span>Solicitudes</span>
-      <span class="solicitudes-bell-area" aria-hidden="true">
-        <i class="bi bi-bell-fill"></i>
-        <span id="campanaSolicitudesPendientes" class="solicitudes-badge" hidden>0</span>
-      </span>
-    </button>
-
-    <div class="sidebar-section">Calificaciones</div>
-    <button class="sidebar-item" id="nav-calificaciones" onclick="showSection('calificaciones')">
-      <i class="bi bi-star-fill"></i> Calificaciones
-    </button>
-
-    <div class="sidebar-section">Cuenta</div>
-    <a href="/billetera" class="sidebar-item" id="nav-billetera">
-      <i class="bi bi-wallet2"></i> Mi Billetera
-    </a>
-    <a href="/trabajador/?section=perfil" class="sidebar-item" id="nav-perfil">
-      <i class="bi bi-person-fill"></i> Mi Perfil
-    </a>
-    <a href="/" class="sidebar-item danger" id="cerrarSesionTrabajador">
-      <i class="bi bi-box-arrow-right"></i> Cerrar sesión
-    </a>
-  </aside>
-
-  <script is:inline>
-    document.getElementById('cerrarSesionTrabajador')?.addEventListener('click', async (event) => {
-      if (!window.confirm('¿Estás seguro de que quieres cerrar sesión?')) {
-        event.preventDefault();
-        return;
-      }
-      event.preventDefault();
-      localStorage.removeItem('token');
-      localStorage.removeItem('usuario');
-      await fetch('/api/auth/logout', { method: 'POST', credentials: 'same-origin' }).catch(() => null);
-      window.location.assign('/');
-    });
-  </script>
-
-  <main>
-
-			<div class="content-header">
-				<h2 id="page-title" class="section-title-page">Dashboard</h2>
-				<div class="welcome-text" style="margin-left: auto;">
-					Bienvenido, <strong>{nombre}</strong>
-				</div>
-			</div>
-			<div id="section-dashboard" class="section-view active">
-				<div class="stats-grid">
-					<div class="stat-card">
-						<div class="stat-card-icon primary">
-							<i class="bi bi-briefcase-fill"></i>
-						</div>
-						<div class="stat-card-body">
-							<div class="stat-card-value" id="totalServicios">{servicios.length}</div>
-							<div class="stat-card-label">Servicios registrados</div>
-							<div class="stat-card-trend up">Activos</div>
-						</div>
-					</div>
-					<div class="stat-card">
-						<div class="stat-card-icon success">
-							<i class="bi bi-calendar-check-fill"></i>
-						</div>
-						<div class="stat-card-body">
-							<div class="stat-card-value" id="totalSolicitudesTrabajador">{solicitudes.length}</div>
-							<div class="stat-card-label">Solicitudes recibidas</div>
-							<div class="stat-card-trend">Total</div>
-						</div>
-					</div>
-					<div class="stat-card">
-						<div class="stat-card-icon warning">
-							<i class="bi bi-star-fill"></i>
-						</div>
-						<div class="stat-card-body">
-							<div class="stat-card-value" id="promedioCalificacionTrabajador">—</div>
-							<div class="stat-card-label">Calificación promedio</div>
-							<div class="stat-card-trend">General</div>
-						</div>
-					</div>
-					<div class="stat-card">
-						<div class="stat-card-icon warning">
-							<i class="bi bi-clock-fill"></i>
-						</div>
-						<div class="stat-card-body">
-							<div class="stat-card-value" id="totalPendientesTrabajador">{pendientes}</div>
-							<div class="stat-card-label">Pendientes</div>
-							<div class="stat-card-trend">Requieren atención</div>
-						</div>
-					</div>
-				</div>
->>>>>>> 5f4bc8d5eea5dc5da665a8adf0af92dbee8c6e65
 
           <div id="serviciosEmptyState" hidden>
             <EmptyState
@@ -352,7 +175,6 @@ const nombre = usuario.nombre;
           </div>
         </div>
 
-<<<<<<< HEAD
         <div style="padding:14px 22px;border-bottom:1px solid var(--h-border-light);background:var(--h-surface-2);">
           <div class="h-chips" id="filtrosSolicitudesTrabajador">
             <button type="button" class="h-chip filtro-btn active" onclick="filtrarSolicitudes('todos', this)">
@@ -388,120 +210,6 @@ const nombre = usuario.nombre;
         </div>
       </div>
     </section>
-=======
-				<div id="lista-solicitudes">
-					{solicitudes.map((sol) => {
-						const info = estadoInfo[sol.estado];
-						return (
-							<div class="card solicitud-card" data-id={sol.id} data-estado={sol.estado}>
-								<div class="card-body">
-									<div class="solicitud-info">
-										<div class="cliente">
-											<i class="bi bi-person-fill"></i> {sol.cliente}
-										</div>
-										<div class="servicio">
-											<i class="bi bi-briefcase"></i> {sol.servicio}
-										</div>
-										<div class="meta">
-											<i class="bi bi-calendar3"></i> {sol.fecha}
-											› <i class="bi bi-clock"></i> {sol.hora}
-											{sol.direccion ? (
-												<span> › <i class="bi bi-geo-alt"></i> {sol.direccion}</span>
-											) : null}
-										</div>
-									</div>
-									<div class="solicitud-actions">
-										<span class="badge {info.clase} estado-badge">
-											<i class="bi bi-{info.icono}"></i> {info.label}
-										</span>
-                                        <div class="accion-celda">
-									{sol.estado === 'pendiente' ? (
-									<>
-									<button type="button" class="btn btn-sm btn-success" onclick={`aceptarSolicitud(${sol.id})`}><i class="bi bi-check-lg"></i> Aceptar</button>
-									<button type="button" class="btn btn-sm btn-outline-danger js-rechazar-solicitud" data-solicitud-id={sol.id}><i class="bi bi-x-lg"></i> Rechazar</button>
-									</>
-									) : sol.estado === 'aceptado' ? (
-									<button type="button" class="btn btn-sm btn-primary" onclick={`avanzarSolicitud(${sol.id})`}><i class="bi bi-arrow-repeat"></i> En proceso</button>
-									) : sol.estado === 'en_proceso' ? (
-									<button type="button" class="btn btn-sm btn-primary" onclick={`avanzarSolicitud(${sol.id})`}><i class="bi bi-geo-alt"></i> Rumbo a ubicación</button>
-									) : sol.estado === 'rumbo_a_ubicacion' ? (
-									<button type="button" class="btn btn-sm btn-success" onclick={`avanzarSolicitud(${sol.id})`}><i class="bi bi-check2-circle"></i> Trabajo realizado</button>
-									) : sol.estado === 'trabajo_realizado' ? (
-									<span class="text-secondary" role="status"><i class="bi bi-hourglass-split"></i> Esperando pago del cliente</span>
-									) : null}
-									</div>
-									</div>
-								</div>
-							</div>
-						);
-					})}
-				</div>
-			</div>
-			<div id="section-calificaciones" class="section-view">
-				<div class="card" style="margin-bottom: 20px;">
-					<div class="card-body flex items-center gap-lg" style="flex-wrap: wrap;">
-						<div class="text-center">
-							<div class="promedio-valor" id="promedioCalificacionesTrabajador">—</div>
-							<div class="promedio-label">Promedio</div>
-						</div>
-						<div>
-							<div class="estrellas-grandes" id="estrellasCalificacionesTrabajador">☆☆☆☆☆</div>
-							<div class="text-secondary" style="font-size: 13px; margin-top: 4px;">
-								<span id="conteoCalificacionesTrabajador">Cargando calificaciones…</span>
-							</div>
-						</div>
-					</div>
-				</div>
-
-				<div id="listaCalificacionesTrabajador" aria-live="polite">
-					<div class="card"><div class="card-body text-secondary">Cargando calificaciones…</div></div>
-				</div>
-			</div>
-			<div id="section-perfil" class="section-view">
-				<div class="content-header worker-profile-heading">
-					<div>
-						<p>Actualiza tus datos de contacto y tu foto. El correo no se puede modificar.</p>
-					</div>
-				</div>
-				<div class="card worker-profile-card">
-					<div class="worker-profile-photo-panel">
-						<div class="worker-profile-photo" id="perfilFotoVista">
-							<span id="perfilFotoInicial">C</span>
-							<img id="perfilFotoImagen" alt="Foto de perfil" hidden />
-						</div>
-						<div class="worker-profile-photo-copy">
-							<strong>Foto de perfil</strong>
-							<span>JPG o PNG</span>
-							<label class="btn btn-outline-primary worker-photo-button" for="perfilFotoArchivo">Elegir foto</label>
-							<input id="perfilFotoArchivo" type="file" accept="image/jpeg,image/png" hidden />
-						</div>
-					</div>
-					<div id="perfilTrabajadorMensaje" class="worker-profile-message" role="status" hidden></div>
-					<form id="formPerfilTrabajador" class="worker-profile-form">
-						<div class="form-group">
-							<label for="perfilTrabajadorNombre">Nombre completo</label>
-							<input class="form-control" id="perfilTrabajadorNombre" name="nombre" autocomplete="name" required />
-						</div>
-						<div class="form-group">
-							<label for="perfilTrabajadorCorreo">Correo electrónico</label>
-							<input class="form-control" id="perfilTrabajadorCorreo" type="email" autocomplete="email" disabled />
-							<small class="worker-profile-hint">El correo no se puede modificar.</small>
-						</div>
-						<div class="form-group">
-							<label for="perfilTrabajadorTelefono">Teléfono</label>
-							<input class="form-control" id="perfilTrabajadorTelefono" name="telefono" type="tel" autocomplete="tel" />
-						</div>
-						<div class="form-group">
-							<label for="perfilTrabajadorUbicacion">Ubicación</label>
-							<input class="form-control" id="perfilTrabajadorUbicacion" name="ubicacion" autocomplete="address-level2" />
-						</div>
-						<div class="worker-profile-actions">
-							<button type="submit" class="btn btn-primary" id="guardarPerfilTrabajador"><i class="bi bi-check2-circle"></i> Guardar cambios</button>
-						</div>
-					</form>
-				</div>
-			</div>
->>>>>>> 5f4bc8d5eea5dc5da665a8adf0af92dbee8c6e65
 
     <!-- ==================== SECCIÓN CALIFICACIONES ==================== -->
     <section id="section-calificaciones" class="t-section">
@@ -518,7 +226,6 @@ const nombre = usuario.nombre;
           <div id="califDistribucion" style="display:grid;gap:8px;margin-top:18px;"></div>
         </div>
 
-<<<<<<< HEAD
         <div class="h-card">
           <div class="h-card-head">
             <h2 class="h-title-lg">Opiniones de tus clientes</h2>
@@ -530,38 +237,6 @@ const nombre = usuario.nombre;
         </div>
       </div>
     </section>
-=======
-	<div class="modal-overlay" id="modalEditarServicio">
-		<div class="modal service-editor-modal">
-			<div class="modal-header">
-				<div class="service-modal-heading"><h3 id="tituloModalServicio">Editar servicio</h3><p>Cuéntales a tus clientes qué haces y cuándo pueden reservarte.</p></div>
-				<button type="button" class="btn-modal-close" id="cerrarEditarServicio" aria-label="Cerrar">&times;</button>
-			</div>
-			<form id="formEditarServicio">
-				<div class="modal-body">
-					<input type="hidden" id="editarServicioId" />
-					<div class="service-fields-grid">
-					<div class="form-group"><label for="editarTitulo">Título</label><input class="form-control" id="editarTitulo" required /></div>
-					<div class="form-group"><label for="editarCategoria">Categoría</label><select class="form-control" id="editarCategoria" required></select></div>
-					<div class="form-group"><label for="editarDescripcion">Descripción</label><textarea class="form-control" id="editarDescripcion" rows="3"></textarea></div>
-					<div class="form-group"><label for="editarPrecio">Precio</label><input class="form-control" id="editarPrecio" type="number" min="0" step="1" required /></div>
-					</div>
-					<div class="form-group">
-						<div class="schedule-heading"><div><label>Disponibilidad</label><small>Define cuándo pueden reservar tus servicios.</small></div></div>
-						<label class="availability-247-option" for="disponible247"><input id="disponible247" type="checkbox" /><span><strong>Disponible 24/7</strong><small>Todos los días, a cualquier hora</small></span></label>
-						<div id="mensaje247" class="availability-247-message" hidden>Tu servicio estará disponible todos los días, durante todo el día.</div>
-						<div id="horariosServicio" class="weekly-schedule-editor"></div>
-						<small class="schedule-help">O elige los días y horarios en los que trabajas.</small>
-					</div>
-				</div>
-				<div class="modal-footer">
-					<button type="button" class="btn btn-secondary" id="cancelarEditarServicio">Cancelar</button>
-					<button type="submit" class="btn btn-primary" id="guardarEditarServicio">Guardar cambios</button>
-				</div>
-			</form>
-		</div>
-	</div>
->>>>>>> 5f4bc8d5eea5dc5da665a8adf0af92dbee8c6e65
 
     <!-- ==================== SECCIÓN MI PERFIL ==================== -->
     <section id="section-perfil" class="t-section">
@@ -638,7 +313,6 @@ const nombre = usuario.nombre;
             <div class="h-modal-body t-service-modal-body">
               <input type="hidden" id="editarServicioId" />
 
-<<<<<<< HEAD
               <div class="t-modal-studio-grid">
                 <!-- Columna Principal: Formulario Estructurado -->
                 <div class="t-studio-form">
@@ -667,36 +341,6 @@ const nombre = usuario.nombre;
                           required
                         />
                       </div>
-=======
-		var estadoInfo = {
-			pendiente: { clase: 'badge-warning', label: 'Pendiente', icono: 'clock' },
-			aceptado: { clase: 'badge-primary', label: 'Aceptado', icono: 'check-circle' },
-			en_proceso: { clase: 'badge-info', label: 'En proceso', icono: 'arrow-repeat' },
-			rumbo_a_ubicacion: { clase: 'badge-info', label: 'Rumbo a ubicación', icono: 'geo-alt' },
-			trabajo_realizado: { clase: 'badge-success', label: 'Trabajo realizado', icono: 'check2-circle' },
-			finalizado: { clase: 'badge-neutral', label: 'Finalizado', icono: 'check-all' },
-			rechazado: { clase: 'badge-danger', label: 'Rechazado', icono: 'x-circle' },
-			cancelada: { clase: 'badge-danger', label: 'Cancelada', icono: 'x-circle' }
-		};
-		var transicionesSolicitud = { aceptado: 'en_proceso', en_proceso: 'rumbo_a_ubicacion', rumbo_a_ubicacion: 'trabajo_realizado' };
-
-		async function actualizarEstadoSolicitud(id, estado) {
-			try {
-				var respuesta = await fetch('http://127.0.0.1:8000/api/solicitudes/' + encodeURIComponent(id) + '/estado', {
-					method: 'PUT', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + (localStorage.getItem('token') || '') },
-					body: JSON.stringify({ Estado_Solicitudes: estado })
-				});
-				var resultado = await respuesta.json().catch(function () { return {}; });
-				if (!respuesta.ok) throw new Error(resultado.mensaje || 'No fue posible actualizar la solicitud.');
-				window.mostrarToast(resultado.mensaje || 'Solicitud actualizada.');
-				await cargarSolicitudesTrabajador(true);
-				return true;
-			} catch (error) {
-				window.mostrarToast(error.message || 'No fue posible actualizar la solicitud.');
-				return false;
-			}
-		}
->>>>>>> 5f4bc8d5eea5dc5da665a8adf0af92dbee8c6e65
 
                       <div class="h-field">
                         <label class="h-label" for="editarCategoria">Categoría <span style="color:var(--h-danger-text);">*</span></label>
@@ -748,7 +392,6 @@ const nombre = usuario.nombre;
                         />
                       </div>
 
-<<<<<<< HEAD
                       <div class="h-field" style="grid-column:1/-1;">
                         <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
                           <label class="h-label" for="editarDescripcion">Descripción del servicio</label>
@@ -798,200 +441,6 @@ const nombre = usuario.nombre;
                       </div>
                       <span class="t-switch-ui" aria-hidden="true"><span class="t-switch-knob"></span></span>
                     </label>
-=======
-		var filtroEstadoSolicitudes = 'todos';
-		function fechaSolicitud(fecha) {
-			if (!fecha) return '—';
-			var partes = String(fecha).slice(0, 10).split('-');
-			return partes.length === 3 ? partes[2] + '/' + partes[1] + '/' + partes[0] : String(fecha);
-		}
-		function textoElemento(tag, clase, texto) {
-			var nodo = document.createElement(tag);
-			if (clase) nodo.className = clase;
-			nodo.textContent = texto || '—';
-			return nodo;
-		}
-		function botonAccionSolicitud(texto, clase, icono, accion) {
-			var boton = document.createElement('button');
-			boton.type = 'button'; boton.className = 'btn btn-sm ' + clase;
-			var icon = document.createElement('i'); icon.className = 'bi bi-' + icono;
-			boton.append(icon, document.createTextNode(' ' + texto));
-			if (accion) boton.addEventListener('click', accion);
-			return boton;
-		}
-		function agregarAccionesSolicitud(celda, solicitud) {
-			var id = solicitud.Id_Solicitud;
-			var estado = solicitud.Estado_Solicitudes;
-			if (estado === 'pendiente') {
-				celda.append(
-					botonAccionSolicitud('Aceptar', 'btn-success', 'check-lg', function () { aceptarSolicitud(id); }),
-					botonAccionSolicitud('Rechazar', 'btn-outline-danger', 'x-lg', function () {
-						if (window.confirm('¿Deseas rechazar esta solicitud?')) actualizarEstadoSolicitud(id, 'rechazado');
-					})
-				);
-				return;
-			}
-			var acciones = {
-				aceptado: ['En proceso', 'btn-primary', 'arrow-repeat'],
-				en_proceso: ['Rumbo a ubicación', 'btn-primary', 'geo-alt'],
-				rumbo_a_ubicacion: ['Trabajo realizado', 'btn-success', 'check2-circle']
-			};
-			if (acciones[estado]) celda.appendChild(botonAccionSolicitud(acciones[estado][0], acciones[estado][1], acciones[estado][2], function () { avanzarSolicitud(id); }));
-			else if (estado === 'trabajo_realizado') celda.appendChild(textoElemento('span', 'text-secondary', 'Esperando pago del cliente'));
-		}
-		function crearTarjetaSolicitud(solicitud) {
-			var estado = String(solicitud.Estado_Solicitudes || 'pendiente').toLowerCase();
-			var tarjeta = document.createElement('div'); tarjeta.className = 'card solicitud-card';
-			tarjeta.dataset.id = solicitud.Id_Solicitud; tarjeta.dataset.estado = estado;
-			var cuerpo = document.createElement('div'); cuerpo.className = 'card-body';
-			var info = document.createElement('div'); info.className = 'solicitud-info';
-			var cliente = textoElemento('div', 'cliente', solicitud.Nombre_Cliente || 'Cliente');
-			var clienteIcon = document.createElement('i'); clienteIcon.className = 'bi bi-person-fill'; cliente.prepend(clienteIcon);
-			var servicio = textoElemento('div', 'servicio', solicitud.Titulo_Servicio || 'Servicio');
-			var servicioIcon = document.createElement('i'); servicioIcon.className = 'bi bi-briefcase'; servicio.prepend(servicioIcon);
-			var meta = document.createElement('div'); meta.className = 'meta';
-			var calendario = document.createElement('i'); calendario.className = 'bi bi-calendar3';
-			var reloj = document.createElement('i'); reloj.className = 'bi bi-clock';
-			meta.append(calendario, document.createTextNode(' ' + fechaSolicitud(solicitud.Fecha_Servicio) + ' › '), reloj, document.createTextNode(' ' + String(solicitud.Hora_Servicio || '').slice(0, 5)));
-			if (solicitud.Direccion) { var ubicacion = document.createElement('span'); var pin = document.createElement('i'); pin.className = 'bi bi-geo-alt'; ubicacion.append(document.createTextNode(' › '), pin, document.createTextNode(' ' + solicitud.Direccion)); meta.appendChild(ubicacion); }
-			if (solicitud.Telefono) { var telefono = document.createElement('span'); telefono.textContent = ' › Teléfono: ' + solicitud.Telefono; meta.appendChild(telefono); }
-			info.append(cliente, servicio, meta);
-			if (solicitud.Descripcion_Solicitud) info.appendChild(textoElemento('p', 'meta', solicitud.Descripcion_Solicitud));
-			var acciones = document.createElement('div'); acciones.className = 'solicitud-actions';
-			var datosEstado = estadoInfo[estado] || { clase: 'badge-neutral', label: estado, icono: 'info-circle' };
-			var badge = textoElemento('span', 'badge ' + datosEstado.clase + ' estado-badge', datosEstado.label);
-			var estadoIcono = document.createElement('i'); estadoIcono.className = 'bi bi-' + datosEstado.icono; badge.prepend(estadoIcono);
-			var celda = document.createElement('div'); celda.className = 'accion-celda'; agregarAccionesSolicitud(celda, solicitud);
-			acciones.append(badge, celda); cuerpo.append(info, acciones); tarjeta.appendChild(cuerpo);
-			return tarjeta;
-		}
-
-		async function cargarSolicitudesTrabajador(silencioso) {
-			var usuario;
-			try { usuario = JSON.parse(localStorage.getItem('usuario') || 'null'); } catch { usuario = null; }
-			if (!usuario || Number(usuario.rol) !== 2 || !usuario.id) {
-				if (!silencioso) window.mostrarToast('Inicia sesión como trabajador para consultar las solicitudes.');
-				return;
-			}
-			try {
-				var respuesta = await fetch('http://127.0.0.1:8000/api/solicitudes?trabajador=' + encodeURIComponent(usuario.id), { headers: { Authorization: 'Bearer ' + (localStorage.getItem('token') || '') } });
-				var datos = await respuesta.json().catch(function () { return {}; });
-				if (!respuesta.ok) throw new Error(datos.mensaje || 'No se pudieron cargar las solicitudes.');
-				var items = Array.isArray(datos) ? datos : (Array.isArray(datos.value) ? datos.value : []);
-				items.sort(function (a, b) { return Number(b.Id_Solicitud || 0) - Number(a.Id_Solicitud || 0); });
-				var lista = document.getElementById('lista-solicitudes');
-				lista.replaceChildren();
-				var conteosEstado = { pendiente: 0, aceptado: 0, en_proceso: 0, rumbo_a_ubicacion: 0, trabajo_realizado: 0, finalizado: 0, rechazado: 0, cancelada: 0 };
-				items.forEach(function (solicitud) {
-					var estado = String(solicitud.Estado_Solicitudes || 'pendiente').toLowerCase();
-					conteosEstado[estado] = (conteosEstado[estado] || 0) + 1;
-					lista.appendChild(crearTarjetaSolicitud(solicitud));
-				});
-				if (!items.length) lista.appendChild(textoElemento('div', 'card card-body', 'Aún no tienes solicitudes de servicio.'));
-				var idsConteo = { pendiente: 'filtroPendientesTrabajador', aceptado: 'filtroAceptadosTrabajador', en_proceso: 'filtroProcesoTrabajador', rumbo_a_ubicacion: 'filtroRumboTrabajador', trabajo_realizado: 'filtroRealizadoTrabajador', finalizado: 'filtroFinalizadosTrabajador' };
-				Object.keys(idsConteo).forEach(function (estado) { var el = document.getElementById(idsConteo[estado]); if (el) el.textContent = String(conteosEstado[estado] || 0); });
-				var numeroPendientes = Number(conteosEstado.pendiente || 0);
-				var campana = document.getElementById('campanaSolicitudesPendientes');
-				if (campana) { campana.textContent = numeroPendientes > 99 ? '99+' : String(numeroPendientes); campana.hidden = numeroPendientes === 0; }
-				var botonSolicitudes = document.getElementById('nav-solicitudes');
-				if (botonSolicitudes) botonSolicitudes.setAttribute('aria-label', 'Solicitudes, ' + numeroPendientes + ' pendientes');
-				var total = document.getElementById('totalSolicitudesTrabajador'); if (total) total.textContent = String(items.length);
-				var totalTodos = document.getElementById('filtroTodosTrabajador'); if (totalTodos) totalTodos.textContent = String(items.length);
-				var pendientes = document.getElementById('totalPendientesTrabajador'); if (pendientes) pendientes.textContent = String(conteosEstado.pendiente || 0);
-				var aceptadas = document.getElementById('conteoAceptadasTrabajador'); if (aceptadas) aceptadas.textContent = String(conteosEstado.aceptado || 0);
-				var proceso = document.getElementById('conteoProcesoTrabajador'); if (proceso) proceso.textContent = String(conteosEstado.en_proceso || 0);
-				var rumbo = document.getElementById('conteoRumboTrabajador'); if (rumbo) rumbo.textContent = String(conteosEstado.rumbo_a_ubicacion || 0);
-				var realizado = document.getElementById('conteoRealizadoTrabajador'); if (realizado) realizado.textContent = String(conteosEstado.trabajo_realizado || 0);
-				var finalizado = document.getElementById('conteoFinalizadoTrabajador'); if (finalizado) finalizado.textContent = String(conteosEstado.finalizado || 0);
-				filtrarSolicitudes(filtroEstadoSolicitudes, document.querySelector('.filtro-btn.active'));
-			} catch (error) { if (!silencioso) window.mostrarToast(error.message || 'No se pudieron cargar las solicitudes.'); }
-		}
-		cargarSolicitudesTrabajador(false);
-		window.setInterval(function () { cargarSolicitudesTrabajador(true); }, 12000);
-		window.addEventListener('focus', function () { cargarSolicitudesTrabajador(true); });
-
-		async function cargarCalificacionesTrabajador() {
-			var usuario;
-			try { usuario = JSON.parse(localStorage.getItem('usuario') || 'null'); } catch { usuario = null; }
-			var lista = document.getElementById('listaCalificacionesTrabajador');
-			if (!lista) return;
-			if (Number(usuario && usuario.rol) !== 2 || !usuario.id) {
-				lista.textContent = 'Inicia sesión como trabajador para consultar tus calificaciones.';
-				return;
-			}
-			try {
-				var response = await fetch('http://127.0.0.1:8000/api/calificaciones/trabajador/' + encodeURIComponent(usuario.id));
-				var data = await response.json();
-				if (!response.ok || !Array.isArray(data)) throw new Error(data.mensaje || 'No se pudieron cargar las calificaciones.');
-				var puntos = data.map(function (item) { return Number(item.Puntaje); }).filter(function (n) { return Number.isFinite(n) && n >= 1 && n <= 5; });
-				var promedioReal = puntos.length ? puntos.reduce(function (total, n) { return total + n; }, 0) / puntos.length : 0;
-				var promedioTexto = puntos.length ? promedioReal.toFixed(1) : '—';
-				var promedioResumen = document.getElementById('promedioCalificacionesTrabajador');
-				var promedioTarjeta = document.getElementById('promedioCalificacionTrabajador');
-				var estrellas = document.getElementById('estrellasCalificacionesTrabajador');
-				var conteo = document.getElementById('conteoCalificacionesTrabajador');
-				if (promedioResumen) promedioResumen.textContent = promedioTexto;
-				if (promedioTarjeta) promedioTarjeta.textContent = promedioTexto;
-				if (estrellas) estrellas.textContent = '★'.repeat(Math.round(promedioReal)) + '☆'.repeat(5 - Math.round(promedioReal));
-				if (conteo) conteo.textContent = puntos.length === 1 ? 'Basado en 1 calificación' : 'Basado en ' + puntos.length + ' calificaciones';
-				lista.replaceChildren();
-				if (!data.length) {
-					var vacio = document.createElement('div'); vacio.className = 'card';
-					var cuerpo = document.createElement('div'); cuerpo.className = 'card-body text-secondary'; cuerpo.textContent = 'Aún no tienes calificaciones. Aparecerán aquí cuando un cliente califique un servicio finalizado.';
-					vacio.appendChild(cuerpo); lista.appendChild(vacio); return;
-				}
-				data.forEach(function (item) {
-					var tarjeta = document.createElement('div'); tarjeta.className = 'card calificacion-card';
-					var cuerpo = document.createElement('div'); cuerpo.className = 'card-body';
-					var encabezado = document.createElement('div'); encabezado.className = 'flex justify-between items-center'; encabezado.style.marginBottom = '8px';
-					var valor = Math.max(0, Math.min(5, Number(item.Puntaje) || 0));
-					var estrellasComentario = document.createElement('span'); estrellasComentario.className = 'estrellas'; estrellasComentario.textContent = '★'.repeat(valor) + '☆'.repeat(5 - valor);
-					var fecha = document.createElement('span'); fecha.className = 'calificacion-fecha';
-					var icono = document.createElement('i'); icono.className = 'bi bi-calendar3';
-					var date = item.Fecha_Calificacion ? new Date(item.Fecha_Calificacion) : null;
-					fecha.append(icono, document.createTextNode(' ' + (date && !Number.isNaN(date.getTime()) ? date.toLocaleDateString('es-CO') : 'Fecha no disponible')));
-					encabezado.append(estrellasComentario, fecha); cuerpo.appendChild(encabezado);
-					var servicio = document.createElement('strong');
-					servicio.className = 'calificacion-servicio';
-					servicio.textContent = item.Titulo_Servicio || 'Servicio calificado';
-					cuerpo.appendChild(servicio);
-					if (item.Nombre_Cliente) {
-						var cliente = document.createElement('small');
-						cliente.className = 'calificacion-cliente';
-						cliente.textContent = 'Calificado por ' + item.Nombre_Cliente;
-						cuerpo.appendChild(cliente);
-					}
-					var comentario = document.createElement('p');
-					comentario.className = item.Comentario ? 'calificacion-comentario' : 'calificacion-sin-comentario';
-					comentario.textContent = item.Comentario ? '“' + item.Comentario + '”' : 'Sin comentario';
-					cuerpo.appendChild(comentario);
-					if (Array.isArray(item.fotos) && item.fotos.length) {
-						var galeria = document.createElement('div'); galeria.className = 'work-gallery';
-						item.fotos.forEach(function (foto) { var imagen = document.createElement('img'); imagen.src = 'http://127.0.0.1:8000' + foto.url; imagen.alt = 'Foto del trabajo calificado'; imagen.loading = 'lazy'; galeria.appendChild(imagen); });
-						cuerpo.appendChild(galeria);
-					}
-					tarjeta.appendChild(cuerpo); lista.appendChild(tarjeta);
-				});
-			} catch (error) {
-				lista.textContent = error instanceof Error ? error.message : 'No se pudieron cargar las calificaciones.';
-			}
-		}
-		cargarCalificacionesTrabajador();
-
-		(function conectarServiciosTrabajador() {
-			var api = 'http://127.0.0.1:8000/api';
-			var grid = document.querySelector('#section-servicios .workers-grid');
-			var template = document.getElementById('plantillaServicio');
-			var contador = document.getElementById('totalServicios');
-			var modal = document.getElementById('modalEditarServicio');
-			var formulario = document.getElementById('formEditarServicio');
-			var categorias = [];
-			var serviciosPorId = {};
-			var horariosPorServicio = {};
-			var modoCreacion = false;
-			var diasSemana = ['Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado', 'Domingo'];
-			var horariosGuardadosAntes247 = null;
->>>>>>> 5f4bc8d5eea5dc5da665a8adf0af92dbee8c6e65
 
                     <div id="mensaje247" class="t-247-banner" hidden>
                       <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="flex-shrink:0;"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
@@ -1015,22 +464,10 @@ const nombre = usuario.nombre;
                         <button type="button" class="t-copy-hours-btn" id="btnCopiarHorarioATodos">Aplicar 1er horario a todos</button>
                       </div>
 
-<<<<<<< HEAD
                       <div id="scheduleEmptyHint" class="t-schedule-empty">
                         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
                         <span>Selecciona los días arriba o elige un preset rápido como <strong>Lun–Vie</strong>.</span>
                       </div>
-=======
-			async function guardarHorarios(servicioId, trabajadorId) {
-				var horarios = leerHorariosEditor();
-				if (horarios.some(function (h) { return !h.Hora_Inicio || !h.Hora_Fin || h.Hora_Inicio >= h.Hora_Fin; })) throw new Error('Revisa los horarios: la hora de inicio debe ser anterior a la hora de fin.');
-				await leerRespuesta(await fetch(api + '/disponibilidad/servicio/' + encodeURIComponent(servicioId), {
-					method: 'PUT', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + (localStorage.getItem('token') || '') },
-					body: JSON.stringify({ Id_Trabajador: Number(trabajadorId), horarios: horarios })
-				}));
-				horariosPorServicio[String(servicioId)] = horarios;
-			}
->>>>>>> 5f4bc8d5eea5dc5da665a8adf0af92dbee8c6e65
 
                       <div id="horariosServicio" class="t-weekly-grid"></div>
                     </div>
@@ -1072,7 +509,6 @@ const nombre = usuario.nombre;
                       </div>
                     </article>
 
-<<<<<<< HEAD
                     <div class="t-quality-card">
                       <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
                         <strong style="font-size:12.5px;color:var(--h-text);">Calidad de publicación</strong>
@@ -1103,54 +539,6 @@ const nombre = usuario.nombre;
           </form>
         </div>
       </div>
-=======
-			function llenarModal(servicio) {
-				modoCreacion = false;
-				document.getElementById('tituloModalServicio').textContent = 'Editar servicio';
-				document.getElementById('guardarEditarServicio').textContent = 'Guardar cambios';
-				document.getElementById('editarServicioId').value = servicio.Id_Servicio;
-				document.getElementById('editarTitulo').value = servicio.Titulo || '';
-				document.getElementById('editarDescripcion').value = servicio.Descripcion || '';
-				document.getElementById('editarPrecio').value = Number(servicio.Precio) || 0;
-				var selector = document.getElementById('editarCategoria');
-				selector.replaceChildren();
-				categorias.forEach(function (categoria) {
-					var opcion = document.createElement('option');
-					opcion.value = categoria.Id_Categoria;
-					opcion.textContent = categoria.Nombre_Categoria;
-					selector.appendChild(opcion);
-				});
-				selector.value = String(servicio.Id_Categoria);
-				pintarEditorHorarios(horariosPorServicio[String(servicio.Id_Servicio)] || []);
-				modal.classList.add('open');
-			}
-
-			window.abrirAgregarServicio = function () {
-				if (!categorias.length) {
-					window.mostrarToast('Espera a que carguen las categorías y vuelve a intentarlo.');
-					return;
-				}
-				modoCreacion = true;
-				horariosGuardadosAntes247 = null;
-				document.getElementById('tituloModalServicio').textContent = 'Agregar servicio';
-				document.getElementById('guardarEditarServicio').textContent = 'Agregar servicio';
-				document.getElementById('editarServicioId').value = '';
-				document.getElementById('editarTitulo').value = '';
-				document.getElementById('editarDescripcion').value = '';
-				document.getElementById('editarPrecio').value = '';
-				pintarEditorHorarios([]);
-				var selector = document.getElementById('editarCategoria');
-				selector.replaceChildren();
-				categorias.forEach(function (categoria) {
-					var opcion = document.createElement('option');
-					opcion.value = categoria.Id_Categoria;
-					opcion.textContent = categoria.Nombre_Categoria;
-					selector.appendChild(opcion);
-				});
-				if (typeof showSection === 'function') showSection('servicios');
-				modal.classList.add('open');
-			};
->>>>>>> 5f4bc8d5eea5dc5da665a8adf0af92dbee8c6e65
 
       <!-- Modal Integrado de Galería de Trabajos -->
       <div class="h-modal-backdrop" id="modalGaleriaServicio" role="dialog" aria-modal="true" aria-labelledby="galeriaModalTitulo" hidden>
@@ -1177,7 +565,6 @@ const nombre = usuario.nombre;
               </div>
             </form>
 
-<<<<<<< HEAD
             <div id="galeriaModalGrid" class="t-gallery-grid"></div>
           </div>
           <div class="h-modal-foot">
@@ -1188,377 +575,6 @@ const nombre = usuario.nombre;
       </div>
     </Fragment>
   </TrabajadorShell>
-=======
-			function cerrarModal() { modal.classList.remove('open'); }
-			document.getElementById('cerrarEditarServicio').addEventListener('click', cerrarModal);
-			document.getElementById('cancelarEditarServicio').addEventListener('click', cerrarModal);
-			modal.addEventListener('click', function (evento) { if (evento.target === modal) cerrarModal(); });
-
-			formulario.addEventListener('submit', async function (evento) {
-				evento.preventDefault();
-				var id = document.getElementById('editarServicioId').value;
-				var servicio = serviciosPorId[id];
-				var boton = document.getElementById('guardarEditarServicio');
-				boton.disabled = true;
-				try {
-					var usuario = JSON.parse(localStorage.getItem('usuario') || 'null');
-					var body = {
-						Id_Categoria: Number(document.getElementById('editarCategoria').value),
-						Titulo: document.getElementById('editarTitulo').value.trim(),
-						Descripcion: document.getElementById('editarDescripcion').value.trim() || null,
-						Precio: Number(document.getElementById('editarPrecio').value),
-					};
-					if (modoCreacion) {
-						if (!usuario?.id || Number(usuario.rol) !== 2) throw new Error('Inicia sesión como trabajador para agregar un servicio.');
-						if (!body.Id_Categoria || !body.Titulo || !Number.isFinite(body.Precio) || body.Precio < 0) throw new Error('Completa el título, categoría y precio del servicio.');
-						var nuevoServicio = await leerRespuesta(await fetch(api + '/servicios', {
-							method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + (localStorage.getItem('token') || '') },
-							body: JSON.stringify({ Id_Trabajador: Number(usuario.id), ...body })
-						}));
-						if (!nuevoServicio.Id_Servicio) throw new Error('El servicio se creó, pero el servidor no devolvió su identificador para guardar los horarios.');
-						id = String(nuevoServicio.Id_Servicio);
-						document.getElementById('editarServicioId').value = id;
-						servicio = { Id_Servicio: id, Id_Trabajador: Number(usuario.id), ...body };
-						serviciosPorId[id] = servicio;
-						modoCreacion = false;
-						document.getElementById('tituloModalServicio').textContent = 'Editar servicio';
-						document.getElementById('guardarEditarServicio').textContent = 'Guardar cambios';
-						await guardarHorarios(nuevoServicio.Id_Servicio, usuario.id);
-						cerrarModal();
-						await cargarServicios();
-						window.mostrarToast(nuevoServicio.mensaje || 'Servicio agregado correctamente.');
-						return;
-					}
-					await leerRespuesta(await fetch(api + '/servicios/' + encodeURIComponent(id), {
-						method: 'PUT', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + (localStorage.getItem('token') || '') }, body: JSON.stringify(body)
-					}));
-					var usuarioActual = JSON.parse(localStorage.getItem('usuario') || 'null');
-					await guardarHorarios(id, usuarioActual && usuarioActual.id);
-					Object.assign(servicio, body);
-					var tarjeta = grid.querySelector('[data-servicio-id="' + id + '"]');
-					if (tarjeta) {
-						tarjeta.querySelector('[data-campo="titulo"]').textContent = body.Titulo;
-						tarjeta.querySelector('[data-campo="categoria"]').textContent = categorias.find(function (c) { return Number(c.Id_Categoria) === body.Id_Categoria; })?.Nombre_Categoria || '';
-						tarjeta.querySelector('[data-campo="descripcion"]').textContent = body.Descripcion || '';
-						tarjeta.querySelector('[data-campo="precio"]').textContent = '$ ' + body.Precio.toLocaleString('es-CO');
-					}
-					cerrarModal();
-					window.mostrarToast('Servicio actualizado correctamente.');
-				} catch (error) { mostrarError(error); }
-				finally { boton.disabled = false; }
-			});
-
-			async function cargarServicios() {
-				try {
-					var usuario = JSON.parse(localStorage.getItem('usuario') || 'null');
-					if (!usuario || Number(usuario.rol) !== 2 || !usuario.id) throw new Error('Inicia sesión como trabajador para ver tus servicios.');
-				var respuestas = await Promise.all([
-					fetch(api + '/servicios'), fetch(api + '/disponibilidad'), fetch(api + '/categorias')
-					]);
-					var datos = await Promise.all(respuestas.map(leerRespuesta));
-					var serviciosDelTrabajador = datos[0].filter(function (servicio) { return Number(servicio.Id_Trabajador) === Number(usuario.id); });
-					var idsDisponibles = new Set(datos[1].map(function (registro) { return String(registro.Id_Servicio); }));
-					horariosPorServicio = {};
-					datos[1].forEach(function (registro) { (horariosPorServicio[String(registro.Id_Servicio)] ||= []).push(registro); });
-					categorias = datos[2];
-					grid.replaceChildren();
-					serviciosPorId = {};
-					serviciosDelTrabajador.forEach(function (servicio) { grid.appendChild(crearTarjeta(servicio, idsDisponibles)); });
-					actualizarContador();
-				} catch (error) { mostrarError(error); }
-			}
-			cargarServicios();
-		})();
-
-		(async function cargarPerfilTrabajador() {
-			var token = localStorage.getItem('token');
-			var usuarioGuardado;
-
-			try {
-				usuarioGuardado = JSON.parse(localStorage.getItem('usuario') || 'null');
-			} catch {
-				return;
-			}
-
-			if (!token || !usuarioGuardado?.id) return;
-
-			var nombreSesion = usuarioGuardado.nombre || 'Trabajador';
-			var nombreBoton = document.querySelector('.account-trigger-name');
-			var nombreMenu = document.querySelector('.yo-menu-header h4');
-			var bienvenida = document.querySelector('.welcome-text strong');
-			if (nombreBoton) nombreBoton.textContent = nombreSesion;
-			if (nombreMenu) nombreMenu.textContent = nombreSesion;
-			if (bienvenida) bienvenida.textContent = nombreSesion;
-			document.querySelectorAll('.yo-avatar-placeholder').forEach(function (placeholder) {
-				placeholder.textContent = nombreSesion.charAt(0).toUpperCase();
-			});
-
-			try {
-				var response = await fetch('http://127.0.0.1:8000/api/usuarios/' + encodeURIComponent(usuarioGuardado.id), {
-					headers: { Authorization: 'Bearer ' + token }
-				});
-				if (!response.ok) return;
-
-				var perfil = await response.json();
-				var nombreReal = perfil.Nombre || usuarioGuardado.nombre;
-				if (nombreReal) {
-					nombreBoton = document.querySelector('.account-trigger-name');
-					nombreMenu = document.querySelector('.yo-menu-header h4');
-					bienvenida = document.querySelector('.welcome-text strong');
-					if (nombreBoton) nombreBoton.textContent = nombreReal;
-					if (nombreMenu) nombreMenu.textContent = nombreReal;
-					if (bienvenida) bienvenida.textContent = nombreReal;
-					document.querySelectorAll('.yo-avatar-placeholder').forEach(function (placeholder) {
-						placeholder.textContent = nombreReal.charAt(0).toUpperCase();
-					});
-				}
-
-				if (perfil.Foto_Perfil) {
-					var fotoUrl = 'http://127.0.0.1:8000/api/usuarios/' + encodeURIComponent(usuarioGuardado.id) + '/foto-perfil';
-					document.querySelectorAll('.yo-avatar').forEach(function (avatar) {
-						var imagen = document.createElement('img');
-						var inicial = avatar.querySelector('.yo-avatar-placeholder');
-						imagen.hidden = true;
-						imagen.alt = nombreReal ? 'Foto de ' + nombreReal : 'Foto de perfil';
-						imagen.onload = function () {
-							imagen.hidden = false;
-							if (inicial) { inicial.hidden = true; inicial.style.display = 'none'; }
-						};
-						imagen.onerror = function () {
-							imagen.remove();
-							if (inicial) { inicial.hidden = false; inicial.style.display = ''; }
-						};
-						avatar.appendChild(imagen);
-						imagen.src = fotoUrl;
-					});
-				}
-			} catch (error) {
-				console.error('No fue posible cargar el perfil del trabajador.', error);
-			}
-		})();
-
-		(function () {
-			var params = new URLSearchParams(window.location.search);
-			var section = params.get('section');
-			if (section && ['dashboard', 'servicios', 'solicitudes', 'calificaciones', 'perfil'].indexOf(section) >= 0) {
-				showSection(section);
-			}
-		})();
-	</script>
-	<script is:inline>
-		(function () {
-			var api = 'http://127.0.0.1:8000/api';
-			var form = document.getElementById('formPerfilTrabajador');
-			var feedback = document.getElementById('perfilTrabajadorMensaje');
-			var photoInput = document.getElementById('perfilFotoArchivo');
-			var photoImage = document.getElementById('perfilFotoImagen');
-			var photoInitial = document.getElementById('perfilFotoInicial');
-			var photoPreviewUrl = null;
-			var profileLoaded = false;
-
-			function getSession() {
-				try {
-					var usuario = JSON.parse(localStorage.getItem('usuario') || 'null');
-					var token = localStorage.getItem('token');
-					if (!usuario || Number(usuario.rol) !== 2 || !usuario.id || !token) return null;
-					return { usuario: usuario, token: token };
-				} catch { return null; }
-			}
-			function showFeedback(text, isError) {
-				feedback.textContent = text;
-				feedback.classList.toggle('is-error', Boolean(isError));
-				feedback.hidden = false;
-			}
-			function setPhoto(src, name) {
-				photoInitial.textContent = (name || 'T').trim().charAt(0).toUpperCase();
-				photoInitial.hidden = false;
-				photoImage.hidden = true;
-				photoImage.removeAttribute('src');
-				if (src) {
-					photoImage.onload = function () { photoImage.hidden = false; photoInitial.hidden = true; };
-					photoImage.onerror = function () { photoImage.hidden = true; photoInitial.hidden = false; };
-					photoImage.src = src;
-				}
-			}
-			function updatePanelIdentity(name, photoUrl) {
-				var nameButton = document.querySelector('.account-trigger-name');
-				var nameMenu = document.querySelector('.yo-menu-header h4');
-				var welcome = document.querySelector('.welcome-text strong');
-				if (nameButton) nameButton.textContent = name;
-				if (nameMenu) nameMenu.textContent = name;
-				if (welcome) welcome.textContent = name;
-				document.querySelectorAll('.yo-avatar-placeholder').forEach(function (placeholder) {
-					placeholder.textContent = name.trim().charAt(0).toUpperCase();
-				});
-				if (photoUrl) document.querySelectorAll('.yo-avatar').forEach(function (avatar) {
-					var image = avatar.querySelector('img');
-					if (!image) { image = document.createElement('img'); avatar.appendChild(image); }
-					var initial = avatar.querySelector('.yo-avatar-placeholder');
-					if (initial) { initial.hidden = false; initial.style.display = ''; }
-					image.hidden = true;
-					image.alt = 'Foto de ' + name;
-					image.onload = function () {
-						image.hidden = false;
-						if (initial) { initial.hidden = true; initial.style.display = 'none'; }
-					};
-					image.onerror = function () {
-						image.hidden = true;
-						if (initial) { initial.hidden = false; initial.style.display = ''; }
-					};
-					image.src = photoUrl;
-				});
-			}
-			async function readResponse(response) {
-				var result = await response.json().catch(function () { return {}; });
-				if (!response.ok) throw new Error(result.mensaje || result.error || 'No se pudo completar la solicitud.');
-				return result;
-			}
-			async function loadProfile() {
-				if (profileLoaded) return;
-				var session = getSession();
-				if (!session) {
-					showFeedback('Inicia sesión como trabajador para editar tu perfil.', true);
-					return;
-				}
-				try {
-					var response = await fetch(api + '/usuarios/' + encodeURIComponent(session.usuario.id), {
-						headers: { Authorization: 'Bearer ' + session.token }
-					});
-					var perfil = await readResponse(response);
-					document.getElementById('perfilTrabajadorNombre').value = perfil.Nombre || session.usuario.nombre || '';
-					document.getElementById('perfilTrabajadorCorreo').value = perfil.Correo || session.usuario.correo || '';
-					document.getElementById('perfilTrabajadorTelefono').value = perfil.Telefono || '';
-					document.getElementById('perfilTrabajadorUbicacion').value = perfil.Ubicacion || '';
-					if (perfil.Foto_Perfil) setPhoto(api + '/usuarios/' + encodeURIComponent(session.usuario.id) + '/foto-perfil?v=' + Date.now(), perfil.Nombre || session.usuario.nombre);
-					else setPhoto('', perfil.Nombre || session.usuario.nombre);
-					profileLoaded = true;
-				} catch (error) {
-					showFeedback(error instanceof Error ? error.message : 'No se pudo cargar tu perfil.', true);
-				}
-			}
-
-			if (!form) return;
-			window.cargarPerfilTrabajador = loadProfile;
-			var query = new URLSearchParams(window.location.search);
-			if (query.get('section') === 'perfil') loadProfile();
-
-			photoInput.addEventListener('change', function () {
-				var file = photoInput.files && photoInput.files[0];
-				if (!file) return;
-				if (!['image/jpeg', 'image/png'].includes(file.type)) {
-					photoInput.value = '';
-					showFeedback('La foto debe ser JPG o PNG.', true);
-					return;
-				}
-				if (photoPreviewUrl) URL.revokeObjectURL(photoPreviewUrl);
-				photoPreviewUrl = URL.createObjectURL(file);
-				setPhoto(photoPreviewUrl, document.getElementById('perfilTrabajadorNombre').value);
-				feedback.hidden = true;
-			});
-
-			form.addEventListener('submit', async function (event) {
-				event.preventDefault();
-				var session = getSession();
-				if (!session) { showFeedback('Inicia sesión como trabajador para guardar los cambios.', true); return; }
-				var button = document.getElementById('guardarPerfilTrabajador');
-				button.disabled = true;
-				feedback.hidden = true;
-				try {
-					var nombre = document.getElementById('perfilTrabajadorNombre').value.trim();
-					var response = await fetch(api + '/usuarios/' + encodeURIComponent(session.usuario.id), {
-						method: 'PUT',
-						headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + session.token },
-						body: JSON.stringify({
-							nombre: nombre,
-							telefono: document.getElementById('perfilTrabajadorTelefono').value.trim(),
-							ubicacion: document.getElementById('perfilTrabajadorUbicacion').value.trim()
-						})
-					});
-					var result = await readResponse(response);
-					localStorage.setItem('usuario', JSON.stringify({ ...session.usuario, nombre: nombre }));
-					updatePanelIdentity(nombre);
-					profileLoaded = true;
-					if (photoInput.files && photoInput.files[0]) {
-						var photoData = new FormData();
-						photoData.append('foto_Perfil', photoInput.files[0]);
-						try {
-							var photoResponse = await fetch(api + '/usuarios/' + encodeURIComponent(session.usuario.id) + '/foto-perfil', {
-								method: 'POST', headers: { Authorization: 'Bearer ' + session.token }, body: photoData
-							});
-							await readResponse(photoResponse);
-							photoInput.value = '';
-							if (photoPreviewUrl) { URL.revokeObjectURL(photoPreviewUrl); photoPreviewUrl = null; }
-							var photoUrl = api + '/usuarios/' + encodeURIComponent(session.usuario.id) + '/foto-perfil?v=' + Date.now();
-							setPhoto(photoUrl, nombre);
-							updatePanelIdentity(nombre, photoUrl);
-						} catch (photoError) {
-							showFeedback('Tus datos se guardaron, pero no se pudo actualizar la foto: ' + (photoError instanceof Error ? photoError.message : 'inténtalo de nuevo.'), true);
-							return;
-						}
-					}
-					showFeedback(result.mensaje || 'Perfil actualizado correctamente.', false);
-				} catch (error) {
-					showFeedback(error instanceof Error ? error.message : 'No se pudo guardar el perfil.', true);
-				} finally {
-					button.disabled = false;
-				}
-			});
-		})();
-	</script>
-	<style>
-		.service-editor-modal{max-width:680px!important;max-height:min(90vh,860px)!important}.service-editor-modal #formEditarServicio{display:flex;flex-direction:column;min-height:0;flex:1}.service-editor-modal .modal-body{min-height:0;padding:22px 28px;overscroll-behavior:contain}.service-editor-modal .form-group{margin-bottom:16px}.service-editor-modal .form-group>label{display:block;margin-bottom:7px;font-weight:600}.service-editor-modal .schedule-heading{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}.service-editor-modal .schedule-heading label{margin:0!important;font-size:15px}.schedule-heading small,.schedule-help,.availability-247-option small{display:block;color:var(--text-secondary,#64748b);font-size:12px;font-weight:400}.availability-247-option{display:flex!important;align-items:center;gap:12px;padding:13px 15px;border:1px solid #cfe0ff;border-radius:12px;background:linear-gradient(120deg,#f4f8ff,#fff);cursor:pointer}.availability-247-option input{width:18px;height:18px;accent-color:#2563eb}.availability-247-option span{display:grid;gap:3px}.availability-247-option strong{color:var(--text,#172033);font-size:14px}.availability-247-message{margin:10px 0 0;padding:12px 14px;border:1px solid #b9e7ce;border-radius:10px;background:#effbf4;color:#187343;font-size:13px}.availability-247-message[hidden],.weekly-schedule-editor[hidden]{display:none!important}.weekly-schedule-editor{display:grid;gap:0;margin-top:12px;overflow:hidden;border:1px solid var(--border,#dce4ef);border-radius:12px;background:var(--bg-card,#fff)}.weekly-schedule-header,.weekly-schedule-row{display:grid;grid-template-columns:minmax(150px,1.2fr) minmax(140px,1fr) minmax(140px,1fr);gap:14px;align-items:center;padding:9px 16px}.weekly-schedule-header{background:var(--bg-body,#f5f7fb);color:var(--text-secondary,#64748b);font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.04em}.weekly-schedule-row+.weekly-schedule-row{border-top:1px solid var(--border,#e5eaf1)}.weekly-schedule-day{display:flex;gap:10px;align-items:center;font-weight:500}.weekly-schedule-day input{width:17px;height:17px;accent-color:#2563eb}.weekly-schedule-row input[type="time"]{min-width:0;width:100%;min-height:38px;padding:6px 10px;border:1px solid #dce4ef;border-radius:8px;background:var(--bg-card,#fff);color:var(--text,#172033);font:inherit}.weekly-schedule-row input:disabled{opacity:.7}.schedule-help{margin-top:8px}.service-editor-modal .modal-footer{flex:0 0 auto;padding:14px 28px}.service-editor-modal .modal-header{padding:20px 28px 12px}.service-editor-modal .btn{min-height:42px}@media(max-width:600px){.service-editor-modal{max-height:94vh!important}.service-editor-modal .modal-body{padding:18px 16px}.service-editor-modal .modal-header{padding:16px 16px 10px}.service-editor-modal .modal-footer{padding:12px 16px}.weekly-schedule-header,.weekly-schedule-row{grid-template-columns:minmax(95px,1fr) minmax(96px,1fr) minmax(96px,1fr);gap:7px;padding:9px 8px}.weekly-schedule-day{gap:6px;font-size:12px}.weekly-schedule-row input[type="time"]{padding:5px;font-size:12px}}
-		.service-modal-heading{display:grid;gap:5px}.service-modal-heading h3{margin:0}.service-modal-heading p{margin:0;color:var(--text-secondary,#64748b);font-size:13px;line-height:1.45}
-		.weekly-time-field{display:grid;gap:4px;color:var(--text-secondary,#64748b);font-size:10px}.weekly-time-field span{font-weight:600}
-		@media(max-width:600px){.weekly-schedule-header{display:none}.weekly-schedule-row{grid-template-columns:1fr 1fr;gap:10px;padding:12px}.weekly-schedule-day{grid-column:1/-1;gap:8px;font-size:13px}.weekly-time-field input[type="time"]{padding:6px;font-size:13px}}
-		.worker-profile-heading { align-items: flex-end; margin-bottom: 22px; }
-		.worker-profile-heading p { margin: 6px 0 0; color: var(--text-secondary); font-size: 14px; }
-		.worker-profile-card { max-width: 920px; padding: 0; overflow: hidden; }
-		.worker-profile-photo-panel { display: flex; align-items: center; gap: 20px; padding: 26px 30px; border-bottom: 1px solid var(--border); background: linear-gradient(115deg, var(--bg-card), var(--primary-soft)); }
-		.worker-profile-photo { width: 96px; height: 96px; flex: 0 0 96px; overflow: hidden; display: grid; place-items: center; border: 4px solid var(--bg-card); border-radius: 50%; background: var(--primary); color: #fff; font-size: 34px; font-weight: 800; box-shadow: 0 4px 16px rgba(37,99,235,.18); }
-		.worker-profile-photo img { width: 100%; height: 100%; object-fit: cover; }
-		.worker-profile-photo-copy { display: grid; justify-items: start; gap: 6px; }
-		.worker-profile-photo-copy strong { color: var(--text); font-size: 16px; }
-		.worker-profile-photo-copy span, .worker-profile-hint { color: var(--text-muted); font-size: 12px; }
-		.worker-photo-button { display: inline-flex; align-items: center; margin-top: 4px; cursor: pointer; }
-		.worker-profile-form { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px 22px; padding: 28px 30px 30px; }
-		.worker-profile-form .form-group { min-width: 0; margin-bottom: 16px; }
-		.worker-profile-form .form-control { width: 100%; }
-		.worker-profile-form .form-control:disabled { color: var(--text-secondary); background: var(--bg-body); cursor: not-allowed; }
-		.worker-profile-hint { display: block; margin-top: 6px; }
-		.worker-profile-actions { grid-column: 1 / -1; display: flex; justify-content: flex-end; padding-top: 8px; border-top: 1px solid var(--border); }
-		.worker-profile-actions .btn { min-height: 44px; padding-inline: 22px; }
-		.worker-profile-message { max-width: 920px; margin: 18px 0; padding: 13px 16px; border: 1px solid var(--success); border-radius: 12px; background: var(--success-soft); color: var(--success); font-size: 14px; }
-		.worker-profile-message[hidden] { display: none !important; }
-		.worker-profile-message.is-error { border-color: var(--danger); background: var(--danger-soft); color: var(--danger); }
-		@media (max-width: 768px) {
-			.worker-profile-heading { align-items: flex-start; }
-			.worker-profile-card { max-width: none; }
-			.worker-profile-photo-panel { padding: 22px; }
-			.worker-profile-form { padding: 22px; gap: 0 16px; }
-		}
-		@media (max-width: 560px) {
-			.worker-profile-form { grid-template-columns: minmax(0, 1fr); padding: 20px; }
-			.worker-profile-actions { grid-column: 1; }
-			.worker-profile-actions .btn { width: 100%; }
-			.worker-profile-photo-panel { gap: 15px; padding: 20px; }
-			.worker-profile-photo { width: 76px; height: 76px; flex-basis: 76px; font-size: 28px; }
-		}
-	</style>
-	<style is:global>
-		.service-editor-modal .service-fields-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 18px}
-		.service-editor-modal .service-fields-grid .form-group:nth-child(3){grid-column:1/-1}
-		.service-editor-modal .weekly-schedule-header,.service-editor-modal .weekly-schedule-row{display:grid;grid-template-columns:minmax(150px,1.2fr) minmax(140px,1fr) minmax(140px,1fr);gap:14px;align-items:center;padding:9px 16px}
-		.service-editor-modal .weekly-schedule-header{background:var(--bg-body,#f5f7fb);color:var(--text-secondary,#64748b);font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.04em}
-		.service-editor-modal .weekly-schedule-row+.weekly-schedule-row{border-top:1px solid var(--border,#e5eaf1)}
-		.service-editor-modal .weekly-schedule-day{display:flex;gap:10px;align-items:center;font-weight:500}
-		.service-editor-modal .weekly-schedule-day input{width:17px;height:17px;accent-color:#2563eb}
-		.service-editor-modal .weekly-time-field{display:grid;gap:4px;color:var(--text-secondary,#64748b);font-size:10px}
-		.service-editor-modal .weekly-time-field span{font-weight:600}
-		.service-editor-modal .weekly-schedule-row input[type="time"]{min-width:0;width:100%;min-height:38px;padding:6px 10px;border:1px solid #dce4ef;border-radius:8px;background:var(--bg-card,#fff);color:var(--text,#172033);font:inherit}
-		.service-editor-modal .weekly-schedule-row input:disabled{opacity:.7}
-		@media(max-width:600px){.service-editor-modal .service-fields-grid{grid-template-columns:minmax(0,1fr)}.service-editor-modal .service-fields-grid .form-group:nth-child(3){grid-column:auto}.service-editor-modal .weekly-schedule-header{display:none}.service-editor-modal .weekly-schedule-row{grid-template-columns:1fr 1fr;gap:10px;padding:12px}.service-editor-modal .weekly-schedule-day{grid-column:1/-1;gap:8px;font-size:13px}.service-editor-modal .weekly-time-field input[type="time"]{padding:6px;font-size:13px}}
-	</style>
->>>>>>> 5f4bc8d5eea5dc5da665a8adf0af92dbee8c6e65
 </Layout>
 
 <style is:global>

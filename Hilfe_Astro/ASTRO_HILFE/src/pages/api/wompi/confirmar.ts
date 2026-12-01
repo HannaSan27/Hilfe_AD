@@ -29,7 +29,16 @@ export const GET: APIRoute = async ({ url, cookies }) => {
         if (r.userId !== uid) return Response.json({ ok: false, error: 'NO_AUTORIZADO' }, { status: 403 });
 
         return Response.json(
-            { ok: true, estado: r.estado, saldo: r.saldo, monto: r.monto, mensaje: MENSAJES[r.estado] ?? MENSAJES.ERROR },
+            {
+                ok: true,
+                estado: r.estado,
+                saldo: r.saldo,
+                monto: r.monto,
+                referencia: tx.reference,
+                transaccionId: tx.id,
+                metodo: tx.payment_method_type ?? 'WOMPI',
+                mensaje: MENSAJES[r.estado] ?? MENSAJES.ERROR,
+            },
             { headers: { 'Cache-Control': 'no-store' } }
         );
     } catch (e: any) {

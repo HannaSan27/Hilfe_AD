@@ -211,13 +211,16 @@ const categoriasBase = BASE_CATEGORIES_METADATA.map((cat) => ({
 					<div class="how-steps" role="tablist" aria-label="Pasos para contratar en Hilf'e">
 						<button
 							type="button"
+							id="how-tab-1"
 							class="how-step-btn is-active"
 							data-step="1"
 							role="tab"
 							aria-selected="true"
+							aria-controls="how-panel-1"
+							tabindex="0"
 							style="--step-color: #2563eb;"
 						>
-							<span class="how-step-num">01</span>
+							<span class="how-step-num" aria-hidden="true">01</span>
 							<div class="how-step-copy">
 								<h3>Explora y compara con claridad</h3>
 								<p>
@@ -228,13 +231,16 @@ const categoriasBase = BASE_CATEGORIES_METADATA.map((cat) => ({
 
 						<button
 							type="button"
+							id="how-tab-2"
 							class="how-step-btn"
 							data-step="2"
 							role="tab"
 							aria-selected="false"
+							aria-controls="how-panel-2"
+							tabindex="-1"
 							style="--step-color: #059669;"
 						>
-							<span class="how-step-num">02</span>
+							<span class="how-step-num" aria-hidden="true">02</span>
 							<div class="how-step-copy">
 								<h3>Agenda fecha, hora y reserva segura</h3>
 								<p>
@@ -245,13 +251,16 @@ const categoriasBase = BASE_CATEGORIES_METADATA.map((cat) => ({
 
 						<button
 							type="button"
+							id="how-tab-3"
 							class="how-step-btn"
 							data-step="3"
 							role="tab"
 							aria-selected="false"
+							aria-controls="how-panel-3"
+							tabindex="-1"
 							style="--step-color: #ea580c;"
 						>
-							<span class="how-step-num">03</span>
+							<span class="how-step-num" aria-hidden="true">03</span>
 							<div class="how-step-copy">
 								<h3>Recibe el servicio y califica</h3>
 								<p>
@@ -261,20 +270,33 @@ const categoriasBase = BASE_CATEGORIES_METADATA.map((cat) => ({
 						</button>
 					</div>
 
-					<div class="how-preview" aria-live="polite">
+					<div class="how-preview">
 						<div class="how-preview-topbar">
 							<div class="how-preview-dots" aria-hidden="true">
-								<span></span><span></span><span></span>
+								<span data-preview-dot="1" class="is-active"></span>
+								<span data-preview-dot="2"></span>
+								<span data-preview-dot="3"></span>
 							</div>
 							<span class="how-preview-label" id="howPreviewStepLabel">Paso 01 · Descubrimiento</span>
 						</div>
 
+						<div class="how-preview-progress" aria-hidden="true">
+							<span class="how-preview-progress-fill" id="howPreviewProgress" style="width: 33.333%;"></span>
+						</div>
+
 						<!-- Panel 1: Explora -->
-						<div class="how-panel is-active" data-step-panel="1">
+						<div
+							class="how-panel is-active"
+							id="how-panel-1"
+							data-step-panel="1"
+							role="tabpanel"
+							aria-labelledby="how-tab-1"
+							tabindex="0"
+						>
 							<div class="how-mock-card">
 								<div class="how-mock-search">
 									<span>Electricista o plomería en Chapinero</span>
-									<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+									<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
 								</div>
 								<div class="how-mock-chips">
 									<span class="how-mock-chip"><i style="background:#ea580c;"></i> Hogar y arreglos</span>
@@ -285,7 +307,7 @@ const categoriasBase = BASE_CATEGORIES_METADATA.map((cat) => ({
 							<div class="how-mock-card">
 								<div class="how-mock-worker">
 									<div class="how-mock-worker-left">
-										<span class="how-mock-avatar">P</span>
+										<span class="how-mock-avatar" aria-hidden="true">P</span>
 										<div>
 											<strong>Profesional verificado</strong>
 											<span>Hogar y arreglos · Experiencia comprobada</span>
@@ -297,7 +319,15 @@ const categoriasBase = BASE_CATEGORIES_METADATA.map((cat) => ({
 						</div>
 
 						<!-- Panel 2: Agenda -->
-						<div class="how-panel" data-step-panel="2">
+						<div
+							class="how-panel"
+							id="how-panel-2"
+							data-step-panel="2"
+							role="tabpanel"
+							aria-labelledby="how-tab-2"
+							tabindex="0"
+							hidden
+						>
 							<div class="how-mock-card">
 								<div class="how-mock-wallet-row">
 									<span>Disponibilidad seleccionada</span>
@@ -318,7 +348,15 @@ const categoriasBase = BASE_CATEGORIES_METADATA.map((cat) => ({
 						</div>
 
 						<!-- Panel 3: Recibe y califica -->
-						<div class="how-panel" data-step-panel="3">
+						<div
+							class="how-panel"
+							id="how-panel-3"
+							data-step-panel="3"
+							role="tabpanel"
+							aria-labelledby="how-tab-3"
+							tabindex="0"
+							hidden
+						>
 							<div class="how-mock-card">
 								<div class="how-mock-review-stars" aria-label="5 de 5 estrellas">★★★★★</div>
 								<p class="how-mock-quote">
@@ -329,14 +367,18 @@ const categoriasBase = BASE_CATEGORIES_METADATA.map((cat) => ({
 							<div class="how-mock-card">
 								<div class="how-mock-wallet-row">
 									<span>Estado del servicio</span>
-									<strong style="color:#059669;">Completado y calificado</strong>
+									<strong class="how-mock-status-ok">Completado y calificado</strong>
 								</div>
 							</div>
 						</div>
 
 						<div class="how-preview-foot">
 							<span>Flujo conectado directamente con disponibilidad y billetera reales</span>
-							<span>Hilf'e</span>
+							<div class="how-preview-pager" aria-label="Cambiar paso">
+								<button type="button" class="how-pager-btn" id="howPrevStep" aria-label="Paso anterior">←</button>
+								<span id="howStepCounter">1 / 3</span>
+								<button type="button" class="how-pager-btn" id="howNextStep" aria-label="Siguiente paso">→</button>
+							</div>
 						</div>
 					</div>
 				</div>
@@ -383,33 +425,82 @@ const categoriasBase = BASE_CATEGORIES_METADATA.map((cat) => ({
 		const root = document.getElementById('homeRoot');
 		const apiBase = (root?.dataset.apiBase || 'http://127.0.0.1:8000/api').replace(/\/+$/, '');
 
-		// 1. Interactividad de la sección "¿Cómo funciona Hilf'e?"
+		// 1. Interactividad y accesibilidad de "¿Cómo funciona Hilf'e?"
 		const stepLabels: Record<string, string> = {
 			'1': 'Paso 01 · Descubrimiento',
 			'2': 'Paso 02 · Reserva segura',
 			'3': 'Paso 03 · Servicio y reseña',
 		};
-		const stepBtns = document.querySelectorAll<HTMLButtonElement>('.how-step-btn');
+		const stepList = Array.from(document.querySelectorAll<HTMLButtonElement>('.how-step-btn'));
 		const stepPanels = document.querySelectorAll<HTMLElement>('.how-panel');
 		const previewStepLabel = document.getElementById('howPreviewStepLabel');
+		const previewProgress = document.getElementById('howPreviewProgress') as HTMLElement | null;
+		const previewDots = document.querySelectorAll<HTMLElement>('[data-preview-dot]');
+		const stepCounter = document.getElementById('howStepCounter');
+		const prevStepBtn = document.getElementById('howPrevStep');
+		const nextStepBtn = document.getElementById('howNextStep');
+		let currentStepIdx = 0;
 
-		function activateHowStep(step: string) {
-			stepBtns.forEach((btn) => {
-				const active = btn.dataset.step === step;
+		function activateHowStep(step: string, moveFocus = false) {
+			const idx = Math.max(0, stepList.findIndex((b) => (b.dataset.step || '1') === step));
+			currentStepIdx = idx;
+
+			stepList.forEach((btn, i) => {
+				const active = i === idx;
 				btn.classList.toggle('is-active', active);
 				btn.setAttribute('aria-selected', String(active));
+				btn.setAttribute('tabindex', active ? '0' : '-1');
+				if (active && moveFocus) btn.focus();
 			});
+
 			stepPanels.forEach((panel) => {
-				panel.classList.toggle('is-active', panel.dataset.stepPanel === step);
+				const active = panel.dataset.stepPanel === step;
+				panel.classList.toggle('is-active', active);
+				panel.hidden = !active;
 			});
+
+			previewDots.forEach((dot) => {
+				dot.classList.toggle('is-active', dot.dataset.previewDot === step);
+			});
+
+			if (previewProgress) {
+				previewProgress.style.width = `${(((idx + 1) / Math.max(1, stepList.length)) * 100).toFixed(2)}%`;
+			}
 			if (previewStepLabel) {
 				previewStepLabel.textContent = stepLabels[step] || 'Paso 01';
 			}
+			if (stepCounter) {
+				stepCounter.textContent = `${idx + 1} / ${stepList.length}`;
+			}
 		}
 
-		stepBtns.forEach((btn) => {
+		const canHover = window.matchMedia('(hover: hover)').matches;
+		stepList.forEach((btn, idx) => {
 			btn.addEventListener('click', () => activateHowStep(btn.dataset.step || '1'));
-			btn.addEventListener('mouseenter', () => activateHowStep(btn.dataset.step || '1'));
+			if (canHover) {
+				btn.addEventListener('mouseenter', () => activateHowStep(btn.dataset.step || '1'));
+			}
+			btn.addEventListener('keydown', (e) => {
+				let next = -1;
+				if (e.key === 'ArrowDown' || e.key === 'ArrowRight') next = (idx + 1) % stepList.length;
+				else if (e.key === 'ArrowUp' || e.key === 'ArrowLeft') next = (idx - 1 + stepList.length) % stepList.length;
+				else if (e.key === 'Home') next = 0;
+				else if (e.key === 'End') next = stepList.length - 1;
+				if (next >= 0) {
+					e.preventDefault();
+					activateHowStep(stepList[next]?.dataset.step || '1', true);
+				}
+			});
+		});
+
+		prevStepBtn?.addEventListener('click', () => {
+			const prev = (currentStepIdx - 1 + stepList.length) % stepList.length;
+			activateHowStep(stepList[prev]?.dataset.step || '1');
+		});
+
+		nextStepBtn?.addEventListener('click', () => {
+			const next = (currentStepIdx + 1) % stepList.length;
+			activateHowStep(stepList[next]?.dataset.step || '1');
 		});
 
 		// 2. Animación sutil de estadísticas al entrar en pantalla

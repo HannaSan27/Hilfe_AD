@@ -48,24 +48,11 @@ import Skeleton from "../../components/ui/Skeleton.astro";
             <button type="button" class="h-chip" data-estado="todos">Todas</button>
           </div>
 
-<<<<<<< HEAD
           <select id="filtroRol" class="h-select" aria-label="Filtrar por rol">
             <option value="0">Todos los roles</option>
             <option value="2">Trabajadores</option>
             <option value="3">Clientes</option>
           </select>
-=======
-            <!-- FILTROS Y BÚSQUEDA -->
-            <div style="display:flex;align-items:center;gap:0.75rem;flex-wrap:wrap;">
-              <select id="filtroEstado" class="search-input" style="padding:0.4rem 0.8rem;border-radius:var(--radius-sm);border:1px solid var(--border);background:var(--bg-card);color:var(--text);font-size:0.875rem;">
-                <option value="todos">Todos los estados</option>
-                <option value="pendiente">Pendientes de revisión</option>
-                <option value="en_revision">En revisión</option>
-                <option value="aprobado">Aprobadas</option>
-                <option value="requiere_informacion">Requiere información</option>
-                <option value="rechazado">Rechazadas</option>
-              </select>
->>>>>>> 5f4bc8d5eea5dc5da665a8adf0af92dbee8c6e65
 
           <div class="h-search-box">
             <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
@@ -297,115 +284,10 @@ import Skeleton from "../../components/ui/Skeleton.astro";
       if (tableWrap) tableWrap.hidden = false;
       totalMostradas.textContent = String(solicitudes.length);
 
-<<<<<<< HEAD
       if (!solicitudes.length) {
         tablaBody.innerHTML = `<tr><td colspan="7"><div class="h-empty" style="padding:30px 12px;"><h3>Sin solicitudes en esta vista</h3><p>No se encontraron solicitudes con los filtros aplicados.</p></div></td></tr>`;
         renderPagination(0);
         actualizarSeleccionUI([]);
-=======
-        <!-- HISTORIAL Y ACEPTACIONES LEGALES AUDITADAS -->
-        <div style="display:grid;grid-template-columns:repeat(auto-fit, minmax(280px, 1fr));gap:1rem;margin-bottom:1.5rem;">
-          <div style="background:var(--hover-bg);padding:1rem;border-radius:var(--radius);border:1px solid var(--border);">
-            <strong style="font-size:0.875rem;color:var(--text);display:block;margin-bottom:0.5rem;">
-              <i class="bi bi-file-earmark-check"></i>
-              Aceptaciones Legales Auditadas
-            </strong>
-            <div id="detAceptaciones" style="font-size:0.8rem;color:var(--text-secondary);line-height:1.6;">
-              Consultando consentimientos...
-            </div>
-          </div>
-
-          <div style="background:var(--hover-bg);padding:1rem;border-radius:var(--radius);border:1px solid var(--border);">
-            <strong style="font-size:0.875rem;color:var(--text);display:block;margin-bottom:0.5rem;">
-              <i class="bi bi-clock-history"></i>
-              Historial de Revisión
-            </strong>
-            <div id="detHistorial" style="font-size:0.8rem;color:var(--text-secondary);line-height:1.6;">
-              Sin revisiones previas registradas.
-            </div>
-          </div>
-        </div>
-
-        <!-- PANEL DE DECISIONES ADMINISTRATIVAS -->
-        <div style="border-top:1px solid var(--border);padding-top:1.25rem;">
-          <strong style="font-size:0.95rem;color:var(--text);display:block;margin-bottom:0.75rem;">
-            Registrar decisión administrativa sobre esta solicitud:
-          </strong>
-
-          <div class="field-group" style="margin-bottom:1rem;">
-            <label class="field-label" for="adminObservaciones">
-              Observaciones / Justificación de la decisión:
-            </label>
-            <textarea
-              id="adminObservaciones"
-              class="field-control"
-              rows="2"
-              placeholder="Ej. Cédula consultada en portal de Registraduría y verificada vigente / Documento no coincide..."
-              style="padding-left:1rem;resize:vertical;"
-            ></textarea>
-          </div>
-
-          <div style="display:flex;align-items:center;gap:0.75rem;flex-wrap:wrap;justify-content:flex-end;">
-            <button
-              type="button"
-              class="btn-nav-prev"
-              id="btnPonerEnRevision"
-              style="border-color:#38bdf8;color:#0284c7;"
-            >
-              <i class="bi bi-clock"></i>
-              <span>Mantener en revisión</span>
-            </button>
-
-            <button
-              type="button"
-              class="btn-nav-prev"
-              id="btnSolicitarInfo"
-              style="border-color:#f59e0b;color:#d97706;"
-            >
-              <i class="bi bi-question-circle"></i>
-              <span>Solicitar info adicional</span>
-            </button>
-
-            <button
-              type="button"
-              class="btn-nav-prev"
-              id="btnRechazar"
-              style="border-color:#ef4444;color:#dc2626;"
-            >
-              <i class="bi bi-x-circle"></i>
-              <span>Rechazar</span>
-            </button>
-
-            <button
-              type="button"
-              class="btn-nav-next"
-              id="btnAprobar"
-              style="background:var(--success);margin-left:0;"
-            >
-              <i class="bi bi-check-circle-fill"></i>
-              <span>Aprobar Verificación</span>
-            </button>
-          </div>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <!-- SCRIPT CLIENT-SIDE DE GESTIÓN ADMINISTRATIVA -->
-  <script is:inline>
-    (function () {
-      const api = "/api";
-      const token = localStorage.getItem("token");
-      let usuarioSesion = null;
-      try {
-        usuarioSesion = JSON.parse(localStorage.getItem("usuario") || "null");
-      } catch {}
-
-      // Control de acceso en cliente
-      if (!token || Number(usuarioSesion?.rol) !== 1) {
-        alert("Acceso restringido: Se requiere inicio de sesión con permisos de Administrador.");
-        window.location.assign("/login/login");
->>>>>>> 5f4bc8d5eea5dc5da665a8adf0af92dbee8c6e65
         return;
       }
 
@@ -575,7 +457,11 @@ import Skeleton from "../../components/ui/Skeleton.astro";
         });
         const data = await res.json().catch(() => ({}));
         if (!res.ok) throw new Error(data.mensaje || "Error al registrar la decisión.");
-        window.hilfeToast?.(data.mensaje || "Decisión registrada.", "success");
+        const esDecisionConCorreo = endpoint === "aprobar" || endpoint === "rechazar";
+        const detalleCorreo = esDecisionConCorreo && data.correoEnviado === false
+          ? " La decisión quedó registrada, pero el correo no se pudo enviar."
+          : "";
+        window.hilfeToast?.((data.mensaje || "Decisión registrada.") + detalleCorreo, "success");
         cerrarModal();
         cargarSolicitudes();
       } catch (err) {
@@ -606,7 +492,6 @@ import Skeleton from "../../components/ui/Skeleton.astro";
       enviarDecision("solicitar-info", { infoRequerida: obs });
     });
 
-<<<<<<< HEAD
     document.getElementById("btnRechazar")?.addEventListener("click", async () => {
       const obs = document.getElementById("adminObservaciones").value.trim();
       if (!obs) { window.hilfeToast?.("Indica en observaciones el motivo formal del rechazo.", "warning"); return; }
@@ -615,64 +500,6 @@ import Skeleton from "../../components/ui/Skeleton.astro";
         message: "¿Estás seguro de rechazar esta solicitud de identidad?",
         confirmText: "Rechazar",
         variant: "danger",
-=======
-          const esDecisionConCorreo = endpoint === "aprobar" || endpoint === "rechazar";
-          const avisoCorreo = esDecisionConCorreo && data.correoEnviado === false
-            ? "\n\nLa decisión quedó registrada, pero el correo no se pudo enviar. Revisa EMAIL_USER y EMAIL_PASS en el servidor Deno y sus registros."
-            : esDecisionConCorreo && data.correoEnviado === true
-              ? endpoint === "rechazar"
-                ? "\n\nSe envió al usuario un correo con el motivo del rechazo."
-                : "\n\nEl correo de bienvenida fue enviado."
-              : "";
-          alert(`Éxito: ${data.mensaje}${avisoCorreo}`);
-          cerrarModal();
-          cargarSolicitudes();
-        } catch (err) {
-          alert(`Error: ${err.message}`);
-        }
-      }
-
-      // 1. APROBAR
-      document.getElementById("btnAprobar")?.addEventListener("click", () => {
-        if (!confirm("¿Confirmas que consultaste la cédula en la Registraduría y se encuentra vigente? Esta acción aprobará la cuenta y otorgará los permisos.")) return;
-        const notas = document.getElementById("adminObservaciones").value.trim() || "Verificación manual en Registraduría exitosa. Cédula vigente.";
-        enviarDecision("aprobar", { notas });
-      });
-
-      // 2. EN REVISIÓN
-      document.getElementById("btnPonerEnRevision")?.addEventListener("click", () => {
-        const notas = document.getElementById("adminObservaciones").value.trim() || "En proceso de revisión manual.";
-        enviarDecision("en-revision", { notas });
-      });
-
-      // 3. SOLICITAR INFO
-      document.getElementById("btnSolicitarInfo")?.addEventListener("click", () => {
-        const obs = document.getElementById("adminObservaciones").value.trim();
-        if (!obs) {
-          alert("Debes escribir en el campo de observaciones la información específica o documento que requiere corregir el usuario.");
-          return;
-        }
-        enviarDecision("solicitar-info", { infoRequerida: obs });
-      });
-
-      // 4. RECHAZAR
-      document.getElementById("btnRechazar")?.addEventListener("click", () => {
-        const obs = document.getElementById("adminObservaciones").value.trim();
-        if (!obs) {
-          alert("Debes indicar en las observaciones el motivo formal del rechazo de la solicitud.");
-          return;
-        }
-        if (!confirm("¿Estás seguro de que deseas rechazar esta solicitud de identidad?")) return;
-        enviarDecision("rechazar", { motivo: obs });
-      });
-
-      // Listeners de filtros
-      filtroEstado?.addEventListener("change", cargarSolicitudes);
-      filtroRol?.addEventListener("change", cargarSolicitudes);
-      buscarInput?.addEventListener("input", () => {
-        clearTimeout(buscarInput._timer);
-        buscarInput._timer = setTimeout(cargarSolicitudes, 300);
->>>>>>> 5f4bc8d5eea5dc5da665a8adf0af92dbee8c6e65
       });
       if (ok) enviarDecision("rechazar", { motivo: obs });
     });
@@ -684,7 +511,6 @@ import Skeleton from "../../components/ui/Skeleton.astro";
       document.querySelectorAll("#filtroEstadoChips .h-chip").forEach((c) => c.classList.remove("active"));
       btn.classList.add("active");
       cargarSolicitudes();
-<<<<<<< HEAD
     });
     filtroRol?.addEventListener("change", cargarSolicitudes);
     buscarInput?.addEventListener("input", () => {
@@ -695,34 +521,3 @@ import Skeleton from "../../components/ui/Skeleton.astro";
     cargarSolicitudes();
   })();
 </script>
-=======
-    })();
-  </script>
-
-  <style is:global>
-    .admin-shell > .admin-main .admin-content > .stats-grid { gap: .75rem !important; margin-bottom: 1.1rem !important; }
-    .admin-shell > .admin-main .stats-grid > .stat-card { min-height: 96px; border-radius: 14px; background: var(--bg-card, #fff); transition: border-color .16s ease, background-color .16s ease; }
-    .admin-shell > .admin-main .stats-grid > .stat-card:hover { transform: none; border-color: var(--primary, #2563eb); }
-    .admin-shell > .admin-main .admin-content > .admin-card { border-radius: 16px; }
-    .admin-shell > .admin-main .admin-card-header { gap: 1rem; padding: 1.1rem 1.2rem; }
-    .admin-shell > .admin-main .admin-card-header h3 { margin: 0; line-height: 1.35; }
-    .admin-shell > .admin-main .admin-card-header > div { gap: .55rem !important; }
-    .admin-shell > .admin-main .admin-card-header select.search-input,
-    .admin-shell > .admin-main .admin-card-header .admin-search-input .search-input { min-height: 44px; border-radius: 10px; }
-    .admin-shell > .admin-main .admin-card .table th { position: sticky; top: 0; z-index: 1; white-space: nowrap; }
-    .admin-shell > .admin-main .admin-card .table tbody tr { border-bottom: 1px solid var(--border-light, #eef2f7); }
-    .admin-shell > .admin-main .admin-card .table tbody tr:last-child { border-bottom: 0; }
-    .admin-shell > .admin-main .admin-card .table-footer { color: var(--text-secondary, #64748b); }
-    .legal-modal-backdrop { background: rgb(15 23 42 / 52%); }
-    .legal-modal-window { border-radius: 18px; }
-    @media (max-width: 760px) {
-      .admin-shell > .admin-main .admin-card-header { align-items: stretch; }
-      .admin-shell > .admin-main .admin-card-header > div { grid-template-columns: minmax(0,1fr) !important; }
-      .admin-shell > .admin-main .admin-card-header .admin-search-input { grid-column: auto; }
-      .admin-shell > .admin-main .admin-card-header .admin-search-input,
-      .admin-shell > .admin-main .admin-card-header .admin-search-input .search-input { width: 100%; }
-      .admin-shell > .admin-main .admin-card .table-footer { align-items: flex-start !important; }
-    }
-  </style>
-</Layout>
->>>>>>> 5f4bc8d5eea5dc5da665a8adf0af92dbee8c6e65
