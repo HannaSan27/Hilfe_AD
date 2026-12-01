@@ -15,7 +15,11 @@ pnpm-debug.log*
 
 # environment variables
 .env
-.env.production
+.env.*
+!.env.example
+
+# backup files
+*.bak
 
 # macOS-specific files
 .DS_Store

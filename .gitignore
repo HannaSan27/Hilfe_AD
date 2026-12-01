@@ -1,15 +1,29 @@
+# Dependencias (raíz, Astro y Deno)
+node_modules/
+**/node_modules/
+
 # Astro
 Hilfe_Astro/ASTRO_HILFE/node_modules/
 Hilfe_Astro/ASTRO_HILFE/dist/
 Hilfe_Astro/ASTRO_HILFE/.astro/
 Hilfe_Astro/ASTRO_HILFE/.env
+Hilfe_Astro/ASTRO_HILFE/.env.*
+!Hilfe_Astro/ASTRO_HILFE/.env.example
 
 # Deno
 Hilfe_Deno/SERVER_HILFE/.env
+Hilfe_Deno/SERVER_HILFE/.env.*
+!Hilfe_Deno/SERVER_HILFE/.env.example
+!Hilfe_Deno/.env.example
 Hilfe_Deno/SERVER_HILFE/node_modules/
 Hilfe_Deno/SERVER_HILFE/uploads/
+
+# Variables de entorno y respaldos
+.env
+.env.*
+!.env.example
+*.bak
 
 # Sistema operativo / editor
 .DS_Store
 Thumbs.db
-.env
