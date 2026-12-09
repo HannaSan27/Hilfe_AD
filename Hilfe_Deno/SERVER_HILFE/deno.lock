@@ -35,7 +35,9 @@
     "jsr:@zaubrik/djwt@*": "3.0.2",
     "jsr:@zaubrik/djwt@^3.0.2": "3.0.2",
     "npm:bcryptjs@*": "3.0.3",
+    "npm:bcryptjs@^3.0.2": "3.0.3",
     "npm:jose@5": "5.10.0",
+    "npm:jose@^5.10.0": "5.10.0",
     "npm:mysql2@3": "3.24.4_@types+node@26.2.0",
     "npm:path-to-regexp@^6.3.0": "6.3.0"
   },
@@ -344,6 +346,7 @@
   },
   "workspace": {
     "dependencies": [
+      "jsr:@oak/oak@^17.1.4",
       "jsr:@std/assert@1",
       "jsr:@tajpouria/cors@^1.2.1",
       "jsr:@zaubrik/djwt@^3.0.2"
