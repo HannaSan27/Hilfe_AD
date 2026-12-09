@@ -1,17 +1,9 @@
 ---
-<<<<<<< HEAD
-import Layout from "../layouts/Layout.astro";
-import { obtenerBilletera, obtenerPendientesPago } from "../lib/billetera";
-import { getUsuarioId } from "../lib/sesion";
-import { agruparPorFecha, horaDe } from "../lib/fechas";
-=======
 import Layout from '../layouts/Layout.astro';
-import { obtenerBilletera, obtenerPendientesPago } from '../lib/billetera';
+import { obtenerBilletera, obtenerPendientesPago, sincronizarComisionesAdmin } from '../lib/billetera';
 import { getUsuarioId } from '../lib/sesion';
 import { agruparPorFecha, horaDe } from '../lib/fechas';
 import { pool } from '../lib/db';
-import { sincronizarComisionesAdmin } from '../lib/billetera';
->>>>>>> 2cd37c5597dbe498e135354863d09803c8a91253
 
 export const prerender = false;
 
@@ -76,12 +68,8 @@ const grupos = agruparPorFecha(movimientos);
 ---
 
 <Layout title="Mi Billetera | Hilf'e">
-<<<<<<< HEAD
   <script slot="head" src="https://checkout.wompi.co/widget.js" is:inline></script>
-  <main class="wallet">
-=======
   <main class:list={['wallet', esAdmin && 'wallet--admin']}>
->>>>>>> 2cd37c5597dbe498e135354863d09803c8a91253
     <header class="wallet__head">
       <div>
         <a href="/" class="brand" aria-label="Ir al inicio de Hilf'e">
@@ -104,22 +92,6 @@ const grupos = agruparPorFecha(movimientos);
             Hilf<span class="brand__accent">'e</span>
           </span>
         </a>
-<<<<<<< HEAD
-        <span class="eyebrow">Mi billetera</span>
-        <h1>
-          Saldo <span class="grad">disponible</span>
-        </h1>
-      </div>
-      <button type="button" class="btn btn--ghost" data-open-hist>
-        Historial
-      </button>
-    </header>
-
-    <p class="demo">
-      Modo pruebas: las recargas se hacen en el sandbox de Wompi y los retiros
-      son simulados.
-    </p>
-=======
         <span class="eyebrow">{esAdmin ? 'Billetera de administración' : 'Mi billetera'}</span>
         <h1>{esAdmin ? <>Comisiones de <span class="grad">Hilf’e</span></> : <>Saldo <span class="grad">disponible</span></>}</h1>
       </div>
@@ -128,48 +100,11 @@ const grupos = agruparPorFecha(movimientos);
 
     {errorBilletera && (esAdmin ? <div class="wallet__error" role="alert"><span>No fue posible cargar los datos reales de la billetera. Revisa la conexión con la base de datos e inténtalo de nuevo.</span><button type="button" class="wallet__retry" id="wallet-retry">Reintentar</button></div> : <p class="wallet__error" role="alert">{errorBilletera}</p>)}
 
-    <p class="demo">{esAdmin ? 'Aquí se acumulan las comisiones de servicios finalizados. Puedes consultar los movimientos y simular un retiro.' : 'Modo demostración: las recargas y retiros son simulados.'}</p>
->>>>>>> 2cd37c5597dbe498e135354863d09803c8a91253
+    <p class="demo">{esAdmin ? 'Aquí se acumulan las comisiones de servicios finalizados. Puedes consultar los movimientos y simular un retiro.' : 'Modo pruebas: las recargas se hacen en el sandbox de Wompi y los retiros son simulados.'}</p>
 
     <section class="balance">
       <div class="balance__info">
         <p class="balance__label">Saldo actual</p>
-<<<<<<< HEAD
-        <p class="balance__amount" id="saldo-actual">
-          {cop(saldo)}
-        </p>
-        <p class="balance__hint">Disponible para usar en Hilf'e</p>
-      </div>
-      <div class="balance__actions">
-        <button class="btn btn--primary" id="btn-recargar">
-          <svg
-            viewBox="0 0 24 24"
-            width="18"
-            height="18"
-            fill="none"
-            stroke="currentColor"
-            stroke-width="2.2"
-            stroke-linecap="round"
-          >
-            <path d="M12 5v14M5 12h14" />
-          </svg>
-          Recargar
-        </button>
-        <button class="btn btn--soft" id="btn-retirar">
-          <svg
-            viewBox="0 0 24 24"
-            width="18"
-            height="18"
-            fill="none"
-            stroke="currentColor"
-            stroke-width="2.2"
-            stroke-linecap="round"
-            stroke-linejoin="round"
-          >
-            <path d="M12 5v14M6 13l6 6 6-6" />
-          </svg>
-          Retirar
-=======
         <p class="balance__amount" id="saldo-actual">{esAdmin && !billeteraCargada ? '—' : cop(saldo)}</p>
         <p class="balance__hint">{esAdmin ? 'Comisiones de servicios finalizados' : "Disponible para usar en Hilf'e"}</p>
       </div>
@@ -181,7 +116,6 @@ const grupos = agruparPorFecha(movimientos);
         <button class="btn btn--soft" id="btn-retirar" disabled={esAdmin && !billeteraCargada}>
           <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M6 13l6 6 6-6"/></svg>
           {esAdmin ? 'Retirar comisiones' : 'Retirar'}
->>>>>>> 2cd37c5597dbe498e135354863d09803c8a91253
         </button>
       </div>
     </section>
@@ -222,24 +156,10 @@ const grupos = agruparPorFecha(movimientos);
               <span class="item__icon out">$</span>
               <div class="item__text">
                 <strong>{p.titulo}</strong>
-<<<<<<< HEAD
-                <small>
-                  {p.trabajador} · Total {cop(p.total)} (incluye 5%)
-                </small>
-              </div>
-              <button
-                type="button"
-                class="btn btn--main btn-pagar"
-                data-solicitud={p.id}
-                data-total={p.total}
-              >
-                Pagar servicio
-=======
                 <small>{p.trabajador} · Abonado {cop(p.abonado)} · Pendiente {cop(p.saldoPendiente)}</small>
               </div>
               <button type="button" class="btn btn--main btn-pagar" data-solicitud={p.id} data-total={p.saldoPendiente}>
                 {p.saldoPendiente > 0 ? 'Pagar saldo restante' : 'Confirmar y finalizar'}
->>>>>>> 2cd37c5597dbe498e135354863d09803c8a91253
               </button>
             </li>
           ))}
@@ -292,7 +212,6 @@ const grupos = agruparPorFecha(movimientos);
       <h3 id="modal-title">Recargar saldo</h3>
 
       <div id="step-form">
-<<<<<<< HEAD
         <input
           id="modal-monto"
           type="number"
@@ -300,10 +219,6 @@ const grupos = agruparPorFecha(movimientos);
           step="1000"
           placeholder="Monto en COP"
         />
-=======
-        <input id="modal-monto" type="number" min="1000" step="1000" placeholder="Monto en COP" />
-        <label id="modal-banco-label" for="modal-banco">Banco desde el que se simula la recarga</label>
->>>>>>> 2cd37c5597dbe498e135354863d09803c8a91253
         <select id="modal-banco">
           <option value="">Elige tu banco</option>
           <option value="Bancolombia">Bancolombia</option>
@@ -313,7 +228,6 @@ const grupos = agruparPorFecha(movimientos);
           <option value="Nequi">Nequi</option>
           <option value="Daviplata">Daviplata</option>
         </select>
-<<<<<<< HEAD
         <input
           id="modal-cuenta"
           type="text"
@@ -322,11 +236,6 @@ const grupos = agruparPorFecha(movimientos);
           placeholder="Últimos 4 dígitos (solo retiro)"
           hidden
         />
-=======
-        <label id="modal-destino-label" for="modal-cuenta" hidden>Cuenta, celular o llave Bre‑B de destino</label>
-        <input id="modal-cuenta" type="text" maxlength="120" autocomplete="off" placeholder="Ej. 3001234567 o nombre@banco" hidden />
-        <small id="modal-destino-ayuda" hidden>En esta demostración no se envía dinero; el retiro solo se descuenta de tu saldo y queda registrado.</small>
->>>>>>> 2cd37c5597dbe498e135354863d09803c8a91253
         <p id="modal-error" class="modal__error" hidden></p>
         <div class="modal__actions">
           <button type="button" class="btn btn--ghost" id="modal-cancel">
@@ -352,7 +261,6 @@ const grupos = agruparPorFecha(movimientos);
         </div>
       </div>
 
-<<<<<<< HEAD
       <div id="step-code" class="bank" hidden>
         <p id="code-msg">
           Ingresa el código de 6 dígitos que enviamos a tu correo
@@ -376,8 +284,6 @@ const grupos = agruparPorFecha(movimientos);
           </button>
         </div>
       </div>
-=======
->>>>>>> 2cd37c5597dbe498e135354863d09803c8a91253
     </dialog>
 
     <!-- ========== HISTORIAL ========== -->
@@ -441,7 +347,6 @@ const grupos = agruparPorFecha(movimientos);
     }).format(n);
 
   /* ========== MODAL RECARGA / RETIRO ========== */
-<<<<<<< HEAD
   const modal = document.getElementById("modal") as HTMLDialogElement;
   const modalTitle = document.getElementById("modal-title")!;
   const stepForm = document.getElementById("step-form")!;
@@ -463,27 +368,9 @@ const grupos = agruparPorFecha(movimientos);
   const codeMsg = document.getElementById("code-msg")!;
   const codeInput = document.getElementById("code-input") as HTMLInputElement;
   const codeError = document.getElementById("code-error")!;
-=======
-  const modal = document.getElementById('modal') as HTMLDialogElement;
-  const modalTitle = document.getElementById('modal-title')!;
-  const stepForm = document.getElementById('step-form')!;
-  const stepBank = document.getElementById('step-bank')!;
-  const montoInput = document.getElementById('modal-monto') as HTMLInputElement;
-  const bancoSelect = document.getElementById('modal-banco') as HTMLSelectElement;
-  const cuentaInput = document.getElementById('modal-cuenta') as HTMLInputElement;
-  const bancoLabel = document.getElementById('modal-banco-label')!;
-  const destinoLabel = document.getElementById('modal-destino-label')!;
-  const destinoAyuda = document.getElementById('modal-destino-ayuda')!;
-  const modalError = document.getElementById('modal-error')!;
-  const bankName = document.getElementById('bank-name')!;
-  const bankSpin = document.getElementById('bank-spin')!;
-  const bankMsg = document.getElementById('bank-msg')!;
-  const bankActions = document.getElementById('bank-actions')!;
->>>>>>> 2cd37c5597dbe498e135354863d09803c8a91253
 
   let accionActual: "recargar" | "retirar" = "recargar";
   let montoActual = 0;
-<<<<<<< HEAD
   let bancoActual = "";
   let correoEnmascarado = "";
 
@@ -491,22 +378,15 @@ const grupos = agruparPorFecha(movimientos);
     stepForm.hidden = paso !== "form";
     stepBank.hidden = paso !== "bank";
     stepCode.hidden = paso !== "code";
-=======
-  let bancoActual = '';
-
-  function mostrarPaso(paso: 'form' | 'bank') {
-    stepForm.hidden = paso !== 'form';
-    stepBank.hidden = paso !== 'bank';
->>>>>>> 2cd37c5597dbe498e135354863d09803c8a91253
   }
 
   function abrir(accion: "recargar" | "retirar") {
     accionActual = accion;
-<<<<<<< HEAD
     modalTitle.textContent =
       accion === "recargar" ? "Recargar saldo" : "Retirar dinero";
     montoInput.value = "";
     bancoSelect.value = "";
+    cuentaInput.value = "";
     // Recargar va por Wompi: no necesita banco ni últimos 4 dígitos
     bancoSelect.hidden = accion === "recargar";
     cuentaInput.hidden = accion !== "retirar";
@@ -517,19 +397,6 @@ const grupos = agruparPorFecha(movimientos);
     codeError.hidden = true;
     codeInput.value = "";
     mostrarPaso("form");
-=======
-    modalTitle.textContent = accion === 'recargar' ? 'Recargar saldo' : 'Retirar dinero';
-    montoInput.value = '';
-    bancoSelect.value = '';
-    cuentaInput.value = '';
-    bancoSelect.hidden = accion !== 'recargar';
-    bancoLabel.hidden = accion !== 'recargar';
-    cuentaInput.hidden = accion !== 'retirar';
-    destinoLabel.hidden = accion !== 'retirar';
-    destinoAyuda.hidden = accion !== 'retirar';
-    modalError.hidden = true;
-    mostrarPaso('form');
->>>>>>> 2cd37c5597dbe498e135354863d09803c8a91253
     modal.showModal();
     montoInput.focus();
   }
@@ -538,7 +405,7 @@ const grupos = agruparPorFecha(movimientos);
     modal.close();
   }
 
-<<<<<<< HEAD
+  document.getElementById('wallet-retry')?.addEventListener('click', () => location.reload());
   document
     .getElementById("btn-recargar")
     ?.addEventListener("click", () => abrir("recargar"));
@@ -548,13 +415,6 @@ const grupos = agruparPorFecha(movimientos);
   document
     .getElementById("modal-cancel")
     ?.addEventListener("click", cerrarModal);
-=======
-  document.getElementById('wallet-retry')?.addEventListener('click', () => location.reload());
-
-  document.getElementById('btn-recargar')?.addEventListener('click', () => abrir('recargar'));
-  document.getElementById('btn-retirar')?.addEventListener('click', () => abrir('retirar'));
-  document.getElementById('modal-cancel')?.addEventListener('click', cerrarModal);
->>>>>>> 2cd37c5597dbe498e135354863d09803c8a91253
 
   modalOk.addEventListener("click", async () => {
     const monto = Number(montoInput.value);
@@ -565,8 +425,6 @@ const grupos = agruparPorFecha(movimientos);
       modalError.hidden = false;
       return;
     }
-<<<<<<< HEAD
-
     /* ---------- RECARGA: abre el Widget de Wompi ---------- */
     if (accionActual === "recargar") {
       modalOk.disabled = true;
@@ -617,16 +475,6 @@ const grupos = agruparPorFecha(movimientos);
     }
     if (cuentaInput.value && !/^\d{4}$/.test(cuentaInput.value)) {
       modalError.textContent = "Los últimos 4 dígitos deben ser numéricos";
-=======
-    if (accionActual === 'recargar' && !banco) {
-      modalError.textContent = 'Selecciona un banco';
-      modalError.hidden = false;
-      return;
-    }
-    const destino = cuentaInput.value.trim();
-    if (accionActual === 'retirar' && (destino.length < 4 || destino.length > 120 || !/^[\p{L}\p{N}._@+\- ]+$/u.test(destino))) {
-      modalError.textContent = 'Escribe un número, correo o llave Bre‑B válida (mínimo 4 caracteres).';
->>>>>>> 2cd37c5597dbe498e135354863d09803c8a91253
       modalError.hidden = false;
       return;
     }
@@ -634,32 +482,16 @@ const grupos = agruparPorFecha(movimientos);
     montoActual = monto;
     bancoActual = banco;
 
-<<<<<<< HEAD
     mostrarPaso("bank");
     bankName.textContent = banco;
     bankSpin.hidden = false;
     bankActions.hidden = true;
     bankMsg.textContent = "Conectando con tu banco…";
-=======
-    mostrarPaso('bank');
-    bankName.textContent = accionActual === 'recargar' ? banco : 'Retiro simulado';
-    bankSpin.hidden = false;
-    bankActions.hidden = true;
-    bankMsg.textContent = accionActual === 'recargar'
-      ? 'Simulación de confirmación de recarga…'
-      : 'Preparando la simulación de retiro…';
->>>>>>> 2cd37c5597dbe498e135354863d09803c8a91253
 
     await new Promise((r) => setTimeout(r, 1800));
 
     bankSpin.hidden = true;
-<<<<<<< HEAD
     bankMsg.textContent = `¿Autorizas el retiro de ${cop(monto)} hacia ${banco}?`;
-=======
-    bankMsg.textContent = accionActual === 'recargar'
-      ? `¿Autorizas la recarga de ${cop(monto)} desde ${banco}?`
-      : `¿Confirmas descontar ${cop(monto)} y simular el envío a ${destino}?`;
->>>>>>> 2cd37c5597dbe498e135354863d09803c8a91253
     bankActions.hidden = false;
   });
 
@@ -667,7 +499,6 @@ const grupos = agruparPorFecha(movimientos);
     cerrarModal();
   });
 
-<<<<<<< HEAD
   document
     .getElementById("bank-approve")
     ?.addEventListener("click", async () => {
@@ -705,35 +536,9 @@ const grupos = agruparPorFecha(movimientos);
         bankMsg.textContent = "Error de conexión. Intenta de nuevo.";
         bankSpin.hidden = true;
         bankActions.hidden = false;
-=======
-    document.getElementById('bank-approve')?.addEventListener('click', async () => {
-    bankActions.hidden = true;
-    bankSpin.hidden = false;
-      if (accionActual === 'recargar') {
-        bankMsg.textContent = 'Aplicando recarga simulada a tu billetera…';
-        try {
-          const res = await fetch('/api/billetera/recargar', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            credentials: 'same-origin',
-            body: JSON.stringify({ monto: montoActual, banco: bancoActual }),
-          });
-          const data = await res.json().catch(() => ({}));
-          if (!res.ok || !data.ok) throw new Error(mensajeError(data.error) || 'No se pudo aplicar la recarga.');
-          bankSpin.hidden = true;
-          bankMsg.textContent = `Recarga simulada aplicada: ${cop(montoActual)}. Tu saldo está actualizado.`;
-          window.setTimeout(() => { cerrarModal(); location.reload(); }, 850);
-        } catch (error) {
-          bankSpin.hidden = true;
-          bankMsg.textContent = error instanceof Error ? error.message : 'Error al aplicar la recarga. Intenta de nuevo.';
-          bankActions.hidden = false;
-        }
-        return;
->>>>>>> 2cd37c5597dbe498e135354863d09803c8a91253
       }
     });
 
-<<<<<<< HEAD
   document.getElementById("code-ok")?.addEventListener("click", async () => {
     const codigo = codeInput.value.trim();
     codeError.hidden = true;
@@ -824,6 +629,7 @@ const grupos = agruparPorFecha(movimientos);
       DEMASIADOS_INTENTOS: "Demasiados intentos. Solicita uno nuevo",
       ESPERA: "Espera un momento antes de solicitar otro código",
       CORREO_ERROR: "No se pudo enviar el correo",
+      DESTINO_INVALIDO: "Escribe un número, correo o llave Bre‑B válida.",
       NO_SESION: "Sesión expirada. Vuelve a iniciar sesión",
       YA_PAGADA: "Este servicio ya fue pagado",
       NO_PAGABLE: "El servicio aún no está listo para pagar",
@@ -831,38 +637,6 @@ const grupos = agruparPorFecha(movimientos);
       RECARGA_NO_PERMITIDA: "Los administradores no pueden recargar",
       ERROR_INTERNO:
         "No se pudo iniciar el pago. Revisa la configuración de Wompi.",
-=======
-    bankMsg.textContent = 'Descontando el retiro de demostración…';
-    try {
-      const res = await fetch('/api/billetera/retirar', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        credentials: 'same-origin',
-        body: JSON.stringify({ monto: montoActual, destino: cuentaInput.value.trim() }),
-      });
-      const data = await res.json().catch(() => ({}));
-      if (!res.ok || !data.ok) throw new Error(mensajeError(data.error));
-      bankSpin.hidden = true;
-      bankMsg.textContent = `Retiro simulado de ${cop(montoActual)} registrado. El saldo se descontó; no se envió dinero real.`;
-      window.setTimeout(() => { cerrarModal(); location.reload(); }, 1200);
-    } catch (error) {
-      bankMsg.textContent = error instanceof Error ? error.message : 'No se pudo completar el retiro. Revisa el saldo e intenta de nuevo.';
-      bankSpin.hidden = true;
-      bankActions.hidden = false;
-    }
-  });
-
-  function mensajeError(code: string): string {
-    const map: Record<string, string> = {
-      MONTO_INVALIDO: 'Monto no válido',
-      BANCO_INVALIDO: 'Banco no válido',
-      SALDO_INSUFICIENTE: 'Saldo insuficiente',
-      DESTINO_INVALIDO: 'Escribe un número, correo o llave Bre‑B válida.',
-      NO_SESION: 'Sesión expirada. Vuelve a iniciar sesión',
-      YA_PAGADA: 'Este servicio ya fue pagado',
-      NO_PAGABLE: 'El servicio aún no está listo para pagar',
-      NO_AUTORIZADO: 'No puedes pagar esta solicitud',
->>>>>>> 2cd37c5597dbe498e135354863d09803c8a91253
     };
     return map[code] || "Ocurrió un error. Intenta de nuevo.";
   }
@@ -1295,38 +1069,6 @@ const grupos = agruparPorFecha(movimientos);
     color: #fff;
   }
 
-<<<<<<< HEAD
-  .card {
-    background: var(--bg-card);
-    border: 1px solid var(--border);
-    border-radius: 28px;
-    padding: 1.75rem 2rem;
-    box-shadow: 0 10px 30px -20px rgba(15, 23, 42, 0.25);
-  }
-  .card__head {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    margin-bottom: 1rem;
-  }
-  .card__head h2 {
-    font-size: 1.15rem;
-    font-weight: 700;
-    margin: 0;
-  }
-  .link {
-    color: var(--primary);
-    font-weight: 600;
-    text-decoration: none;
-    background: none;
-    border: 0;
-    cursor: pointer;
-    font: inherit;
-  }
-  .link:hover {
-    text-decoration: underline;
-  }
-=======
   .card { background: var(--bg-card); border: 1px solid var(--border); border-radius: 28px; padding: 1.75rem 2rem; box-shadow: 0 10px 30px -20px rgba(15, 23, 42, 0.25); }
   .admin-commission-summary { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: .35rem 1.5rem; border-color: color-mix(in srgb, var(--primary) 28%, var(--border)); }
   .admin-commission-summary h2 { margin: .25rem 0; font-size: 1.15rem; }
@@ -1338,7 +1080,6 @@ const grupos = agruparPorFecha(movimientos);
   .card__head h2 { font-size: 1.15rem; font-weight: 700; margin: 0; }
   .link { color: var(--primary); font-weight: 600; text-decoration: none; background: none; border: 0; cursor: pointer; font: inherit; }
   .link:hover { text-decoration: underline; }
->>>>>>> 2cd37c5597dbe498e135354863d09803c8a91253
 
   .empty {
     text-align: center;
@@ -1638,9 +1379,6 @@ const grupos = agruparPorFecha(movimientos);
       padding: 1.25rem;
     }
   }
-<<<<<<< HEAD
-=======
-
   .wallet--admin { max-width: 1080px; gap: 1.25rem; }
   .wallet--admin .wallet__head { align-items: center; padding: 0 0 1.1rem; border-bottom: 1px solid var(--border); }
   .wallet--admin .wallet__head-actions { display: flex; align-items: center; flex-wrap: wrap; gap: .65rem; }
@@ -1861,5 +1599,4 @@ const grupos = agruparPorFecha(movimientos);
     .wallet--admin .admin-trace-table th,
     .wallet--admin .admin-trace-table td { padding: .75rem .85rem; }
   }
->>>>>>> 2cd37c5597dbe498e135354863d09803c8a91253
 </style>

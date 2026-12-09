@@ -27,11 +27,7 @@ const {
 		<link rel="preconnect" href="https://fonts.googleapis.com" />
 		<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 		<link
-<<<<<<< HEAD
-			href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
-=======
-			href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap"
->>>>>>> 5f4bc8d5eea5dc5da665a8adf0af92dbee8c6e65
+			href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
 			rel="stylesheet"
 		/>
 		<title>{title}</title>
@@ -169,14 +165,6 @@ const {
 
 		<script is:inline>
 			(function () {
-<<<<<<< HEAD
-				var path = window.location.pathname || '/';
-				var esPanel = (path.indexOf('/admin') === 0 || path.indexOf('/cliente') === 0 || path.indexOf('/trabajador') === 0) && path.indexOf('/trabajador/perfil') !== 0;
-				var storageKey = esPanel ? 'hilfe-panel-theme' : 'theme';
-				var defaultTheme = esPanel ? 'dark' : 'light';
-				var current = defaultTheme;
-				try { current = localStorage.getItem(storageKey) || defaultTheme; } catch (e) {}
-=======
 				var mensajeLogin = null;
 				try {
 					mensajeLogin = sessionStorage.getItem('hilfe:loginToast');
@@ -197,9 +185,12 @@ const {
 					}, 3200);
 				}
 
-				var current = 'light';
-				try { current = localStorage.getItem('theme') || 'light'; } catch (e) {}
->>>>>>> 5f4bc8d5eea5dc5da665a8adf0af92dbee8c6e65
+				var path = window.location.pathname || '/';
+				var esPanel = (path.indexOf('/admin') === 0 || path.indexOf('/cliente') === 0 || path.indexOf('/trabajador') === 0) && path.indexOf('/trabajador/perfil') !== 0;
+				var storageKey = esPanel ? 'hilfe-panel-theme' : 'theme';
+				var defaultTheme = esPanel ? 'dark' : 'light';
+				var current = defaultTheme;
+				try { current = localStorage.getItem(storageKey) || defaultTheme; } catch (e) {}
 				document.documentElement.setAttribute('data-theme', current);
 
 				function syncThemeColorMeta(theme) {

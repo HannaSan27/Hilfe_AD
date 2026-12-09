@@ -21,6 +21,19 @@ const app = new Application();
 // Permite que el frontend (en otro puerto, 4321) pueda llamar a este backend (puerto 8000)
 app.use(oakCors());
 
+app.use(async (ctx, next) => {
+  try {
+    await next();
+  } catch (error) {
+    console.error(`[ERROR ${ctx.request.method} ${ctx.request.url.pathname}]`, error);
+    ctx.response.status = 500;
+    ctx.response.body = {
+      ok: false,
+      mensaje: "Error interno del servidor. Revisa la consola de Deno para ver el detalle.",
+    };
+  }
+});
+
 app.use(authRoutes.routes());
 app.use(authRoutes.allowedMethods());
 
@@ -73,11 +86,6 @@ try {
 }
 
 const puerto = Number(Deno.env.get("PORT")) || 8000;
-<<<<<<< HEAD
-console.log(`Servidor corriendo por el puerto ${puerto}`);
-await app.listen({ port: puerto });
-=======
 const host = Deno.env.get("HOST") || "0.0.0.0";
 console.log(`Servidor corriendo en ${host}:${puerto}`);
 await app.listen({ hostname: host, port: puerto });
->>>>>>> 2cd37c5597dbe498e135354863d09803c8a91253

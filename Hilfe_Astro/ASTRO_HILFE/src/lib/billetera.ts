@@ -1,17 +1,26 @@
-import type { RowDataPacket } from 'mysql2';
+import { randomInt, createHmac, timingSafeEqual } from 'node:crypto';
+import type { RowDataPacket, ResultSetHeader } from 'mysql2';
 import type { PoolConnection } from 'mysql2/promise';
 import { pool } from './db';
-<<<<<<< HEAD
 import { enviarCodigo, enviarConfirmacionRecarga } from './correo';
-=======
->>>>>>> 2cd37c5597dbe498e135354863d09803c8a91253
 
 const FEE_CLIENTE = 0.05;
 const FEE_TRABAJADOR = 0.05;
 const BANCOS = ['Bancolombia', 'Davivienda', 'Banco de Bogotá', 'BBVA', 'Nequi', 'Daviplata'];
+const MAX_RECARGA = 5_000_000;
 
 type Tipo = 'deposit' | 'withdraw' | 'payment' | 'refund';
 const r2 = (n: number) => Math.round(n * 100) / 100;
+
+const SECRET = import.meta.env.CODE_SECRET ?? 'cambia-este-secreto-en-el-env';
+
+const hashCodigo = (userId: number, codigo: string) =>
+  createHmac('sha256', SECRET).update(`${userId}:${codigo}`).digest('hex');
+
+const enmascarar = (c: string) => {
+  const [u, d] = c.split('@');
+  return `${u.slice(0, 2)}${'*'.repeat(Math.max(u.length - 2, 1))}@${d}`;
+};
 
 /* ---------- helpers ---------- */
 async function conTransaccion<T>(fn: (conn: PoolConnection) => Promise<T>): Promise<T> {
@@ -79,7 +88,6 @@ export async function obtenerBilletera(userId: number, limite = 20) {
   return { saldo: Number(wallet.balance), movimientos: movs };
 }
 
-<<<<<<< HEAD
 /* ---------- recarga con Wompi ---------- */
 // La referencia la crea /api/wompi/crear-pago (tabla wompi_referencias).
 // Aquí solo se acredita, y se hace UNA sola vez aunque lleguen webhook + redirección.
@@ -161,6 +169,17 @@ export async function finalizarRecargaWompi(tx: {
   return { ...r, saldo };
 }
 
+/* ---------- recarga de demostración (fallback) ---------- */
+export async function recargar(userId: number, monto: number, banco: string) {
+  if (!Number.isFinite(monto) || monto <= 0 || monto > MAX_RECARGA) throw new Error('MONTO_INVALIDO');
+  if (!BANCOS.includes(banco)) throw new Error('BANCO_INVALIDO');
+
+  return conTransaccion(async (conn) => {
+    await mover(conn, userId, 'deposit', monto, `Recarga simulada · ${banco}`);
+    return { monto, simulada: true };
+  });
+}
+
 /* ---------- verificación por código (solo retiros) ---------- */
 export async function solicitarCodigo(userId: number, accion: string, monto: number, banco: string) {
   if (accion !== 'retirar') throw new Error('RUTA_INVALIDA');
@@ -233,34 +252,22 @@ async function consumirCodigo(
 }
 
 /* ---------- retiro (simulado, con código) ---------- */
-=======
-/* ---------- recarga / retiro de demostración ---------- */
-export async function recargar(userId: number, monto: number, banco: string) {
-  if (!Number.isFinite(monto) || monto <= 0 || monto > MAX_RECARGA) throw new Error('MONTO_INVALIDO');
-  if (!BANCOS.includes(banco)) throw new Error('BANCO_INVALIDO');
-
-  return conTransaccion(async (conn) => {
-    await mover(conn, userId, 'deposit', monto, `Recarga simulada · ${banco}`);
-    return { monto, simulada: true };
-  });
-}
-
->>>>>>> 2cd37c5597dbe498e135354863d09803c8a91253
 export async function retirar(
   userId: number,
   monto: number,
-  destino: string
+  banco: string,
+  ultimos?: string,
+  codigo?: string
 ) {
   if (!Number.isFinite(monto) || monto <= 0) throw new Error('MONTO_INVALIDO');
-  const destinoLimpio = String(destino || '').trim();
-  if (destinoLimpio.length < 4 || destinoLimpio.length > 120 || !/^[\p{L}\p{N}._@+\- ]+$/u.test(destinoLimpio)) {
-    throw new Error('DESTINO_INVALIDO');
-  }
-  const destinoVisible = destinoLimpio.length > 4 ? `••••${destinoLimpio.slice(-4)}` : destinoLimpio;
+  if (!BANCOS.includes(banco)) throw new Error('BANCO_INVALIDO');
+  await consumirCodigo(userId, 'retirar', monto, banco, codigo);
+
+  const fin = ultimos && /^\d{4}$/.test(ultimos) ? ` ····${ultimos}` : '';
   return conTransaccion(async (conn) => {
     if ((await saldoDe(conn, userId)) < monto) throw new Error('SALDO_INSUFICIENTE');
-    await mover(conn, userId, 'withdraw', monto, `Retiro simulado a ${destinoVisible}`);
-    return { monto, simulada: true, destino: destinoVisible };
+    await mover(conn, userId, 'withdraw', monto, `Retiro a ${banco}${fin}`);
+    return { monto, simulada: true };
   });
 }
 
@@ -331,15 +338,9 @@ export async function sincronizarComisionesAdmin(adminId: number) {
 export async function pagarSolicitud(solicitudId: number, clienteId: number) {
   return conTransaccion(async (conn) => {
     const [rows] = await conn.query<RowDataPacket[]>(
-<<<<<<< HEAD
       `SELECT s.Id_Cliente, s.Id_Trabajador, s.Estado_Solicitudes, sv.Precio, sv.Titulo
          FROM solicitudes s JOIN servicios sv ON sv.Id_Servicio = s.Id_Servicio
         WHERE s.Id_Solicitud = ? FOR UPDATE`,
-=======
-     `SELECT s.Id_Cliente, s.Id_Trabajador, s.Estado_Solicitudes, sv.Precio, sv.Titulo
-        FROM solicitudes s JOIN servicios sv ON sv.Id_Servicio = s.Id_Servicio
-       WHERE s.Id_Solicitud = ? FOR UPDATE`,
->>>>>>> 2cd37c5597dbe498e135354863d09803c8a91253
       [solicitudId]
     );
     const sol = rows[0];
@@ -357,12 +358,6 @@ export async function pagarSolicitud(solicitudId: number, clienteId: number) {
     const abonado = Math.min(totalCliente, Number(pagos[0]?.abonado || 0));
     const saldoPendiente = r2(Math.max(0, totalCliente - abonado));
 
-<<<<<<< HEAD
-    if ((await saldoDe(conn, clienteId)) < totalCliente) throw new Error('SALDO_INSUFICIENTE');
-
-    await mover(conn, clienteId, 'payment', totalCliente, `Pago: ${sol.Titulo} (incluye 5% Hilf'e)`, solicitudId);
-    await mover(conn, sol.Id_Trabajador, 'deposit', netoTrabajador, `Pago por: ${sol.Titulo} (−5% Hilf'e)`, solicitudId);
-=======
     if ((await saldoDe(conn, clienteId)) < saldoPendiente) throw new Error('SALDO_INSUFICIENTE');
     if (saldoPendiente > 0) {
       await mover(conn, clienteId, 'payment', saldoPendiente, `Saldo final: ${sol.Titulo} (incluye 5% Hilf'e)`, solicitudId);
@@ -373,16 +368,11 @@ export async function pagarSolicitud(solicitudId: number, clienteId: number) {
     if (comisionHilfe > 0) {
       await mover(conn, idAdmin, 'deposit', comisionHilfe, 'Comisión de plataforma por servicio', solicitudId);
     }
->>>>>>> 2cd37c5597dbe498e135354863d09803c8a91253
     await conn.query(
       "UPDATE solicitudes SET Estado_Solicitudes = 'finalizado' WHERE Id_Solicitud = ?",
       [solicitudId]
     );
-<<<<<<< HEAD
-    return { totalCliente, netoTrabajador, comisionHilfe: r2(totalCliente - netoTrabajador) };
-=======
     return { totalCliente, abonado, saldoPendiente, netoTrabajador, comisionHilfe };
->>>>>>> 2cd37c5597dbe498e135354863d09803c8a91253
   });
 }
 

@@ -14,12 +14,8 @@
   "dependencies": {
     "@astrojs/node": "^11.1.9",
     "ag-grid-enterprise": "^36.2.0",
-<<<<<<< HEAD
     "bcryptjs": "^3.0.3",
     "mysql2": "^3.24.6"
-=======
-    "bcryptjs": "^3.0.3"
->>>>>>> 2cd37c5597dbe498e135354863d09803c8a91253
   },
   "allowScripts": {
     "esbuild": true
