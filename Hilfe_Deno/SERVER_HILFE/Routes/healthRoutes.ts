@@ -5,7 +5,7 @@ const healthRoutes = new Router();
 
 healthRoutes.get("/api/health", async (ctx) => {
   try {
-    await client.query("SELECT 1 AS ok");
+    await client.query("SELECT 1 FROM usuarios LIMIT 1");
     ctx.response.status = 200;
     ctx.response.body = { ok: true, api: "ok", database: "ok" };
   } catch (error) {

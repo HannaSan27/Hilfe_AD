@@ -21,6 +21,19 @@ const app = new Application();
 // Permite que el frontend (en otro puerto, 4321) pueda llamar a este backend (puerto 8000)
 app.use(oakCors());
 
+app.use(async (ctx, next) => {
+  try {
+    await next();
+  } catch (error) {
+    console.error(`[ERROR ${ctx.request.method} ${ctx.request.url.pathname}]`, error);
+    ctx.response.status = 500;
+    ctx.response.body = {
+      ok: false,
+      mensaje: "Error interno del servidor. Revisa la consola de Deno para ver el detalle.",
+    };
+  }
+});
+
 app.use(authRoutes.routes());
 app.use(authRoutes.allowedMethods());
 

@@ -1,4 +1,6 @@
 <div class="cube-wrapper">
+	<div class="cube-orbit cube-orbit--one" aria-hidden="true"></div>
+	<div class="cube-orbit cube-orbit--two" aria-hidden="true"></div>
 	<div class="cube-scene" id="cubeScene">
 		<div class="cube" id="cube">
 			<div class="face face-front"><div class="tile"></div><div class="tile"></div><div class="tile"></div><div class="tile"></div></div>
@@ -9,6 +11,7 @@
 			<div class="face face-bottom"><div class="tile"></div><div class="tile"></div><div class="tile"></div><div class="tile"></div></div>
 		</div>
 	</div>
+	<p class="cube-drag-hint" aria-hidden="true"><span>↔</span> Arrastra para girarlo</p>
 </div>
 
 <script is:inline>
@@ -17,124 +20,101 @@
 		var cube = document.getElementById('cube');
 		if (!scene || !cube) return;
 
-		var cX = -20,
-			cY = 0,
-			tX = -20,
-			tY = 0,
-			autoAngle = 0,
-			spd = 0.2,
-			curSpd = 0.2;
-		var mode = 'auto',
-			hover = false,
-			drag = false,
-			lX = 0,
-			lY = 0,
-			idleTmr = null;
+		var x = -20, y = 0, vx = 0, vy = 0;
+		var dragging = false, visible = false, animating = false, pointerId = null;
+		var lastX = 0, lastY = 0, lastFrame = 0;
+		var reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+		var hero = scene.closest('.hero');
+		var scrollProgress = 0, scrollPending = false;
 
-		function upd() {
-			if (mode === 'auto') {
-				curSpd += (spd - curSpd) * 0.01;
-				autoAngle += curSpd;
-				tX = -20;
-				tY = autoAngle;
-			} else if (mode === 'hover') {
-				curSpd += (0 - curSpd) * 0.03;
-				autoAngle += curSpd;
-			} else if (mode === 'drag') {
-				autoAngle = cY;
-			} else if (mode === 'resume') {
-				curSpd += (spd - curSpd) * 0.02;
-				autoAngle += curSpd;
-				tX = -20;
-				tY = autoAngle;
-				if (Math.abs(curSpd - spd) < 0.005) mode = 'auto';
+		function updateScrollProgress() {
+			scrollPending = false;
+			if (reducedMotion || !hero) { scrollProgress = 0; return; }
+			var rect = hero.getBoundingClientRect();
+			var travel = Math.max(1, rect.height * 0.72);
+			scrollProgress = Math.max(0, Math.min(1, (window.innerHeight * 0.16 - rect.top) / travel));
+		}
+
+		function onPageScroll() {
+			if (scrollPending) return;
+			scrollPending = true;
+			requestAnimationFrame(updateScrollProgress);
+		}
+
+		window.addEventListener('scroll', onPageScroll, { passive: true });
+		window.addEventListener('resize', onPageScroll, { passive: true });
+		updateScrollProgress();
+
+		function animate(now) {
+			if (!visible) { animating = false; return; }
+			var elapsed = lastFrame ? Math.min((now - lastFrame) / 16.67, 2) : 1;
+			lastFrame = now;
+			if (!dragging) {
+				vx *= Math.pow(0.94, elapsed);
+				vy *= Math.pow(0.94, elapsed);
+				x += vx * elapsed;
+				y += (reducedMotion ? 0 : 0.055 * elapsed) + vy * elapsed;
 			}
-			cX += (tX - cX) * 0.08;
-			cY += (tY - cY) * 0.08;
-			cube.style.transform = 'rotateX(' + cX + 'deg) rotateY(' + cY + 'deg)';
-			requestAnimationFrame(upd);
+			var progress = scrollProgress;
+			scene.style.transform = 'translate3d(' + (progress * 42) + 'px,' + (progress * 150) + 'px,0) scale(' + (1 - progress * 0.12) + ')';
+			cube.style.transform = 'rotateX(' + (x + progress * 14) + 'deg) rotateY(' + (y + progress * 150) + 'deg)';
+			requestAnimationFrame(animate);
 		}
 
-		function idleToResume() {
-			autoAngle = cY;
-			curSpd = 0;
-			mode = 'resume';
-		}
-
-		function um(e) {
-			var r = scene.getBoundingClientRect();
-			var dx = (e.clientX - (r.left + r.width / 2)) / (r.width / 2);
-			var dy = (e.clientY - (r.top + r.height / 2)) / (r.height / 2);
-			tX = -20 + -dy * 15;
-			tY = autoAngle + dx * 25;
-		}
-
-		scene.addEventListener('mouseenter', function (e) {
-			if (drag) return;
-			clearTimeout(idleTmr);
-			mode = 'hover';
-			hover = true;
-			um(e);
-		});
-		scene.addEventListener('mousemove', function (e) {
-			if (drag || !hover) return;
-			um(e);
-		});
-		scene.addEventListener('mouseleave', function () {
-			hover = false;
-			if (drag) return;
-			mode = 'idle';
-			clearTimeout(idleTmr);
-			idleTmr = setTimeout(idleToResume, 2000);
-		});
-
-		scene.addEventListener('mousedown', function (e) {
-			drag = true;
-			hover = false;
-			mode = 'drag';
-			lX = e.clientX;
-			lY = e.clientY;
-			clearTimeout(idleTmr);
+		function startDrag(e) {
+			if (e.pointerType === 'mouse' && e.button !== 0) return;
+			dragging = true;
+			pointerId = e.pointerId;
+			lastX = e.clientX;
+			lastY = e.clientY;
+			vx = vy = 0;
+			scene.classList.add('is-dragging');
+			scene.setPointerCapture(pointerId);
 			e.preventDefault();
-		});
-		window.addEventListener('mousemove', function (e) {
-			if (!drag) return;
-			tY += (e.clientX - lX) * 0.5;
-			tX -= (e.clientY - lY) * 0.5;
-			lX = e.clientX;
-			lY = e.clientY;
-			autoAngle = tY;
-		});
-		window.addEventListener('mouseup', function () {
-			if (!drag) return;
-			drag = false;
-			mode = 'idle';
-			clearTimeout(idleTmr);
-			idleTmr = setTimeout(idleToResume, 2000);
-		});
+		}
 
-		scene.addEventListener('touchstart', function (e) {
-			drag = true;
-			mode = 'drag';
-			lX = e.touches[0].clientX;
-			lY = e.touches[0].clientY;
-			clearTimeout(idleTmr);
-		}, { passive: true });
-		window.addEventListener('touchmove', function (e) {
-			if (!drag) return;
-			tY += (e.touches[0].clientX - lX) * 0.5;
-			tX -= (e.touches[0].clientY - lY) * 0.5;
-			lX = e.touches[0].clientX;
-			lY = e.touches[0].clientY;
-			autoAngle = tY;
-		}, { passive: true });
-		window.addEventListener('touchend', function () {
-			drag = false;
-			mode = 'idle';
-			clearTimeout(idleTmr);
-			idleTmr = setTimeout(idleToResume, 2000);
-		});
+		function moveDrag(e) {
+			if (!dragging || e.pointerId !== pointerId) return;
+			var dx = e.clientX - lastX, dy = e.clientY - lastY;
+			y += dx * 0.55;
+			x -= dy * 0.55;
+			vy = dx * 0.22;
+			vx = -dy * 0.22;
+			lastX = e.clientX;
+			lastY = e.clientY;
+		}
 
-		requestAnimationFrame(upd);
+		function endDrag(e) {
+			if (!dragging || (e && e.pointerId !== pointerId)) return;
+			dragging = false;
+			pointerId = null;
+			scene.classList.remove('is-dragging');
+		}
+
+		scene.addEventListener('pointerdown', startDrag);
+		scene.addEventListener('pointermove', moveDrag);
+		scene.addEventListener('pointerup', endDrag);
+		scene.addEventListener('pointercancel', endDrag);
+		scene.addEventListener('lostpointercapture', endDrag);
+
+		if ('IntersectionObserver' in window) {
+			new IntersectionObserver(function (entries, observer) {
+				entries.forEach(function (entry) {
+					visible = entry.isIntersecting;
+					if (visible) {
+						entry.target.classList.add('is-visible');
+						lastFrame = 0;
+						if (!animating) { animating = true; requestAnimationFrame(animate); }
+					} else {
+						lastFrame = 0;
+					}
+				});
+			}, { threshold: 0.12, rootMargin: '40px' }).observe(scene.closest('.cube-wrapper'));
+		} else {
+			visible = true;
+			scene.closest('.cube-wrapper').classList.add('is-visible');
+			animating = true;
+			requestAnimationFrame(animate);
+		}
 	})();
 </script>

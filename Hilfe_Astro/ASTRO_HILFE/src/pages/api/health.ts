@@ -8,7 +8,7 @@ export const GET: APIRoute = async () => {
   let denoApi: 'ok' | 'unavailable' = 'unavailable';
 
   try {
-    await pool.query('SELECT 1');
+    await pool.query('SELECT 1 FROM usuarios LIMIT 1');
     astroDatabase = 'ok';
   } catch (error) {
     console.error('Health check de MySQL en Astro falló:', error);

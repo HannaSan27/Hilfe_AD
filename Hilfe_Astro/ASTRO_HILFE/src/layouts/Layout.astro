@@ -442,13 +442,6 @@ const {
 
 		<script is:inline>
 			(function () {
-				var path = window.location.pathname || '/';
-				var esPanel = (path.indexOf('/admin') === 0 || path.indexOf('/cliente') === 0 || path.indexOf('/trabajador') === 0) && path.indexOf('/trabajador/perfil') !== 0;
-				var storageKey = esPanel ? 'hilfe-panel-theme' : 'theme';
-				var defaultTheme = esPanel ? 'dark' : 'light';
-				var current = defaultTheme;
-				try { current = localStorage.getItem(storageKey) || defaultTheme; } catch (e) {}
-
 				var mensajeLogin = null;
 				try {
 					mensajeLogin = sessionStorage.getItem('hilfe:loginToast');
@@ -469,6 +462,12 @@ const {
 					}, 3200);
 				}
 
+				var path = window.location.pathname || '/';
+				var esPanel = (path.indexOf('/admin') === 0 || path.indexOf('/cliente') === 0 || path.indexOf('/trabajador') === 0) && path.indexOf('/trabajador/perfil') !== 0;
+				var storageKey = esPanel ? 'hilfe-panel-theme' : 'theme';
+				var defaultTheme = esPanel ? 'dark' : 'light';
+				var current = defaultTheme;
+				try { current = localStorage.getItem(storageKey) || defaultTheme; } catch (e) {}
 				document.documentElement.setAttribute('data-theme', current);
 
 				function syncThemeColorMeta(theme) {

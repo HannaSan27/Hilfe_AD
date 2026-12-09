@@ -16,7 +16,7 @@ import '../../components/styles/design-system.css';
 					<div class="summary-copy"><h1 id="trabajadorNombre"></h1><p id="trabajadorUbicacion"></p><strong id="servicioResumen"></strong><div class="summary-tags"><span id="badgeVerificacion" style="display:inline-flex;align-items:center;gap:4px;font-size:0.8rem;padding:3px 9px;border-radius:12px;font-weight:700;"></span><span id="trabajadorCategoria"></span><span id="totalResenas"></span><span id="promedioResumen"></span></div></div>
 				</section>
 				<section class="profile-card"><h2>Descripción profesional</h2><p id="perfilProfesionalDescripcion" hidden></p><h3 id="servicioTitulo"></h3><p id="servicioDescripcion"></p><div class="summary-tags"><span id="categoriaDescripcion"></span><span id="experienciaProfesional"></span><span id="disponibilidadResumen"></span></div></section>
-						<section class="profile-card"><div class="gallery-heading"><div><h2>Trabajos realizados</h2><p>Una muestra de sus trabajos y resultados.</p></div><span id="galleryCount" class="gallery-count" hidden></span></div><div class="work-gallery" id="galeriaTrabajos"><p class="gallery-state">Cargando fotos...</p></div></section>
+						<section class="profile-card"><div class="gallery-heading"><div><h2>Trabajos realizados</h2></div><span id="galleryCount" class="gallery-count" hidden></span></div><div class="work-gallery" id="galeriaTrabajos"><p class="gallery-state">Cargando fotos...</p></div></section>
 				<section class="profile-card reviews-section" aria-labelledby="calificacionesTitulo">
 					<div class="reviews-heading"><h2 id="calificacionesTitulo">Calificaciones</h2></div>
 					<div class="rating-summary" aria-label="Resumen de calificaciones"><strong id="promedioCalificaciones">0.0</strong><span class="rating-out-of">/ 5</span><span id="estrellasResumen" class="rating-summary-stars" aria-label="Estrellas promedio">☆☆☆☆☆</span><span id="cantidadCalificaciones" class="rating-summary-count">0 reseñas</span></div>
@@ -356,7 +356,7 @@ import '../../components/styles/design-system.css';
 						galeria.replaceChildren();
 						if (!imagenes.length) {
 							var vacia = document.createElement('div'); vacia.className = 'gallery-empty';
-							vacia.innerHTML = '<span class="gallery-empty-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/></svg></span><strong>Aún no hay fotos publicadas</strong><span>Este trabajador podrá mostrar aquí sus próximos trabajos.</span>';
+							vacia.innerHTML = '<span class="gallery-empty-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/></svg></span><p class="gallery-empty-message">El trabajador aún no ha publicado fotos de sus trabajos.</p>';
 							galeria.appendChild(vacia); return;
 						}
 						imagenes.forEach(function (imagen, indice) {
@@ -1067,6 +1067,42 @@ import '../../components/styles/design-system.css';
 	.reviews-empty > span:last-child { max-width: 38ch; color: var(--app-muted); font-size: 12px; line-height: 1.5; }
 	.work-gallery { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 11px; }
 	.gallery-tile { aspect-ratio: 4 / 3; border: 1px solid var(--app-line); border-radius: 11px; background: var(--app-surface-alt); }
+	/* El estado vacío se agrega desde JavaScript, por eso requiere reglas globales. */
+	#galeriaTrabajos .gallery-empty {
+		grid-column: 1 / -1;
+		display: grid;
+		justify-items: center;
+		align-content: center;
+		min-height: 154px;
+		padding: 12px;
+		text-align: center;
+		background: transparent;
+	}
+	#galeriaTrabajos .gallery-empty-icon {
+		display: grid;
+		width: 52px;
+		height: 52px;
+		margin-bottom: 12px;
+		place-items: center;
+		background: transparent;
+		color: #aeb4bd;
+	}
+	#galeriaTrabajos .gallery-empty-icon svg {
+		width: 52px;
+		height: 52px;
+		fill: none;
+		stroke: currentColor;
+		stroke-width: 1.7;
+		stroke-linecap: round;
+		stroke-linejoin: round;
+	}
+	#galeriaTrabajos .gallery-empty-message {
+		margin: 0;
+		color: var(--app-muted);
+		font-size: 20px;
+		line-height: 1.5;
+		text-align: center;
+	}
 	@media (max-width: 600px) {
 		.reviews-section { gap: 12px; }
 		.profile-card .rating-summary { gap: 7px 10px; }

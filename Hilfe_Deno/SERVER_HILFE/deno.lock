@@ -349,9 +349,7 @@
       "jsr:@oak/oak@^17.1.4",
       "jsr:@std/assert@1",
       "jsr:@tajpouria/cors@^1.2.1",
-      "jsr:@zaubrik/djwt@^3.0.2",
-      "npm:bcryptjs@^3.0.2",
-      "npm:jose@^5.10.0"
+      "jsr:@zaubrik/djwt@^3.0.2"
     ]
   }
 }

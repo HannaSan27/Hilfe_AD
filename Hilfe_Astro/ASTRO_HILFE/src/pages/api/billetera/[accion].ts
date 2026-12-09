@@ -23,36 +23,44 @@ const STATUS: Record<string, number> = {
   MONTO_INVALIDO: 400,
   SALDO_INSUFICIENTE: 400,
   BANCO_INVALIDO: 400,
+  CODIGO_INVALIDO: 400,
+  CODIGO_EXPIRADO: 400,
   NO_CANCELABLE: 409,
   DESTINO_INVALIDO: 400,
   RECARGA_NO_PERMITIDA: 403,
-  CODIGO_INVALIDO: 400,
-  CODIGO_EXPIRADO: 400,
   DEMASIADOS_INTENTOS: 429,
   ESPERA: 429,
   CORREO_ERROR: 502,
-  RUTA_INVALIDA: 404,
+  RUTA_INVALIDA: 400,
 };
 
 export const POST: APIRoute = async ({ params, request, cookies }) => {
   const uid = getUsuarioId(cookies);
-  if (!uid) {
-    return Response.json({ ok: false, error: 'NO_SESION' }, { status: 401 });
-  }
+  if (!uid) return Response.json({ ok: false, error: 'NO_SESION' }, { status: 401 });
 
-  let body: Record<string, unknown> = {};
-  try {
-    body = (await request.json()) as Record<string, unknown>;
-  } catch {
-    body = {};
-  }
+  const body = await request.json().catch(() => ({}));
 
   try {
-    let res: Record<string, unknown>;
+    let res: object;
 
     switch (params.accion) {
-      case 'codigo': {
+      case 'codigo':
         res = await solicitarCodigo(
+          uid,
+          String(body.accion),
+          Number(body.monto),
+          String(body.banco ?? '')
+        );
+        break;
+
+      case 'recargar':
+        {
+          const [usuarios] = await pool.query<RowDataPacket[]>(
+            'SELECT Id_Rol FROM usuarios WHERE Id_Usuario = ? LIMIT 1', [uid]
+          );
+          if (Number(usuarios[0]?.Id_Rol) === 1) throw new Error('RECARGA_NO_PERMITIDA');
+        }
+        res = await recargar(
           uid,
           String(body.accion ?? 'retirar'),
           Number(body.monto),
@@ -61,10 +69,13 @@ export const POST: APIRoute = async ({ params, request, cookies }) => {
         break;
       }
 
-      case 'recargar': {
-        const [usuarios] = await pool.query<RowDataPacket[]>(
-          'SELECT Id_Rol FROM usuarios WHERE Id_Usuario = ? LIMIT 1',
-          [uid]
+      case 'retirar':
+        res = await retirar(
+          uid,
+          Number(body.monto),
+          String(body.banco ?? ''),
+          body.ultimos,
+          body.codigo
         );
         if (Number(usuarios[0]?.Id_Rol) === 1) throw new Error('RECARGA_NO_PERMITIDA');
         res = await recargar(uid, Number(body.monto), String(body.banco ?? ''));
@@ -102,13 +113,12 @@ export const POST: APIRoute = async ({ params, request, cookies }) => {
         return Response.json({ ok: false, error: 'RUTA_INVALIDA' }, { status: 404 });
     }
 
-    return Response.json({ ok: true, ...res });
-  } catch (err) {
-    const code = err instanceof Error ? err.message : 'ERROR_INTERNO';
-    const status = STATUS[code] ?? 500;
-    if (status >= 500) {
-      console.error(`[api/billetera/${params.accion}]`, err);
-    }
-    return Response.json({ ok: false, error: code }, { status });
+    return Response.json({ ok: true, ...res, redirect: '/billetera' });
+  } catch (e: any) {
+    console.error(e);
+    return Response.json(
+      { ok: false, error: e.message },
+      { status: STATUS[e.message] ?? 500 }
+    );
   }
 };
