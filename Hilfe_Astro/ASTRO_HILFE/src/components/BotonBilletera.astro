@@ -115,12 +115,12 @@ const { variant = 'nav' } = Astro.props; // 'nav' | 'card'
     position: relative; overflow: hidden; display: inline-flex; align-items: center; gap: .6rem;
     padding: .35rem .85rem .35rem .4rem; border: 0; border-radius: 999px; cursor: pointer;
     color: #fff; font: inherit;
-    background: linear-gradient(120deg, #1d4ed8, #2563eb 50%, #0ea5e9);
+    background: var(--ww-pill-bg, linear-gradient(120deg, #1d4ed8, #2563eb 50%, #0ea5e9));
     background-size: 200% 100%;
-    box-shadow: 0 8px 20px -10px rgba(37, 99, 235, .8);
+    box-shadow: var(--ww-pill-shadow, 0 8px 20px -10px rgba(37, 99, 235, .8));
     transition: background-position .5s ease, transform .2s ease, box-shadow .2s ease;
   }
-  .ww-pill:hover { background-position: 100% 0; transform: translateY(-2px); box-shadow: 0 14px 26px -10px rgba(37, 99, 235, .9); }
+  .ww-pill:hover { background-position: 100% 0; transform: translateY(-2px); box-shadow: var(--ww-pill-shadow-hover, 0 14px 26px -10px rgba(37, 99, 235, .9)); }
   .ww-pill::after { /* brillo que cruza la píldora */
     content: ''; position: absolute; inset: 0; width: 40%;
     background: linear-gradient(100deg, transparent, rgba(255,255,255,.35), transparent);
@@ -151,7 +151,7 @@ const { variant = 'nav' } = Astro.props; // 'nav' | 'card'
 
   .ww-mini {
     position: relative; overflow: hidden; display: grid; gap: .2rem; padding: 1rem 1.1rem; border-radius: 16px; color: #fff;
-    background: linear-gradient(135deg, #1e3a8a, #2563eb 60%, #38bdf8);
+    background: var(--ww-mini-bg, linear-gradient(135deg, #1e3a8a, #2563eb 60%, #38bdf8));
   }
   .ww-mini::after { content: ''; position: absolute; right: -30px; top: -30px; width: 110px; height: 110px; background: radial-gradient(circle, rgba(255,255,255,.35), transparent 70%); }
   .ww-mini-label { font-size: .72rem; opacity: .85; }

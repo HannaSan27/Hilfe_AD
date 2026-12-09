@@ -26,6 +26,24 @@ const {
 				var tema = defaultTheme;
 				try { tema = localStorage.getItem(storageKey) || defaultTheme; } catch (e) {}
 				document.documentElement.setAttribute('data-theme', tema);
+
+				try {
+					var tok = localStorage.getItem('token');
+					var usr = JSON.parse(localStorage.getItem('usuario') || 'null');
+					var esTrabajador = typeof tok === 'string' && tok.trim().length > 0 && usr && Number(usr.rol ?? usr.Rol) === 2 && usr.id;
+					if (esTrabajador) {
+						var cached = JSON.parse(localStorage.getItem('hilfe:worker-palette:' + usr.id) || 'null');
+						if (cached && cached['--worker-accent']) {
+							var rootEl = document.documentElement;
+							Object.keys(cached).forEach(function (k) {
+								if (k.indexOf('--') === 0) rootEl.style.setProperty(k, cached[k]);
+							});
+							rootEl.setAttribute('data-worker-themed', 'true');
+						}
+					} else {
+						document.documentElement.removeAttribute('data-worker-themed');
+					}
+				} catch (e) {}
 			})();
 		</script>
 		<link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -187,10 +205,240 @@ const {
 			}
 			body { background: var(--app-page); color: var(--app-ink); }
 			::selection { background: color-mix(in srgb, var(--app-blue) 24%, transparent); }
+
+			/* Paleta adaptativa global cuando el usuario tiene sesión iniciada como trabajador (rol = 2) */
+			:root[data-worker-themed="true"] {
+				--app-blue: var(--worker-accent);
+				--primary: var(--worker-accent);
+				--primary-dark: var(--worker-accent-deep);
+				--primary-light: var(--worker-accent-light);
+				--primary-soft: rgba(var(--worker-accent-rgb), 0.11);
+				--accent: var(--worker-gradient-end);
+				--worker-btn-bg: linear-gradient(135deg, var(--worker-accent), var(--worker-gradient-end));
+				--worker-btn-hover: var(--worker-accent-deep);
+				--worker-text-accent: var(--worker-accent-deep);
+				--ww-pill-bg: linear-gradient(120deg, var(--worker-accent-deep), var(--worker-accent) 55%, var(--worker-gradient-end));
+				--ww-pill-shadow: 0 8px 20px -10px rgba(var(--worker-accent-rgb), 0.72);
+				--ww-pill-shadow-hover: 0 14px 26px -10px rgba(var(--worker-accent-rgb), 0.85);
+				--ww-mini-bg: linear-gradient(135deg, var(--worker-accent-deep), var(--worker-accent) 62%, var(--worker-accent-light));
+
+				/* Tokens del Panel Trabajador (Light mode) */
+				--h-accent: var(--worker-accent);
+				--h-accent-hover: var(--worker-accent-deep);
+				--h-accent-bright: var(--worker-accent);
+				--h-accent-soft: rgba(var(--worker-accent-rgb), 0.11);
+				--h-accent-glow: rgba(var(--worker-accent-rgb), 0.10);
+				--h-accent-border: rgba(var(--worker-accent-rgb), 0.28);
+				--h-accent-ring: rgba(var(--worker-accent-rgb), 0.24);
+				--h-blue-mid: var(--worker-accent);
+				--h-blue-light: var(--worker-gradient-end);
+				--h-sb-bg: linear-gradient(180deg, color-mix(in srgb, var(--worker-accent) 4%, #ffffff) 0%, color-mix(in srgb, var(--worker-accent) 8%, #ffffff) 100%);
+				--h-sb-glow:
+					radial-gradient(130% 58% at 24% 102%, rgba(var(--worker-accent-rgb), 0.18) 0%, rgba(var(--worker-accent-rgb), 0) 75%),
+					radial-gradient(90% 42% at 88% 2%, rgba(var(--worker-accent-rgb), 0.10) 0%, rgba(var(--worker-accent-rgb), 0) 70%);
+				--h-sb-border: rgba(var(--worker-accent-rgb), 0.16);
+				--h-sb-divider: rgba(var(--worker-accent-rgb), 0.11);
+				--h-sb-label: rgba(var(--worker-accent-rgb), 0.62);
+				--h-sb-hover-bg: rgba(var(--worker-accent-rgb), 0.11);
+				--h-sb-active-bg: linear-gradient(135deg, var(--worker-accent-deep) 0%, var(--worker-accent) 62%, var(--worker-gradient-end) 100%);
+				--h-sb-active-border: rgba(var(--worker-accent-rgb), 0.45);
+				--h-sb-active-shadow: 0 8px 18px -5px rgba(var(--worker-accent-rgb), 0.36);
+				--h-sb-control-border: rgba(var(--worker-accent-rgb), 0.22);
+			}
+
+			:root[data-worker-themed="true"][data-theme="dark"] {
+				--app-blue: var(--worker-accent-light);
+				--primary: var(--worker-accent-light);
+				--primary-dark: var(--worker-accent);
+				--primary-light: rgba(var(--worker-accent-rgb), 0.22);
+				--primary-soft: rgba(var(--worker-accent-rgb), 0.16);
+				--accent: var(--worker-accent);
+				--worker-btn-bg: linear-gradient(135deg, var(--worker-accent), var(--worker-gradient-end));
+				--worker-btn-hover: var(--worker-accent);
+				--worker-text-accent: var(--worker-accent-light);
+
+				/* Tokens del Panel Trabajador (Dark mode) */
+				--h-accent: var(--worker-accent);
+				--h-accent-hover: var(--worker-accent-deep);
+				--h-accent-bright: var(--worker-accent-light);
+				--h-accent-soft: rgba(var(--worker-accent-rgb), 0.18);
+				--h-accent-glow: rgba(var(--worker-accent-rgb), 0.22);
+				--h-accent-border: rgba(var(--worker-accent-rgb), 0.36);
+				--h-accent-ring: rgba(var(--worker-accent-rgb), 0.34);
+				--h-blue-mid: var(--worker-accent);
+				--h-blue-light: var(--worker-accent-light);
+				--h-sb-bg: linear-gradient(180deg, color-mix(in srgb, var(--worker-accent) 7%, #0b1019) 0%, #090d15 56%, color-mix(in srgb, var(--worker-accent) 10%, #0b1019) 100%);
+				--h-sb-glow:
+					radial-gradient(135% 62% at 24% 102%, rgba(var(--worker-accent-rgb), 0.36) 0%, rgba(var(--worker-accent-rgb), 0) 74%),
+					radial-gradient(90% 42% at 88% 2%, rgba(var(--worker-accent-rgb), 0.16) 0%, rgba(var(--worker-accent-rgb), 0) 70%);
+				--h-sb-border: rgba(var(--worker-accent-rgb), 0.20);
+				--h-sb-divider: rgba(var(--worker-accent-rgb), 0.14);
+				--h-sb-label: rgba(var(--worker-accent-rgb), 0.65);
+				--h-sb-hover-bg: rgba(var(--worker-accent-rgb), 0.15);
+				--h-sb-active-bg: linear-gradient(135deg, var(--worker-accent) 0%, var(--worker-gradient-end) 100%);
+				--h-sb-active-border: rgba(var(--worker-accent-rgb), 0.48);
+				--h-sb-active-shadow: 0 8px 22px -6px rgba(var(--worker-accent-rgb), 0.56);
+				--h-sb-control-bg: rgba(var(--worker-accent-rgb), 0.16);
+				--h-sb-control-border: rgba(var(--worker-accent-rgb), 0.28);
+			}
+
+			/* Botones globales con texto blanco: contraste sólido tanto en modo claro como en oscuro */
+			:root[data-worker-themed="true"] .navbar-hilfe .btn-register,
+			:root[data-worker-themed="true"] .navbar-hilfe .nav-user-initial,
+			:root[data-worker-themed="true"] .account-trigger .yo-avatar,
+			:root[data-worker-themed="true"] .account-summary-avatar,
+			:root[data-worker-themed="true"] .help-chat-toggle,
+			:root[data-worker-themed="true"] .help-chat-header,
+			:root[data-worker-themed="true"] .help-chat-message.user,
+			:root[data-worker-themed="true"] .help-chat-form > button,
+			:root[data-worker-themed="true"] .ww-btn--main,
+			:root[data-worker-themed="true"] .hero-search button,
+			:root[data-worker-themed="true"] .workers-cta-btn,
+			:root[data-worker-themed="true"] .how-section .btn-primary-lg,
+			:root[data-worker-themed="true"] .btn-primary,
+			:root[data-worker-themed="true"] .h-btn-primary {
+				background: var(--worker-btn-bg);
+				border-color: transparent;
+				color: #ffffff;
+				text-shadow: 0 1px 1px rgba(15, 23, 42, 0.14);
+			}
+
+			:root[data-worker-themed="true"] .navbar-hilfe .btn-register:hover,
+			:root[data-worker-themed="true"] .help-chat-toggle:hover,
+			:root[data-worker-themed="true"] .help-chat-form > button:hover,
+			:root[data-worker-themed="true"] .ww-btn--main:hover,
+			:root[data-worker-themed="true"] .hero-search button:hover,
+			:root[data-worker-themed="true"] .workers-cta-btn:hover,
+			:root[data-worker-themed="true"] .how-section .btn-primary-lg:hover,
+			:root[data-worker-themed="true"] .btn-primary:hover,
+			:root[data-worker-themed="true"] .h-btn-primary:hover {
+				background: var(--worker-btn-bg);
+				filter: brightness(1.07);
+			}
+
+			:root[data-worker-themed="true"] .workers-cta-btn {
+				box-shadow: 0 10px 24px -10px rgba(var(--worker-accent-rgb), 0.6);
+			}
+			:root[data-worker-themed="true"] .help-chat-toggle {
+				box-shadow: 0 8px 28px rgba(var(--worker-accent-rgb), 0.32);
+			}
+			:root[data-worker-themed="true"] .theme-toggle:hover {
+				border-color: var(--app-blue);
+				color: var(--app-blue);
+			}
 			@media (prefers-reduced-motion: reduce) {
 				*, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
 			}
 		</style>
+
+		<script>
+			import { getWorkerColorVariant } from '../lib/category-palette';
+
+			const apiBase = (import.meta.env.PUBLIC_API_BASE_URL || 'http://127.0.0.1:8000/api').replace(/\/+$/, '');
+
+			function getWorkerSession() {
+				try {
+					const token = localStorage.getItem('token');
+					const usuario = JSON.parse(localStorage.getItem('usuario') || 'null');
+					if (typeof token === 'string' && token.trim().length > 0 && usuario && Number(usuario.rol ?? usuario.Rol) === 2 && usuario.id) {
+						return usuario;
+					}
+				} catch {}
+				return null;
+			}
+
+			function buildVars(params: { workerId: string | number; workerName?: string; categoryName?: string; categoryId?: string | number }) {
+				const { palette, variant } = getWorkerColorVariant({
+					workerId: params.workerId,
+					workerName: params.workerName || '',
+					categoryName: params.categoryName || '',
+					categoryId: params.categoryId,
+				});
+				return {
+					paletteKey: palette.key,
+					vars: {
+						'--cat-primary': palette.primary,
+						'--cat-primary-deep': palette.primaryDeep,
+						'--cat-primary-light': palette.primaryLight,
+						'--cat-primary-rgb': palette.primaryRgb,
+						'--worker-accent': variant.accent,
+						'--worker-accent-deep': variant.accentDeep,
+						'--worker-accent-light': variant.accentLight,
+						'--worker-accent-rgb': variant.rgb,
+						'--worker-gradient-end': variant.gradientEnd,
+						'--worker-halo-pos': variant.haloPosition,
+						'--worker-angle': `${variant.gradientAngle}deg`,
+					} as Record<string, string>,
+				};
+			}
+
+			function clearWorkerPalette() {
+				const rootEl = document.documentElement;
+				rootEl.removeAttribute('data-worker-themed');
+				[
+					'--cat-primary', '--cat-primary-deep', '--cat-primary-light', '--cat-primary-rgb',
+					'--worker-accent', '--worker-accent-deep', '--worker-accent-light', '--worker-accent-rgb',
+					'--worker-gradient-end', '--worker-halo-pos', '--worker-angle',
+				].forEach((prop) => rootEl.style.removeProperty(prop));
+			}
+
+			function applyWorkerPalette(params: { workerId: string | number; workerName?: string; categoryName?: string; categoryId?: string | number }) {
+				const usuario = getWorkerSession();
+				if (!usuario) {
+					clearWorkerPalette();
+					return;
+				}
+				const { vars } = buildVars(params);
+				const rootEl = document.documentElement;
+				Object.entries(vars).forEach(([k, v]) => rootEl.style.setProperty(k, v));
+				rootEl.setAttribute('data-worker-themed', 'true');
+				try {
+					localStorage.setItem(`hilfe:worker-palette:${usuario.id}`, JSON.stringify(vars));
+				} catch {}
+			}
+
+			async function syncWorkerPalette(serviciosPreloaded?: any[]) {
+				const usuario = getWorkerSession();
+				if (!usuario) {
+					clearWorkerPalette();
+					return;
+				}
+				try {
+					let servicios = Array.isArray(serviciosPreloaded) ? serviciosPreloaded : null;
+					if (!servicios) {
+						const res = await fetch(`${apiBase}/servicios`);
+						if (!res.ok) return;
+						const data = await res.json();
+						const list = Array.isArray(data) ? data : (Array.isArray(data?.value) ? data.value : []);
+						servicios = list.filter((s: any) => String(s.Id_Trabajador) === String(usuario.id));
+					}
+					if (!servicios || servicios.length === 0) {
+						try { localStorage.removeItem(`hilfe:worker-palette:${usuario.id}`); } catch {}
+						clearWorkerPalette();
+						return;
+					}
+					const urlParams = new URLSearchParams(window.location.search);
+					const servicioIdParam = urlParams.get('servicioId');
+					const elegido = (servicioIdParam && servicios.find((s: any) => String(s.Id_Servicio) === String(servicioIdParam))) || servicios[0];
+					applyWorkerPalette({
+						workerId: usuario.id,
+						workerName: usuario.nombre || usuario.Nombre || '',
+						categoryName: elegido.Nombre_Categoria || '',
+						categoryId: elegido.Id_Categoria,
+					});
+				} catch {}
+			}
+
+			(window as any).__hilfeApplyWorkerPalette = applyWorkerPalette;
+			(window as any).__hilfeSyncWorkerPalette = syncWorkerPalette;
+
+			window.addEventListener('hilfe:worker-services-updated', (event: Event) => {
+				const custom = event as CustomEvent<{ servicios?: any[] }>;
+				syncWorkerPalette(custom.detail?.servicios);
+			});
+
+			syncWorkerPalette();
+		</script>
 
 		<script is:inline>
 			(function () {

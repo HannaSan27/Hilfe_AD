@@ -515,169 +515,211 @@
 
 .how-shell {
   position: relative;
-  padding: 56px 44px;
-  border-radius: 28px;
-  background:
-    radial-gradient(600px 320px at 96% 4%, rgba(37, 99, 235, 0.08), transparent 70%),
-    radial-gradient(480px 280px at 4% 96%, rgba(5, 150, 105, 0.06), transparent 70%),
-    var(--app-surface);
+  padding: 48px 44px;
+  border-radius: 8px;
+  background: var(--app-surface);
   border: 1px solid var(--app-line);
-  box-shadow: var(--shadow);
-  overflow: hidden;
+  box-shadow: none;
+}
+
+.how-section .section-label {
+  display: block;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: var(--app-blue);
+  font-size: 12px;
+  font-weight: 650;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  margin-bottom: 10px;
+}
+
+.how-section .section-title {
+  font-size: clamp(28px, 3.2vw, 38px);
+  font-weight: 750;
+  letter-spacing: -0.028em;
+  line-height: 1.15;
+  margin-bottom: 12px;
+}
+
+.how-section .section-desc {
+  font-size: 15.5px;
+  line-height: 1.65;
+  color: var(--app-muted);
+  max-width: 56ch;
 }
 
 .how-layout {
   display: grid;
   grid-template-columns: minmax(0, 1.05fr) minmax(300px, 0.95fr);
-  gap: 44px;
-  align-items: center;
-  margin-top: 32px;
+  gap: 48px;
+  align-items: start;
+  margin-top: 38px;
 }
 
 .how-steps {
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  border-top: 1px solid var(--app-line);
+  border-left: 1px solid var(--app-line);
 }
 
 .how-step-btn {
   position: relative;
   display: grid;
-  grid-template-columns: 46px minmax(0, 1fr);
-  gap: 16px;
+  grid-template-columns: 34px minmax(0, 1fr);
+  gap: 14px;
   align-items: flex-start;
   text-align: left;
   width: 100%;
-  padding: 20px;
-  border-radius: 18px;
-  border: 1px solid var(--app-line);
-  background: var(--app-page);
+  margin-left: -1px;
+  padding: 22px 16px 22px 22px;
+  border: 0;
+  border-bottom: 1px solid var(--app-line);
+  border-left: 2px solid transparent;
+  border-radius: 0;
+  background: transparent;
   cursor: pointer;
   font: inherit;
-  transition: border-color 0.25s ease, background 0.25s ease, transform 0.25s ease, box-shadow 0.25s ease;
+  transition: border-color 0.24s ease, color 0.24s ease, background-color 0.24s ease;
 }
 
 .how-step-btn:hover {
-  border-color: color-mix(in srgb, var(--step-color, var(--app-blue)) 45%, var(--app-line));
-  transform: translateX(3px);
+  border-left-color: var(--app-line);
 }
 
 .how-step-btn:focus-visible {
-  outline: 2px solid var(--step-color, var(--app-blue));
-  outline-offset: 2px;
+  outline: 2px solid var(--app-blue);
+  outline-offset: -2px;
 }
 
 .how-step-btn.is-active {
-  background: var(--app-surface);
-  border-color: color-mix(in srgb, var(--step-color, var(--app-blue)) 55%, var(--app-line));
-  box-shadow: var(--shadow);
+  background: transparent;
+  border-left-color: var(--app-blue);
+  box-shadow: none;
 }
 
 .how-step-num {
-  width: 46px;
-  height: 46px;
-  border-radius: 14px;
-  display: grid;
-  place-items: center;
+  width: auto;
+  height: auto;
+  border-radius: 0;
+  border: 0;
+  background: transparent;
+  display: block;
+  padding-top: 2px;
   font-family: var(--font-display, 'Plus Jakarta Sans', sans-serif);
-  font-size: 15px;
-  font-weight: 800;
-  color: var(--step-color, var(--app-blue));
-  background: color-mix(in srgb, var(--step-color, var(--app-blue)) 12%, var(--app-surface));
-  border: 1px solid color-mix(in srgb, var(--step-color, var(--app-blue)) 24%, transparent);
-  transition: background 0.25s ease, color 0.25s ease;
+  font-size: 13px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.04em;
+  color: var(--app-muted);
+  transition: color 0.24s ease;
 }
 
 .how-step-btn.is-active .how-step-num {
-  background: var(--step-color, var(--app-blue));
-  color: #ffffff;
+  background: transparent;
+  color: var(--app-blue);
 }
 
 .how-step-copy h3 {
   font-family: var(--font-display, 'Plus Jakarta Sans', sans-serif);
-  font-size: 17.5px;
-  font-weight: 750;
+  font-size: 17px;
+  font-weight: 650;
+  line-height: 1.35;
   color: var(--app-ink);
-  margin-bottom: 5px;
+  margin-bottom: 6px;
+  transition: color 0.24s ease;
+}
+
+.how-step-btn:not(.is-active) .how-step-copy h3 {
+  color: color-mix(in srgb, var(--app-ink) 78%, var(--app-muted));
+}
+
+.how-step-btn.is-active .how-step-copy h3 {
+  color: var(--app-ink);
 }
 
 .how-step-copy p {
   font-size: 14px;
-  line-height: 1.58;
+  line-height: 1.6;
   color: var(--app-muted);
 }
 
 /* Escenario interactivo derecho de Cómo Funciona */
 .how-preview {
   position: relative;
-  min-height: 360px;
-  padding: 26px;
-  border-radius: 22px;
+  min-height: 336px;
+  padding: 22px;
+  border-radius: 8px;
   background: var(--app-page);
   border: 1px solid var(--app-line);
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  gap: 18px;
+  gap: 16px;
 }
 
 .how-preview-topbar {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding-bottom: 14px;
+  padding-bottom: 12px;
   border-bottom: 1px solid var(--app-line);
 }
 
 .how-preview-dots {
   display: inline-flex;
+  align-items: center;
   gap: 6px;
 }
 
 .how-preview-dots span {
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
+  width: 6px;
+  height: 6px;
+  border-radius: 6px;
   background: var(--app-line);
-  transition: width 0.22s ease, background 0.22s ease;
+  transition: width 0.24s ease, background-color 0.24s ease;
 }
 
 .how-preview-dots span.is-active {
-  width: 22px;
-  border-radius: 999px;
+  width: 18px;
+  border-radius: 6px;
   background: var(--app-blue);
 }
 
 .how-preview-progress {
   width: 100%;
-  height: 4px;
-  border-radius: 999px;
+  height: 2px;
+  border-radius: 2px;
   background: var(--app-line);
   overflow: hidden;
-  margin-top: -8px;
+  margin-top: -6px;
 }
 
 .how-preview-progress-fill {
   display: block;
   height: 100%;
   border-radius: inherit;
-  background: linear-gradient(90deg, var(--app-blue), #10b981);
-  transition: width 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+  background: var(--app-blue);
+  transition: width 0.26s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .how-preview-label {
-  font-size: 11.5px;
-  font-weight: 700;
+  font-size: 11px;
+  font-weight: 600;
   color: var(--app-muted);
-  letter-spacing: 0.05em;
+  letter-spacing: 0.06em;
   text-transform: uppercase;
 }
 
 .how-panel {
   display: none;
   flex-direction: column;
-  gap: 14px;
-  animation: howPanelIn 0.32s cubic-bezier(0.22, 1, 0.36, 1) both;
+  gap: 12px;
+  animation: howPanelIn 0.24s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 .how-panel[hidden] {
@@ -689,24 +731,25 @@
 }
 
 @keyframes howPanelIn {
-  from { opacity: 0; transform: translateY(10px); }
+  from { opacity: 0; transform: translateY(4px); }
   to { opacity: 1; transform: translateY(0); }
 }
 
 .how-mock-card {
   padding: 16px;
-  border-radius: 16px;
+  border-radius: 6px;
   background: var(--app-surface);
   border: 1px solid var(--app-line);
-  box-shadow: var(--shadow-sm);
+  box-shadow: none;
 }
 
 .how-mock-search {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 10px 14px;
-  border-radius: 12px;
+  gap: 10px;
+  padding: 9px 12px;
+  border-radius: 6px;
   background: var(--app-page);
   border: 1px solid var(--app-line);
   font-size: 13px;
@@ -714,30 +757,28 @@
   font-weight: 500;
 }
 
+.how-mock-search svg {
+  color: var(--app-muted);
+  flex-shrink: 0;
+}
+
 .how-mock-chips {
   display: flex;
   flex-wrap: wrap;
-  gap: 7px;
-  margin-top: 12px;
+  gap: 6px;
+  margin-top: 10px;
 }
 
 .how-mock-chip {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
-  padding: 5px 11px;
-  border-radius: 999px;
+  padding: 4px 10px;
+  border-radius: 6px;
   font-size: 12px;
-  font-weight: 600;
+  font-weight: 500;
   background: var(--app-page);
   border: 1px solid var(--app-line);
-  color: var(--app-ink);
-}
-
-.how-mock-chip i {
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
+  color: var(--app-muted);
 }
 
 .how-mock-worker {
@@ -750,27 +791,32 @@
 .how-mock-worker-left {
   display: flex;
   align-items: center;
-  gap: 11px;
+  gap: 12px;
 }
 
 .how-mock-avatar {
-  width: 40px;
-  height: 40px;
-  border-radius: 12px;
+  width: 36px;
+  height: 36px;
+  border-radius: 6px;
   display: grid;
   place-items: center;
-  font-weight: 800;
-  color: #ffffff;
-  background: linear-gradient(135deg, #ea580c, #d97706);
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--app-blue);
+  background: var(--app-surface-alt);
+  border: 1px solid var(--app-line);
+  flex-shrink: 0;
 }
 
 .how-mock-worker-left div {
   display: flex;
   flex-direction: column;
+  gap: 2px;
 }
 
 .how-mock-worker-left strong {
   font-size: 13.5px;
+  font-weight: 600;
   color: var(--app-ink);
 }
 
@@ -781,68 +827,62 @@
 
 .how-mock-rating {
   font-size: 12.5px;
-  font-weight: 700;
-  color: #b45309;
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+  color: var(--app-ink);
   flex-shrink: 0;
 }
 
-:root[data-theme="dark"] .how-mock-rating {
-  color: #fbbf24;
-}
-
 .how-mock-status-ok {
-  color: #047857 !important;
-}
-
-:root[data-theme="dark"] .how-mock-status-ok {
-  color: #6ee7b7 !important;
+  color: var(--app-blue) !important;
 }
 
 .how-mock-slots {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
   gap: 8px;
-  margin-top: 10px;
+  margin-top: 12px;
 }
 
 .how-mock-slot {
-  padding: 9px 8px;
-  border-radius: 10px;
+  padding: 8px;
+  border-radius: 6px;
   text-align: center;
   font-size: 12px;
-  font-weight: 600;
+  font-weight: 500;
   background: var(--app-page);
   border: 1px solid var(--app-line);
   color: var(--app-muted);
+  transition: border-color 0.2s ease, color 0.2s ease, background-color 0.2s ease;
 }
 
 .how-mock-slot.is-picked {
-  background: rgba(5, 150, 105, 0.12);
-  border-color: rgba(5, 150, 105, 0.45);
-  color: #047857;
-}
-:root[data-theme="dark"] .how-mock-slot.is-picked {
-  color: #6ee7b7;
+  background: color-mix(in srgb, var(--app-blue) 8%, var(--app-surface));
+  border-color: var(--app-blue);
+  color: var(--app-blue);
+  font-weight: 600;
 }
 
 .how-mock-wallet-row {
   display: flex;
   align-items: center;
   justify-content: space-between;
+  gap: 12px;
   font-size: 13px;
   color: var(--app-muted);
 }
 
 .how-mock-wallet-row strong {
   color: var(--app-ink);
-  font-size: 15px;
+  font-size: 14px;
+  font-weight: 650;
 }
 
 .how-mock-review-stars {
-  color: #f59e0b;
-  font-size: 15px;
+  color: var(--app-blue);
+  font-size: 14px;
   letter-spacing: 0.08em;
-  margin-bottom: 6px;
+  margin-bottom: 8px;
 }
 
 .how-mock-quote {
@@ -862,6 +902,7 @@
   align-items: center;
   justify-content: space-between;
   gap: 10px;
+  padding-top: 4px;
   font-size: 12px;
   color: var(--app-muted);
 }
@@ -871,23 +912,24 @@
   align-items: center;
   gap: 8px;
   flex-shrink: 0;
-  font-weight: 700;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
   color: var(--app-ink);
 }
 
 .how-pager-btn {
   width: 30px;
   height: 30px;
-  border-radius: 999px;
+  border-radius: 6px;
   border: 1px solid var(--app-line);
   background: var(--app-surface);
   color: var(--app-ink);
   font: inherit;
-  font-weight: 700;
+  font-weight: 600;
   cursor: pointer;
   display: grid;
   place-items: center;
-  transition: border-color 0.18s ease, color 0.18s ease;
+  transition: border-color 0.2s ease, color 0.2s ease, background-color 0.2s ease;
 }
 
 .how-pager-btn:hover {
@@ -897,7 +939,7 @@
 
 .how-cta-strip {
   margin-top: 38px;
-  padding-top: 28px;
+  padding-top: 26px;
   border-top: 1px solid var(--app-line);
   display: flex;
   flex-wrap: wrap;
@@ -909,9 +951,10 @@
 .how-cta-copy strong {
   display: block;
   font-family: var(--font-display, 'Plus Jakarta Sans', sans-serif);
-  font-size: 18px;
-  font-weight: 750;
+  font-size: 17px;
+  font-weight: 650;
   color: var(--app-ink);
+  margin-bottom: 2px;
 }
 
 .how-cta-copy span {
@@ -922,26 +965,47 @@
 .how-cta-actions {
   display: flex;
   flex-wrap: wrap;
-  gap: 12px;
+  align-items: center;
+  gap: 10px;
 }
 
 .btn-primary-lg {
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  padding: 13px 26px;
-  border-radius: 999px;
-  background: var(--app-blue);
+  padding: 11px 20px;
+  border-radius: 6px;
+  background: #2563eb;
   color: #ffffff;
-  font-size: 14.5px;
-  font-weight: 650;
-  box-shadow: 0 10px 24px -10px color-mix(in srgb, var(--app-blue) 65%, transparent);
-  transition: transform 0.2s ease, filter 0.2s ease;
+  font-size: 14px;
+  font-weight: 600;
+  box-shadow: none;
+  transition: background-color 0.2s ease, filter 0.2s ease;
 }
 
 .btn-primary-lg:hover {
-  transform: translateY(-2px);
-  filter: brightness(1.07);
+  background: #1d4ed8;
+  transform: none;
+  filter: none;
+}
+
+.how-section .section-action-link {
+  padding: 11px 18px;
+  border-radius: 6px;
+  background: transparent;
+  border: 1px solid var(--app-line);
+  color: var(--app-ink);
+  font-size: 14px;
+  font-weight: 600;
+  box-shadow: none;
+  transition: border-color 0.2s ease, color 0.2s ease;
+}
+
+.how-section .section-action-link:hover {
+  border-color: var(--app-blue);
+  color: var(--app-blue);
+  transform: none;
+  box-shadow: none;
 }
 
 /* ---------- FOOTER ---------- */
@@ -1082,25 +1146,25 @@
   .how-section {
     padding-inline: 16px;
   }
-  .workers-surface,
-  .how-shell {
+  .workers-surface {
     padding: 32px 20px;
     border-radius: 22px;
   }
+  .how-shell {
+    padding: 28px 18px;
+    border-radius: 8px;
+  }
   .how-step-btn {
-    grid-template-columns: 38px minmax(0, 1fr);
+    grid-template-columns: 28px minmax(0, 1fr);
     gap: 12px;
-    padding: 15px;
+    padding: 16px 12px 16px 16px;
   }
   .how-step-num {
-    width: 38px;
-    height: 38px;
-    font-size: 13.5px;
-    border-radius: 11px;
+    font-size: 12.5px;
   }
   .how-preview {
     min-height: auto;
-    padding: 18px;
+    padding: 16px;
   }
   .how-mock-slots {
     grid-template-columns: 1fr;
@@ -1112,7 +1176,8 @@
     align-items: flex-start;
   }
   .how-cta-actions,
-  .how-cta-actions .btn-primary-lg {
+  .how-cta-actions .btn-primary-lg,
+  .how-cta-actions .section-action-link {
     width: 100%;
     justify-content: center;
   }
