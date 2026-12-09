@@ -9,7 +9,9 @@
     "@tajpouria/cors": "jsr:@tajpouria/cors@^1.2.1",
     "@zaubrik/djwt": "jsr:@zaubrik/djwt@^3.0.2",
     "bcryptjs": "npm:bcryptjs@^3.0.2",
-    "jose": "npm:jose@^5.10.0"
+    "jose": "npm:jose@^5.10.0",
+    "mysql": "https://deno.land/x/mysql@v2.12.1/mod.ts",
+    "denomailer": "https://deno.land/x/denomailer@1.6.0/mod.ts"
   },
   "nodeModulesDir": "auto"
 }

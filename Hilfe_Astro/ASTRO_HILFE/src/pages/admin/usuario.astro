@@ -2,27 +2,7 @@
 import Layout from "../../layouts/Layout.astro";
 import AdminShell from "../../components/AdminShell.astro";
 
-<<<<<<< HEAD
-interface Usuario {
-  Id_Usuario: number;
-  Nombre: string;
-  Correo: string;
-  Id_Rol: number;
-  Rol: { Nombre_Rol: string } | null;
-  Ubicacion: string;
-  Activo: boolean;
-  Fecha_Registro: string | Date | null;
-}
-
-const usuarios: Usuario[] = [
-  { Id_Usuario: 1, Nombre: "Laura Gómez", Correo: "laura@correo.com", Id_Rol: 2, Rol: { Nombre_Rol: "Cliente" }, Ubicacion: "Bogotá", Activo: true, Fecha_Registro: null },
-  { Id_Usuario: 2, Nombre: "Carlos Ruiz", Correo: "carlos@correo.com", Id_Rol: 3, Rol: { Nombre_Rol: "Trabajador" }, Ubicacion: "Medellín", Activo: true, Fecha_Registro: null },
-  { Id_Usuario: 3, Nombre: "Andrés Peña", Correo: "andres@correo.com", Id_Rol: 2, Rol: null, Ubicacion: "Cali", Activo: false, Fecha_Registro: null },
-  { Id_Usuario: 4, Nombre: "María Torres", Correo: "maria@correo.com", Id_Rol: 3, Rol: { Nombre_Rol: "Trabajador" }, Ubicacion: "Bogotá", Activo: true, Fecha_Registro: null },
-];
-=======
 export const prerender = false;
->>>>>>> origin/develop
 ---
 
 <Layout title="Usuarios — Panel Administrativo | Hilf'e">
@@ -51,11 +31,7 @@ export const prerender = false;
           </select>
           <div class="h-search-box" style="width:min(100%, 240px);">
             <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
-<<<<<<< HEAD
-            <input type="search" id="buscarInput" placeholder="Buscar usuario..." class="h-input" onkeyup="buscarUsuario(this.value)" />
-=======
             <input type="search" id="buscarInput" placeholder="Buscar usuario..." class="h-input" oninput="buscarUsuario(this.value)" />
->>>>>>> origin/develop
           </div>
         </div>
       </div>

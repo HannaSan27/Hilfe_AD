@@ -1,10 +1,10 @@
-import { Context, RouterContext } from "./../Dependencies/dependencies.ts";
+import { RouterContext } from "./../Dependencies/dependencies.ts";
 import {
-  buscarUsuarioPorId,
+  actualizarFotoPerfil,
   actualizarUsuario,
   actualizarUsuarioConLimiteNombre,
+  buscarUsuarioPorId,
   consultarCambiosNombreRestantes,
-  actualizarFotoPerfil,
 } from "./../Models/usuariosModel.ts";
 
 const directorioFotosPerfil = new URL("../uploads/perfiles/", import.meta.url);
@@ -51,16 +51,26 @@ export async function editarPerfil(ctx: RouterContext<string>) {
     return;
   }
 
-  const nombreActual = String(usuarioActual.Nombre || "").trim().replace(/\s+/g, " ");
+  const nombreActual = String(usuarioActual.Nombre || "").trim().replace(
+    /\s+/g,
+    " ",
+  );
   if (nombre !== nombreActual) {
-    const resultado = await actualizarUsuarioConLimiteNombre(id, nombre, telefono, ubicacion);
+    const resultado = await actualizarUsuarioConLimiteNombre(
+      id,
+      nombre,
+      telefono,
+      ubicacion,
+    );
     if (Number(resultado.affectedRows || 0) === 0) {
       const usuarioRevisado = await buscarUsuarioPorId(id);
-      const nombreRevisado = String(usuarioRevisado?.Nombre || "").trim().replace(/\s+/g, " ");
+      const nombreRevisado = String(usuarioRevisado?.Nombre || "").trim()
+        .replace(/\s+/g, " ");
       if (nombre !== nombreRevisado) {
         ctx.response.status = 429;
         ctx.response.body = {
-          mensaje: "Alcanzaste el límite de 3 cambios de nombre completo este mes.",
+          mensaje:
+            "Alcanzaste el límite de 3 cambios de nombre completo este mes.",
           cambiosNombreRestantes: 0,
         };
         return;
@@ -74,7 +84,10 @@ export async function editarPerfil(ctx: RouterContext<string>) {
   const cambiosNombreRestantes = await consultarCambiosNombreRestantes(id);
 
   ctx.response.status = 200;
-  ctx.response.body = { mensaje: "Perfil actualizado correctamente", cambiosNombreRestantes };
+  ctx.response.body = {
+    mensaje: "Perfil actualizado correctamente",
+    cambiosNombreRestantes,
+  };
 }
 
 // POST /api/usuarios/:id/foto-perfil
@@ -90,7 +103,9 @@ export async function subirFotoPerfil(ctx: RouterContext<string>) {
 
   if (Number(usuarioSesion?.id) !== id) {
     ctx.response.status = 403;
-    ctx.response.body = { mensaje: "Solo puedes actualizar tu propia foto de perfil" };
+    ctx.response.body = {
+      mensaje: "Solo puedes actualizar tu propia foto de perfil",
+    };
     return;
   }
 
@@ -122,12 +137,18 @@ export async function subirFotoPerfil(ctx: RouterContext<string>) {
   }
 
   const bytes = new Uint8Array(await foto.arrayBuffer());
-  const esJpeg = bytes.length >= 3 && bytes[0] === 0xff && bytes[1] === 0xd8 && bytes[2] === 0xff;
-  const esPng = bytes.length >= 8 && bytes[0] === 0x89 && bytes[1] === 0x50 && bytes[2] === 0x4e &&
-    bytes[3] === 0x47 && bytes[4] === 0x0d && bytes[5] === 0x0a && bytes[6] === 0x1a && bytes[7] === 0x0a;
+  const esJpeg = bytes.length >= 3 && bytes[0] === 0xff && bytes[1] === 0xd8 &&
+    bytes[2] === 0xff;
+  const esPng = bytes.length >= 8 && bytes[0] === 0x89 && bytes[1] === 0x50 &&
+    bytes[2] === 0x4e &&
+    bytes[3] === 0x47 && bytes[4] === 0x0d && bytes[5] === 0x0a &&
+    bytes[6] === 0x1a && bytes[7] === 0x0a;
   if ((extension === "jpg" && !esJpeg) || (extension === "png" && !esPng)) {
     ctx.response.status = 400;
-    ctx.response.body = { mensaje: "El contenido del archivo no coincide con una imagen JPG o PNG válida" };
+    ctx.response.body = {
+      mensaje:
+        "El contenido del archivo no coincide con una imagen JPG o PNG válida",
+    };
     return;
   }
 
@@ -150,7 +171,10 @@ export async function subirFotoPerfil(ctx: RouterContext<string>) {
   } catch (error) {
     if (archivoGuardado) await Deno.remove(rutaArchivo).catch(() => {});
     ctx.response.status = 500;
-    ctx.response.body = { mensaje: "No fue posible guardar la foto de perfil", error: String(error) };
+    ctx.response.body = {
+      mensaje: "No fue posible guardar la foto de perfil",
+      error: String(error),
+    };
   }
 }
 
@@ -167,7 +191,10 @@ export async function obtenerFotoPerfil(ctx: RouterContext<string>) {
   const usuario = await buscarUsuarioPorId(id);
   const nombreArchivo = usuario?.Foto_Perfil;
 
-  if (typeof nombreArchivo !== "string" || !/^[0-9a-f-]{36}\.(jpg|png)$/i.test(nombreArchivo)) {
+  if (
+    typeof nombreArchivo !== "string" ||
+    !/^[0-9a-f-]{36}\.(jpg|png)$/i.test(nombreArchivo)
+  ) {
     ctx.response.status = 404;
     ctx.response.body = { mensaje: "El usuario no tiene una foto de perfil" };
     return;
@@ -175,11 +202,16 @@ export async function obtenerFotoPerfil(ctx: RouterContext<string>) {
 
   try {
     const rutaArchivo = new URL(nombreArchivo, directorioFotosPerfil);
-    ctx.response.headers.set("Content-Type", nombreArchivo.endsWith(".png") ? "image/png" : "image/jpeg");
+    ctx.response.headers.set(
+      "Content-Type",
+      nombreArchivo.endsWith(".png") ? "image/png" : "image/jpeg",
+    );
     ctx.response.headers.set("Cache-Control", "public, max-age=3600");
     ctx.response.body = await Deno.readFile(rutaArchivo);
   } catch {
     ctx.response.status = 404;
-    ctx.response.body = { mensaje: "No se encontró el archivo de foto de perfil" };
+    ctx.response.body = {
+      mensaje: "No se encontró el archivo de foto de perfil",
+    };
   }
 }

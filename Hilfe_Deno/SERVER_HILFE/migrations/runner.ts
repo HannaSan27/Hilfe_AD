@@ -9,36 +9,52 @@ export async function aplicarMigraciones() {
     FROM INFORMATION_SCHEMA.COLUMNS
     WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'usuarios'
   `);
-  const nombresColumnas = new Set(columnasExistentes.map((c: { COLUMN_NAME: string }) => c.COLUMN_NAME));
+  const nombresColumnas = new Set(
+    columnasExistentes.map((c: { COLUMN_NAME: string }) => c.COLUMN_NAME),
+  );
 
   if (!nombresColumnas.has("Tipo_Documento")) {
-    await client.execute("ALTER TABLE `usuarios` ADD COLUMN `Tipo_Documento` VARCHAR(20) NULL AFTER `Verificado`");
+    await client.execute(
+      "ALTER TABLE `usuarios` ADD COLUMN `Tipo_Documento` VARCHAR(20) NULL AFTER `Verificado`",
+    );
     console.log("Columna usuarios.Tipo_Documento agregada.");
   }
 
   if (!nombresColumnas.has("Numero_Documento")) {
-    await client.execute("ALTER TABLE `usuarios` ADD COLUMN `Numero_Documento` VARCHAR(30) NULL AFTER `Tipo_Documento`");
+    await client.execute(
+      "ALTER TABLE `usuarios` ADD COLUMN `Numero_Documento` VARCHAR(30) NULL AFTER `Tipo_Documento`",
+    );
     console.log("Columna usuarios.Numero_Documento agregada.");
   }
 
   if (!nombresColumnas.has("Fecha_Expedicion_Documento")) {
-    await client.execute("ALTER TABLE `usuarios` ADD COLUMN `Fecha_Expedicion_Documento` DATE NULL AFTER `Numero_Documento`");
+    await client.execute(
+      "ALTER TABLE `usuarios` ADD COLUMN `Fecha_Expedicion_Documento` DATE NULL AFTER `Numero_Documento`",
+    );
     console.log("Columna usuarios.Fecha_Expedicion_Documento agregada.");
   }
 
   if (!nombresColumnas.has("Estado_Verificacion")) {
-    await client.execute("ALTER TABLE `usuarios` ADD COLUMN `Estado_Verificacion` ENUM('pendiente', 'en_revision', 'aprobado', 'requiere_informacion', 'rechazado') NOT NULL DEFAULT 'pendiente' AFTER `Fecha_Expedicion_Documento`");
+    await client.execute(
+      "ALTER TABLE `usuarios` ADD COLUMN `Estado_Verificacion` ENUM('pendiente', 'en_revision', 'aprobado', 'requiere_informacion', 'rechazado') NOT NULL DEFAULT 'pendiente' AFTER `Fecha_Expedicion_Documento`",
+    );
     console.log("Columna usuarios.Estado_Verificacion agregada.");
   }
 
   if (!nombresColumnas.has("Categoria_Profesional")) {
-    await client.execute("ALTER TABLE `usuarios` ADD COLUMN `Categoria_Profesional` INT NULL");
+    await client.execute(
+      "ALTER TABLE `usuarios` ADD COLUMN `Categoria_Profesional` INT NULL",
+    );
   }
   if (!nombresColumnas.has("Experiencia")) {
-    await client.execute("ALTER TABLE `usuarios` ADD COLUMN `Experiencia` VARCHAR(40) NULL");
+    await client.execute(
+      "ALTER TABLE `usuarios` ADD COLUMN `Experiencia` VARCHAR(40) NULL",
+    );
   }
   if (!nombresColumnas.has("Descripcion_Profesional")) {
-    await client.execute("ALTER TABLE `usuarios` ADD COLUMN `Descripcion_Profesional` TEXT NULL");
+    await client.execute(
+      "ALTER TABLE `usuarios` ADD COLUMN `Descripcion_Profesional` TEXT NULL",
+    );
   }
 
   // Sincronizar verificados
@@ -149,10 +165,7 @@ export async function aplicarMigraciones() {
     ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
   `);
 
-<<<<<<< HEAD
-=======
   // 6. Tabla wompi_referencias para rastrear recargas Wompi de forma idempotente
->>>>>>> origin/develop
   await client.execute(`
     CREATE TABLE IF NOT EXISTS wompi_referencias (
       id INT AUTO_INCREMENT PRIMARY KEY,
@@ -165,13 +178,8 @@ export async function aplicarMigraciones() {
       created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
       updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
       UNIQUE KEY uq_wompi_referencia (referencia),
-<<<<<<< HEAD
       INDEX idx_wompi_user (user_id, created_at),
       CONSTRAINT fk_wompi_referencia_user FOREIGN KEY (user_id) REFERENCES usuarios (Id_Usuario) ON DELETE CASCADE
-=======
-      INDEX idx_wompi_user (user_id),
-      CONSTRAINT fk_wompi_user FOREIGN KEY (user_id) REFERENCES usuarios (Id_Usuario) ON DELETE CASCADE
->>>>>>> origin/develop
     ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
   `);
 

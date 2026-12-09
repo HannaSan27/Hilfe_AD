@@ -1,5 +1,5 @@
 import { Application } from "./Dependencies/dependencies.ts";
-import { oakCors } from "jsr:@tajpouria/cors";
+import { oakCors } from "@tajpouria/cors";
 import authRoutes from "./Routes/authRoutes.ts";
 import usuariosRoutes from "./Routes/usuariosRoutes.ts";
 import trabajadoresRoutes from "./Routes/trabajadoresRoutes.ts";
@@ -25,11 +25,15 @@ app.use(async (ctx, next) => {
   try {
     await next();
   } catch (error) {
-    console.error(`[ERROR ${ctx.request.method} ${ctx.request.url.pathname}]`, error);
+    console.error(
+      `[ERROR ${ctx.request.method} ${ctx.request.url.pathname}]`,
+      error,
+    );
     ctx.response.status = 500;
     ctx.response.body = {
       ok: false,
-      mensaje: "Error interno del servidor. Revisa la consola de Deno para ver el detalle.",
+      mensaje:
+        "Error interno del servidor. Revisa la consola de Deno para ver el detalle.",
     };
   }
 });

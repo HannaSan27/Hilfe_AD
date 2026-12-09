@@ -69,7 +69,7 @@ const grupos = agruparPorFecha(movimientos);
 
 <Layout title="Mi Billetera | Hilf'e">
   <script slot="head" src="https://checkout.wompi.co/widget.js" is:inline></script>
-  <main class:list={['wallet', esAdmin && 'wallet--admin']}>
+  <main class:list={['wallet', esAdmin && 'wallet--admin']} data-admin={esAdmin ? 'true' : 'false'}>
     <header class="wallet__head">
       <div>
         <a href="/" class="brand" aria-label="Ir al inicio de Hilf'e">
@@ -212,18 +212,8 @@ const grupos = agruparPorFecha(movimientos);
       <h3 id="modal-title">Recargar saldo</h3>
 
       <div id="step-form">
-<<<<<<< HEAD
-        <input
-          id="modal-monto"
-          type="number"
-          min="1000"
-          step="1000"
-          placeholder="Monto en COP"
-        />
-=======
         <input id="modal-monto" type="number" min="1000" step="1000" placeholder="Monto en COP" />
         <label id="modal-banco-label" for="modal-banco">Banco o billetera de destino</label>
->>>>>>> origin/develop
         <select id="modal-banco">
           <option value="">Elige tu banco</option>
           <option value="Bancolombia">Bancolombia</option>
@@ -233,20 +223,9 @@ const grupos = agruparPorFecha(movimientos);
           <option value="Nequi">Nequi</option>
           <option value="Daviplata">Daviplata</option>
         </select>
-<<<<<<< HEAD
-        <input
-          id="modal-cuenta"
-          type="text"
-          inputmode="numeric"
-          maxlength="4"
-          placeholder="Últimos 4 dígitos (solo retiro)"
-          hidden
-        />
-=======
         <label id="modal-destino-label" for="modal-cuenta" hidden>Cuenta, celular o llave Bre‑B de destino</label>
         <input id="modal-cuenta" type="text" maxlength="120" autocomplete="off" placeholder="Últimos 4 dígitos (opcional)" hidden />
         <small id="modal-destino-ayuda" hidden>En esta demostración no se envía dinero real; el retiro solo se descuenta de tu saldo y queda registrado.</small>
->>>>>>> origin/develop
         <p id="modal-error" class="modal__error" hidden></p>
         <div class="modal__actions">
           <button type="button" class="btn btn--ghost" id="modal-cancel">
@@ -358,11 +337,8 @@ const grupos = agruparPorFecha(movimientos);
     }).format(n);
 
   /* ========== MODAL RECARGA / RETIRO ========== */
-<<<<<<< HEAD
-=======
   const walletEl = document.querySelector(".wallet") as HTMLElement | null;
   const esAdmin = walletEl?.dataset.admin === "true";
->>>>>>> origin/develop
   const modal = document.getElementById("modal") as HTMLDialogElement;
   const modalTitle = document.getElementById("modal-title")!;
   const stepForm = document.getElementById("step-form")!;
@@ -402,11 +378,6 @@ const grupos = agruparPorFecha(movimientos);
     montoInput.value = "";
     bancoSelect.value = "";
     cuentaInput.value = "";
-<<<<<<< HEAD
-    // Recargar va por Wompi: no necesita banco ni últimos 4 dígitos
-    bancoSelect.hidden = accion === "recargar";
-    cuentaInput.hidden = accion !== "retirar";
-=======
 
     const esRecarga = accion === "recargar";
     bancoSelect.hidden = esRecarga || esAdmin;
@@ -429,7 +400,6 @@ const grupos = agruparPorFecha(movimientos);
       }
     }
 
->>>>>>> origin/develop
     modalOk.disabled = false;
     modalOk.textContent =
       esRecarga ? "Ir a pagar con Wompi" : "Continuar";
@@ -445,23 +415,10 @@ const grupos = agruparPorFecha(movimientos);
     modal.close();
   }
 
-<<<<<<< HEAD
-  document.getElementById('wallet-retry')?.addEventListener('click', () => location.reload());
-  document
-    .getElementById("btn-recargar")
-    ?.addEventListener("click", () => abrir("recargar"));
-  document
-    .getElementById("btn-retirar")
-    ?.addEventListener("click", () => abrir("retirar"));
-  document
-    .getElementById("modal-cancel")
-    ?.addEventListener("click", cerrarModal);
-=======
   document.getElementById("wallet-retry")?.addEventListener("click", () => location.reload());
   document.getElementById("btn-recargar")?.addEventListener("click", () => abrir("recargar"));
   document.getElementById("btn-retirar")?.addEventListener("click", () => abrir("retirar"));
   document.getElementById("modal-cancel")?.addEventListener("click", cerrarModal);
->>>>>>> origin/develop
 
   modalOk.addEventListener("click", async () => {
     const monto = Number(montoInput.value);
@@ -472,12 +429,8 @@ const grupos = agruparPorFecha(movimientos);
       modalError.hidden = false;
       return;
     }
-<<<<<<< HEAD
-    /* ---------- RECARGA: abre el Widget de Wompi ---------- */
-=======
 
     /* ---------- RECARGA: abre el Widget de Wompi (con respaldo Web Checkout) ---------- */
->>>>>>> origin/develop
     if (accionActual === "recargar") {
       modalOk.disabled = true;
       modalOk.textContent = "Abriendo Wompi…";
@@ -529,17 +482,6 @@ const grupos = agruparPorFecha(movimientos);
 
     /* ---------- RETIRO: admin simulado directo / cliente-trabajador con código ---------- */
     const banco = bancoSelect.value;
-<<<<<<< HEAD
-    if (!banco) {
-      modalError.textContent = "Selecciona un banco";
-      modalError.hidden = false;
-      return;
-    }
-    if (cuentaInput.value && !/^\d{4}$/.test(cuentaInput.value)) {
-      modalError.textContent = "Los últimos 4 dígitos deben ser numéricos";
-      modalError.hidden = false;
-      return;
-=======
     const cuentaVal = cuentaInput.value.trim();
 
     if (esAdmin) {
@@ -559,7 +501,6 @@ const grupos = agruparPorFecha(movimientos);
         modalError.hidden = false;
         return;
       }
->>>>>>> origin/develop
     }
 
     montoActual = monto;
@@ -569,22 +510,14 @@ const grupos = agruparPorFecha(movimientos);
     bankName.textContent = esAdmin ? "Retiro simulado" : banco;
     bankSpin.hidden = false;
     bankActions.hidden = true;
-<<<<<<< HEAD
-    bankMsg.textContent = "Conectando con tu banco…";
-=======
     bankMsg.textContent = esAdmin ? "Preparando la simulación de retiro…" : "Conectando con tu banco…";
->>>>>>> origin/develop
 
     await new Promise((r) => setTimeout(r, 1200));
 
     bankSpin.hidden = true;
-<<<<<<< HEAD
-    bankMsg.textContent = `¿Autorizas el retiro de ${cop(monto)} hacia ${banco}?`;
-=======
     bankMsg.textContent = esAdmin
       ? `¿Confirmas descontar ${cop(monto)} y simular el envío a ${cuentaVal}?`
       : `¿Autorizas el retiro de ${cop(monto)} hacia ${banco}?`;
->>>>>>> origin/develop
     bankActions.hidden = false;
   });
 
@@ -592,18 +525,9 @@ const grupos = agruparPorFecha(movimientos);
     cerrarModal();
   });
 
-<<<<<<< HEAD
-  document
-    .getElementById("bank-approve")
-    ?.addEventListener("click", async () => {
-      bankActions.hidden = true;
-      bankSpin.hidden = false;
-      bankMsg.textContent = "Enviando código de verificación…";
-=======
   document.getElementById("bank-approve")?.addEventListener("click", async () => {
     bankActions.hidden = true;
     bankSpin.hidden = false;
->>>>>>> origin/develop
 
     if (esAdmin) {
       bankMsg.textContent = "Descontando el retiro de demostración…";
@@ -759,12 +683,7 @@ const grupos = agruparPorFecha(movimientos);
       NO_PAGABLE: "El servicio aún no está listo para pagar",
       NO_AUTORIZADO: "No puedes pagar esta solicitud",
       RECARGA_NO_PERMITIDA: "Los administradores no pueden recargar",
-<<<<<<< HEAD
-      ERROR_INTERNO:
-        "No se pudo iniciar el pago. Revisa la configuración de Wompi.",
-=======
       ERROR_INTERNO: "No se pudo iniciar el pago. Revisa la configuración de Wompi.",
->>>>>>> origin/develop
     };
     return map[code] || "Ocurrió un error. Intenta de nuevo.";
   }

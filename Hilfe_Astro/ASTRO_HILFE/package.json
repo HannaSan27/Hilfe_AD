@@ -15,7 +15,8 @@
     "@astrojs/node": "^11.1.9",
     "ag-grid-enterprise": "^36.2.0",
     "bcryptjs": "^3.0.3",
-    "mysql2": "^3.24.6"
+    "mysql2": "^3.24.6",
+    "nodemailer": "^10.2.1"
   },
   "allowScripts": {
     "esbuild": true
