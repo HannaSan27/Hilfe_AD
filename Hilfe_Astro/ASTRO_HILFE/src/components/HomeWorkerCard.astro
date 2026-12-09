@@ -85,35 +85,33 @@ const animDelay = ((animIndex % 8) * 0.055).toFixed(3);
 			<div class="pro-card-identity">
 				<div class="pro-avatar-wrap">
 					<div class="pro-avatar-inner">
-						<span class="pro-avatar-initial" style={avatarUrl ? 'display:none;' : undefined}>{initialChar}</span>
+						<span class="pro-avatar-initial" data-field="initial" style={avatarUrl ? 'display:none;' : undefined}>{initialChar}</span>
 						{avatarUrl ? (
-							<img class="pro-avatar-img" src={avatarUrl} alt={`Foto de ${nombre}`} loading="lazy" decoding="async" />
+							<img class="pro-avatar-img" data-field="avatar" src={avatarUrl} alt={`Foto de ${nombre}`} loading="lazy" decoding="async" />
 						) : (
-							<img class="pro-avatar-img" alt={`Foto de ${nombre}`} hidden />
+							<img class="pro-avatar-img" data-field="avatar" alt={`Foto de ${nombre}`} hidden />
 						)}
 					</div>
 					<span
+						data-field="avail-dot"
 						class={`pro-availability-dot ${disponible ? '' : 'is-offline'}`}
 						title={disponible ? 'Disponible hoy' : 'Consultar agenda'}
 					></span>
 				</div>
 				<div class="pro-card-title-group">
-					<h3 class="pro-card-name">{nombre}</h3>
-					<p class="pro-card-profession">{titulo}</p>
+					<h3 class="pro-card-name" data-field="name">{nombre}</h3>
+					<p class="pro-card-profession" data-field="profession">{titulo}</p>
 				</div>
 			</div>
 			<div class="pro-card-badges">
-				{verificado ? (
-					<span class="pro-badge-verified" title="Identidad verificada en Hilf'e">
-						<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4">
-							<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
-							<path d="m9 12 2 2 4-4"></path>
-						</svg>
-						Verificado
-					</span>
-				) : (
-					<span class="pro-badge-unverified">En verificación</span>
-				)}
+				<span class="pro-badge-verified" data-field="verified-badge" title="Identidad verificada en Hilf'e" hidden={!verificado}>
+					<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4">
+						<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+						<path d="m9 12 2 2 4-4"></path>
+					</svg>
+					Verificado
+				</span>
+				<span class="pro-badge-unverified" data-field="unverified-badge" hidden={verificado}>En verificación</span>
 			</div>
 		</div>
 
@@ -121,27 +119,27 @@ const animDelay = ((animIndex % 8) * 0.055).toFixed(3);
 			<div class="pro-card-pills">
 				<span class="pro-pill-category">
 					<span class="pro-pill-category-dot" aria-hidden="true"></span>
-					{categoria}
+					<span data-field="cat-label">{categoria}</span>
 				</span>
-				<span class="pro-pill-tone" title="Variación cromática asignada">{variant.name}</span>
+				<span class="pro-pill-tone" data-field="tone" title="Variación cromática asignada">{variant.name}</span>
 			</div>
 
-			{descripcion && <p class="pro-card-desc">{descripcion}</p>}
+			<p class="pro-card-desc" data-field="desc" hidden={!descripcion}>{descripcion}</p>
 
 			<div class="pro-card-metrics">
 				<span class="pro-metric-rating">
 					<svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true">
 						<polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon>
 					</svg>
-					{ratingDisplay}
-					<small>{reviewsDisplay}</small>
+					<span data-field="rating-val">{ratingDisplay}</span>
+					<small data-field="reviews-val">{reviewsDisplay}</small>
 				</span>
 				<span class="pro-metric-exp">
 					<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
 						<rect x="2" y="7" width="20" height="14" rx="2"></rect>
 						<path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2"></path>
 					</svg>
-					{experiencia}
+					<span data-field="exp-val">{experiencia}</span>
 				</span>
 			</div>
 
@@ -151,9 +149,9 @@ const animDelay = ((animIndex % 8) * 0.055).toFixed(3);
 						<path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path>
 						<circle cx="12" cy="10" r="3"></circle>
 					</svg>
-					<span>{ubicacion}</span>
+					<span data-field="location">{ubicacion}</span>
 				</span>
-				<span class={`pro-meta-status ${disponible ? '' : 'is-scheduled'}`}>
+				<span data-field="status" class={`pro-meta-status ${disponible ? '' : 'is-scheduled'}`}>
 					{disponible ? 'Disponible hoy' : 'Ver agenda'}
 				</span>
 			</div>
@@ -163,9 +161,9 @@ const animDelay = ((animIndex % 8) * 0.055).toFixed(3);
 	<div class="pro-card-footer">
 		<div class="pro-price">
 			<span class="pro-price-label">Tarifa base</span>
-			<strong class="pro-price-value">{priceFormatted}</strong>
+			<strong class="pro-price-value" data-field="price">{priceFormatted}</strong>
 		</div>
-		<a href={profileHref} class="pro-card-cta">
+		<a href={profileHref} data-field="profile-link" class="pro-card-cta">
 			Ver perfil
 			<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
 				<line x1="5" y1="12" x2="19" y2="12"></line>

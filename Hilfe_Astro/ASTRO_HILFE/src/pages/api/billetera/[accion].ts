@@ -15,6 +15,7 @@ export const prerender = false;
 const STATUS: Record<string, number> = {
   NO_SESION: 401,
   NO_AUTORIZADO: 403,
+  ADMIN_NO_EXISTE: 404,
   NO_EXISTE: 404,
   YA_PAGADA: 409,
   YA_CANCELADA: 409,
@@ -61,10 +62,12 @@ export const POST: APIRoute = async ({ params, request, cookies }) => {
         }
         res = await recargar(
           uid,
+          String(body.accion ?? 'retirar'),
           Number(body.monto),
           String(body.banco ?? '')
         );
         break;
+      }
 
       case 'retirar':
         res = await retirar(
@@ -74,15 +77,37 @@ export const POST: APIRoute = async ({ params, request, cookies }) => {
           body.ultimos,
           body.codigo
         );
+        if (Number(usuarios[0]?.Id_Rol) === 1) throw new Error('RECARGA_NO_PERMITIDA');
+        res = await recargar(uid, Number(body.monto), String(body.banco ?? ''));
         break;
+      }
 
-      case 'pagar':
-        res = await pagarSolicitud(Number(body.solicitudId), uid);
+      case 'retirar': {
+        const [usuarios] = await pool.query<RowDataPacket[]>(
+          'SELECT Id_Rol FROM usuarios WHERE Id_Usuario = ? LIMIT 1',
+          [uid]
+        );
+        const esAdmin = Number(usuarios[0]?.Id_Rol) === 1;
+        res = await retirar(uid, Number(body.monto), {
+          esAdmin,
+          banco: typeof body.banco === 'string' ? body.banco : undefined,
+          ultimos: typeof body.ultimos === 'string' ? body.ultimos : undefined,
+          codigo: typeof body.codigo === 'string' ? body.codigo : undefined,
+          destino: typeof body.destino === 'string' ? body.destino : undefined,
+        });
         break;
+      }
 
-      case 'cancelar':
+      case 'pagar': {
+        const pago = await pagarSolicitud(Number(body.solicitudId), uid);
+        res = { ...pago, redirect: '/billetera' };
+        break;
+      }
+
+      case 'cancelar': {
         res = await cancelarSolicitud(Number(body.solicitudId), uid);
         break;
+      }
 
       default:
         return Response.json({ ok: false, error: 'RUTA_INVALIDA' }, { status: 404 });

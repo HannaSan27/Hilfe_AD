@@ -87,5 +87,5 @@ try {
 
 const puerto = Number(Deno.env.get("PORT")) || 8000;
 const host = Deno.env.get("HOST") || "0.0.0.0";
-console.log(`Servidor corriendo en ${host}:${puerto}`);
+console.log(`Servidor corriendo en http://${host}:${puerto}`);
 await app.listen({ hostname: host, port: puerto });

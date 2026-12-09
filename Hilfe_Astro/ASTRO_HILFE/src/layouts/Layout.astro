@@ -13,14 +13,18 @@ const {
 	<head>
 		<meta charset="utf-8" />
 		<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content" />
-		<meta name="theme-color" media="(prefers-color-scheme: light)" content="#f4f7fb" />
-		<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0b1120" />
+		<meta name="theme-color" media="(prefers-color-scheme: light)" content="#f6f8fc" />
+		<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0c1220" />
 		<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
 		<link rel="icon" href="/favicon.ico" />
 		<script is:inline>
 			(function () {
-				var tema = 'light';
-				try { tema = localStorage.getItem('theme') || 'light'; } catch (e) {}
+				var path = window.location.pathname || '/';
+				var esPanel = (path.indexOf('/admin') === 0 || path.indexOf('/cliente') === 0 || path.indexOf('/trabajador') === 0) && path.indexOf('/trabajador/perfil') !== 0;
+				var storageKey = esPanel ? 'hilfe-panel-theme' : 'theme';
+				var defaultTheme = esPanel ? 'dark' : 'light';
+				var tema = defaultTheme;
+				try { tema = localStorage.getItem(storageKey) || defaultTheme; } catch (e) {}
 				document.documentElement.setAttribute('data-theme', tema);
 			})();
 		</script>
@@ -125,28 +129,53 @@ const {
 				--bg-card: var(--app-surface);
 				--bg-card-alt: var(--app-surface-alt);
 				--bg-elevated: var(--app-surface);
-				--bg-nav: rgba(255, 255, 255, 0.84);
+				--bg-nav: rgba(255, 255, 255, 0.86);
+				--bg-tooltip: #0f172a;
 				--text: var(--app-ink);
 				--text-secondary: var(--app-muted);
-				--text-muted: var(--app-muted);
+				--text-muted: #7b899d;
+				--text-inverse: #ffffff;
 				--border: var(--app-line);
 				--border-light: color-mix(in srgb, var(--app-line) 60%, transparent);
 				--input-bg: var(--app-surface);
 				--input-border: var(--app-line);
+				--input-placeholder: #8e9bb0;
 				--primary: var(--app-blue);
 				--primary-dark: #1d4ed8;
+				--primary-light: #dbeafe;
 				--primary-soft: color-mix(in srgb, var(--app-blue) 10%, var(--app-surface));
+				--tag-bg: var(--app-surface-alt);
+				--tag-color: #475569;
+				--hover-bg: var(--app-surface-alt);
+				--success: #16a34a;
+				--success-soft: #dcfce7;
+				--warning: #d97706;
+				--warning-soft: #fef3c7;
+				--danger: #dc2626;
+				--danger-soft: #fee2e2;
+				--info: #0284c7;
+				--info-soft: #e0f2fe;
 				--shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.05);
 				--shadow: 0 6px 20px -4px rgba(15, 23, 42, 0.08), 0 2px 6px -1px rgba(15, 23, 42, 0.04);
 				--shadow-lg: 0 18px 42px -12px rgba(15, 23, 42, 0.14), 0 4px 12px -2px rgba(15, 23, 42, 0.06);
 				--shadow-xl: 0 28px 64px -16px rgba(15, 23, 42, 0.18);
 			}
 			:root[data-theme="dark"] {
-				--bg-nav: rgba(12, 18, 32, 0.86);
+				--bg-nav: rgba(12, 18, 32, 0.88);
+				--bg-tooltip: #eef2f9;
+				--text-muted: #76869e;
+				--text-inverse: #0c1220;
+				--input-placeholder: #76869e;
 				--primary-dark: #5484f5;
+				--primary-light: #1e3358;
+				--primary-soft: color-mix(in srgb, var(--app-blue) 14%, var(--app-surface));
+				--success: #34d399;
 				--success-soft: #14362a;
+				--warning: #fbbf24;
 				--warning-soft: #3d3012;
+				--danger: #f87171;
 				--danger-soft: #3e2025;
+				--info: #38bdf8;
 				--info-soft: #1b314d;
 				--tag-bg: var(--app-surface-alt);
 				--tag-color: var(--app-ink);
@@ -175,7 +204,7 @@ const {
 					aviso.setAttribute('role', 'status');
 					aviso.setAttribute('aria-live', 'polite');
 					aviso.textContent = mensajeLogin;
-					aviso.style.cssText = 'position:fixed;top:24px;left:50%;z-index:5000;max-width:min(92vw,520px);padding:13px 20px;border:1px solid var(--app-line);border-radius:14px;background:var(--app-surface);color:var(--app-ink);font:600 14px Inter,system-ui,sans-serif;text-align:center;opacity:0;transform:translate(-50%,-10px);transition:opacity .24s ease,transform .24s ease';
+					aviso.style.cssText = 'position:fixed;top:24px;left:50%;z-index:5000;max-width:min(92vw,520px);padding:13px 20px;border:1px solid var(--app-line);border-radius:14px;background:var(--app-surface);color:var(--app-ink);box-shadow:var(--shadow-lg);font:600 14px Inter,system-ui,sans-serif;text-align:center;opacity:0;transform:translate(-50%,-10px);transition:opacity .24s ease,transform .24s ease';
 					document.body.appendChild(aviso);
 					requestAnimationFrame(function () { aviso.style.opacity = '1'; aviso.style.transform = 'translate(-50%,0)'; });
 					window.setTimeout(function () {
@@ -194,7 +223,7 @@ const {
 				document.documentElement.setAttribute('data-theme', current);
 
 				function syncThemeColorMeta(theme) {
-					var color = theme === 'dark' ? '#090b0e' : '#f5f6f8';
+					var color = theme === 'dark' ? '#0c1220' : '#f6f8fc';
 					document.querySelectorAll('meta[name="theme-color"]').forEach(function (meta) {
 						meta.setAttribute('content', color);
 					});

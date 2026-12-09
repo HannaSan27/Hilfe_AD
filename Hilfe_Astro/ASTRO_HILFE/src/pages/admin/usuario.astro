@@ -2,6 +2,7 @@
 import Layout from "../../layouts/Layout.astro";
 import AdminShell from "../../components/AdminShell.astro";
 
+<<<<<<< HEAD
 interface Usuario {
   Id_Usuario: number;
   Nombre: string;
@@ -19,6 +20,9 @@ const usuarios: Usuario[] = [
   { Id_Usuario: 3, Nombre: "Andrés Peña", Correo: "andres@correo.com", Id_Rol: 2, Rol: null, Ubicacion: "Cali", Activo: false, Fecha_Registro: null },
   { Id_Usuario: 4, Nombre: "María Torres", Correo: "maria@correo.com", Id_Rol: 3, Rol: { Nombre_Rol: "Trabajador" }, Ubicacion: "Bogotá", Activo: true, Fecha_Registro: null },
 ];
+=======
+export const prerender = false;
+>>>>>>> origin/develop
 ---
 
 <Layout title="Usuarios — Panel Administrativo | Hilf'e">
@@ -43,10 +47,15 @@ const usuarios: Usuario[] = [
             <option value="">Todos los roles</option>
             <option value="Cliente">Cliente</option>
             <option value="Trabajador">Trabajador</option>
+            <option value="Administrador">Administrador</option>
           </select>
           <div class="h-search-box" style="width:min(100%, 240px);">
             <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+<<<<<<< HEAD
             <input type="search" id="buscarInput" placeholder="Buscar usuario..." class="h-input" onkeyup="buscarUsuario(this.value)" />
+=======
+            <input type="search" id="buscarInput" placeholder="Buscar usuario..." class="h-input" oninput="buscarUsuario(this.value)" />
+>>>>>>> origin/develop
           </div>
         </div>
       </div>
@@ -60,45 +69,15 @@ const usuarios: Usuario[] = [
               <th>Correo</th>
               <th>Rol</th>
               <th>Ciudad</th>
+              <th>Registro</th>
               <th>Estado</th>
               <th style="text-align:right">Acciones</th>
             </tr>
           </thead>
           <tbody id="usrBody">
-            {usuarios.map((u) => {
-              const rolNombre = u.Rol?.Nombre_Rol ?? "Cliente";
-              return (
-                <tr id={`fila-${u.Id_Usuario}`} data-id={u.Id_Usuario} data-rol={rolNombre} data-estado={u.Activo ? "Activo" : "Inactivo"}>
-                  <td><input type="checkbox" class="h-check js-usr-check" aria-label={`Seleccionar a ${u.Nombre}`} /></td>
-                  <td class="js-nombre">
-                    <div style="display:flex;align-items:center;gap:10px;">
-                      <span class="h-avatar h-avatar-sm">{u.Nombre.charAt(0).toUpperCase()}</span>
-                      <strong style="color:var(--h-text);">{u.Nombre}</strong>
-                    </div>
-                  </td>
-                  <td class="js-correo">{u.Correo}</td>
-                  <td><span class={`h-badge ${u.Id_Rol === 3 ? "h-badge-primary" : "h-badge-info"}`}>{rolNombre}</span></td>
-                  <td class="js-ubic">{u.Ubicacion}</td>
-                  <td class="js-estado"><span class={`h-badge ${u.Activo ? "h-badge-success" : "h-badge-danger"}`}>{u.Activo ? "Activo" : "Inactivo"}</span></td>
-                  <td style="text-align:right;">
-                    <div class="h-row-actions">
-                      <button type="button" class="h-btn h-btn-secondary h-btn-sm js-editar" onclick={`abrirEditarUsuario(${u.Id_Usuario},${JSON.stringify(u.Nombre)},${JSON.stringify(u.Correo)},${JSON.stringify(u.Ubicacion)})`}>
-                        Editar
-                      </button>
-                      <button type="button" class={`h-btn h-btn-sm js-toggle ${u.Activo ? "h-btn-secondary" : "h-btn-success"}`} onclick={`toggleUsuario(${u.Id_Usuario}, this, ${!u.Activo})`}>
-                        {u.Activo ? "Deshabilitar" : "Habilitar"}
-                      </button>
-                      <button type="button" class="h-btn h-btn-outline-danger h-btn-sm" onclick={`eliminarUsuarioPermanente(${u.Id_Usuario}, this)`}>
-                        Eliminar
-                      </button>
-                    </div>
-                  </td>
-                </tr>
-              );
-            })}
-            <tr id="usrVacio" hidden={usuarios.length > 0}>
-              <td colspan="7" style="text-align:center;padding:36px 16px;color:var(--h-text-3);">
-                No hay usuarios que coincidan con la búsqueda.
+            <tr id="usrVacio">
+              <td colspan="8" style="text-align:center;padding:36px 16px;color:var(--h-text-3);">
+                Cargando usuarios…
               </td>
             </tr>
           </tbody>
@@ -108,7 +87,7 @@ const usuarios: Usuario[] = [
       <div class="h-pagination">
         <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
           <span id="usrPageLabel" class="h-tabular">Página 1 de 1</span>
-          <span class="h-subtitle" style="font-size:12px;">(<strong id="usrTotal" class="h-tabular">{usuarios.length}</strong> usuarios)</span>
+          <span class="h-subtitle" style="font-size:12px;">(<strong id="usrTotal" class="h-tabular">0</strong> usuarios)</span>
           <span class="h-badge h-badge-primary" id="usrBulkCount" hidden>0 seleccionados</span>
         </div>
         <div class="h-pagination-controls">
@@ -144,7 +123,7 @@ const usuarios: Usuario[] = [
           </div>
           <div class="h-modal-foot">
             <button type="button" class="h-btn h-btn-secondary" onclick="cerrarModalUsuario()">Cancelar</button>
-            <button type="button" class="h-btn h-btn-primary" onclick="guardarUsuario()">Guardar cambios</button>
+            <button type="button" class="h-btn h-btn-primary" id="btnGuardarUsr" onclick="guardarUsuario()">Guardar cambios</button>
           </div>
         </div>
       </div>
@@ -168,10 +147,15 @@ const usuarios: Usuario[] = [
 
     let estadoUsr = "";
     let paginaActual = 1;
+    let totalRegistros = 0;
     const POR_PAGINA = 10;
 
     function normalizar(s) {
       return String(s || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+    }
+
+    function rolTexto(usuario) {
+      return usuario.Nombre_Rol || ({ 1: "Administrador", 2: "Trabajador", 3: "Cliente" }[Number(usuario.Id_Rol)] || "Cliente");
     }
 
     function actualizarSeleccionUI() {
@@ -204,11 +188,123 @@ const usuarios: Usuario[] = [
       filasMatch.slice(inicio, inicio + POR_PAGINA).forEach((tr) => { tr.hidden = false; });
 
       vacio.hidden = filasMatch.length > 0;
+      if (!filasMatch.length) {
+        vacio.querySelector("td").textContent = totalRegistros
+          ? "No hay usuarios que coincidan con la búsqueda o filtros actuales."
+          : "No hay usuarios registrados aún.";
+      }
       total.textContent = String(filasMatch.length);
       if (pageLabel) pageLabel.textContent = `Página ${paginaActual} de ${totalPaginas}`;
       if (prevBtn) prevBtn.disabled = paginaActual <= 1;
       if (nextBtn) nextBtn.disabled = paginaActual >= totalPaginas;
       actualizarSeleccionUI();
+    }
+
+    function crearFila(usuario) {
+      const id = Number(usuario.Id_Usuario);
+      const activo = String(usuario.Estado || "").toLowerCase() === "activo";
+      const rolNombre = rolTexto(usuario);
+      const nombreStr = usuario.Nombre || "Usuario";
+      const correoStr = usuario.Correo || "";
+      const ubicStr = usuario.Ubicacion || "";
+
+      const tr = document.createElement("tr");
+      tr.id = `fila-${id}`;
+      tr.dataset.id = String(id);
+      tr.dataset.rol = rolNombre;
+      tr.dataset.estado = activo ? "Activo" : "Inactivo";
+
+      const tdCheck = document.createElement("td");
+      const cb = document.createElement("input");
+      cb.type = "checkbox";
+      cb.className = "h-check js-usr-check";
+      cb.setAttribute("aria-label", `Seleccionar a ${nombreStr}`);
+      tdCheck.appendChild(cb);
+
+      const tdNombre = document.createElement("td");
+      tdNombre.className = "js-nombre";
+      const wrap = document.createElement("div");
+      wrap.style.cssText = "display:flex;align-items:center;gap:10px;";
+      const av = document.createElement("span");
+      av.className = "h-avatar h-avatar-sm";
+      av.textContent = nombreStr.charAt(0).toUpperCase();
+      const strong = document.createElement("strong");
+      strong.style.color = "var(--h-text)";
+      strong.textContent = nombreStr;
+      wrap.append(av, strong);
+      tdNombre.appendChild(wrap);
+
+      const tdCorreo = document.createElement("td");
+      tdCorreo.className = "js-correo";
+      tdCorreo.textContent = correoStr;
+
+      const tdRol = document.createElement("td");
+      const rolBadge = document.createElement("span");
+      rolBadge.className = `h-badge ${Number(usuario.Id_Rol) === 2 ? "h-badge-primary" : Number(usuario.Id_Rol) === 1 ? "h-badge-warning" : "h-badge-info"}`;
+      rolBadge.textContent = rolNombre;
+      tdRol.appendChild(rolBadge);
+
+      const tdUbic = document.createElement("td");
+      tdUbic.className = "js-ubic";
+      tdUbic.textContent = ubicStr || "—";
+
+      const tdFecha = document.createElement("td");
+      tdFecha.className = "h-tabular";
+      const fechaReg = usuario.Fecha_Registro ? new Date(String(usuario.Fecha_Registro).replace(" ", "T")) : null;
+      tdFecha.textContent = fechaReg && !Number.isNaN(fechaReg.getTime())
+        ? fechaReg.toLocaleDateString("es-CO", { day: "2-digit", month: "short", year: "numeric" })
+        : "—";
+
+      const tdEstado = document.createElement("td");
+      tdEstado.className = "js-estado";
+      const estBadge = document.createElement("span");
+      estBadge.className = `h-badge ${activo ? "h-badge-success" : "h-badge-danger"}`;
+      estBadge.textContent = activo ? "Activo" : "Inactivo";
+      tdEstado.appendChild(estBadge);
+
+      const tdAcc = document.createElement("td");
+      tdAcc.style.textAlign = "right";
+      const rowActions = document.createElement("div");
+      rowActions.className = "h-row-actions";
+
+      const btnEdit = document.createElement("button");
+      btnEdit.type = "button";
+      btnEdit.className = "h-btn h-btn-secondary h-btn-sm js-editar";
+      btnEdit.textContent = "Editar";
+      btnEdit.addEventListener("click", () => {
+        window.abrirEditarUsuario(id, strong.textContent, tdCorreo.textContent, tdUbic.textContent === "—" ? "" : tdUbic.textContent);
+      });
+
+      const btnToggle = document.createElement("button");
+      btnToggle.type = "button";
+      btnToggle.className = `h-btn h-btn-sm js-toggle ${activo ? "h-btn-secondary" : "h-btn-success"}`;
+      btnToggle.dataset.activo = String(activo);
+      btnToggle.textContent = activo ? "Deshabilitar" : "Habilitar";
+      btnToggle.addEventListener("click", () => {
+        window.toggleUsuario(id, btnToggle, btnToggle.dataset.activo !== "true");
+      });
+
+      rowActions.append(btnEdit, btnToggle);
+      tdAcc.appendChild(rowActions);
+      tr.append(tdCheck, tdNombre, tdCorreo, tdRol, tdUbic, tdFecha, tdEstado, tdAcc);
+      return tr;
+    }
+
+    async function cargarUsuarios() {
+      try {
+        const respuesta = await fetch("/api/admin/usuarios", { credentials: "same-origin", cache: "no-store" });
+        const datos = await respuesta.json().catch(() => ({}));
+        if (!respuesta.ok || !datos.ok || !Array.isArray(datos.usuarios)) {
+          throw new Error(datos.mensaje || "No se pudo cargar la lista de usuarios.");
+        }
+        totalRegistros = datos.usuarios.length;
+        body.querySelectorAll('tr[id^="fila-"]').forEach((fila) => fila.remove());
+        datos.usuarios.forEach((usuario) => body.insertBefore(crearFila(usuario), vacio));
+        filtrar(input.value);
+      } catch (error) {
+        vacio.hidden = false;
+        vacio.querySelector("td").textContent = error instanceof Error ? error.message : "No se pudo cargar la lista de usuarios.";
+      }
     }
 
     window.buscarUsuario = (v) => { paginaActual = 1; filtrar(v); };
@@ -236,10 +332,9 @@ const usuarios: Usuario[] = [
     body.addEventListener("change", (e) => {
       if (e.target instanceof Element && e.target.classList.contains("js-usr-check")) actualizarSeleccionUI();
     });
-    filtrar();
 
     const inicial = new URLSearchParams(location.search).get("buscar");
-    if (inicial) { input.value = inicial; filtrar(inicial); }
+    if (inicial) input.value = inicial;
 
     window.abrirEditarUsuario = function (id, nombre, correo, ubicacion) {
       document.getElementById("editId").value = id;
@@ -256,51 +351,73 @@ const usuarios: Usuario[] = [
       window.setTimeout(() => { modal.hidden = true; }, 220);
     };
 
-    window.guardarUsuario = function () {
+    window.guardarUsuario = async function () {
       const id = document.getElementById("editId").value;
       const nombre = document.getElementById("editNombre").value.trim();
       const correo = document.getElementById("editCorreo").value.trim();
       const ubicacion = document.getElementById("editUbicacion").value.trim();
       if (!nombre) { window.hilfeToast?.("El nombre no puede estar vacío.", "warning"); document.getElementById("editNombre").focus(); return; }
 
-      const fila = document.getElementById("fila-" + id);
-      fila.querySelector(".js-nombre strong").textContent = nombre;
-      fila.querySelector(".js-nombre .h-avatar").textContent = nombre.charAt(0).toUpperCase();
-      fila.querySelector(".js-correo").textContent = correo;
-      fila.querySelector(".js-ubic").textContent = ubicacion;
-      fila.querySelector(".js-editar").setAttribute(
-        "onclick",
-        `abrirEditarUsuario(${id},${JSON.stringify(nombre)},${JSON.stringify(correo)},${JSON.stringify(ubicacion)})`
-      );
-      window.cerrarModalUsuario();
-      window.hilfeToast?.("Datos de usuario actualizados.", "success");
+      const btn = document.getElementById("btnGuardarUsr");
+      if (btn) btn.disabled = true;
+      try {
+        const respuesta = await fetch("/api/admin/usuarios", {
+          method: "PUT",
+          credentials: "same-origin",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ id: Number(id), nombre, correo, ubicacion }),
+        });
+        const resultado = await respuesta.json().catch(() => ({}));
+        if (!respuesta.ok || !resultado.ok) throw new Error(resultado.mensaje || "No se pudo guardar el usuario.");
+
+        const fila = document.getElementById("fila-" + id);
+        if (fila) {
+          fila.querySelector(".js-nombre strong").textContent = nombre;
+          fila.querySelector(".js-nombre .h-avatar").textContent = nombre.charAt(0).toUpperCase();
+          fila.querySelector(".js-correo").textContent = correo;
+          fila.querySelector(".js-ubic").textContent = ubicacion || "—";
+        }
+        window.cerrarModalUsuario();
+        window.hilfeToast?.("Datos de usuario actualizados.", "success");
+      } catch (error) {
+        window.hilfeToast?.(error instanceof Error ? error.message : "No se pudo guardar el usuario.", "error");
+      } finally {
+        if (btn) btn.disabled = false;
+      }
     };
 
-    window.toggleUsuario = function (id, btn, activo) {
-      const fila = document.getElementById("fila-" + id);
-      const badge = fila.querySelector(".js-estado .h-badge");
-      badge.className = "h-badge " + (activo ? "h-badge-success" : "h-badge-danger");
-      badge.textContent = activo ? "Activo" : "Inactivo";
-      fila.dataset.estado = activo ? "Activo" : "Inactivo";
+    window.toggleUsuario = async function (id, btn, activo) {
+      btn.disabled = true;
+      try {
+        const respuesta = await fetch("/api/admin/usuarios", {
+          method: "PATCH",
+          credentials: "same-origin",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ id: Number(id), activo }),
+        });
+        const resultado = await respuesta.json().catch(() => ({}));
+        if (!respuesta.ok || !resultado.ok) throw new Error(resultado.mensaje || "No se pudo cambiar el estado.");
 
-      btn.className = "h-btn h-btn-sm js-toggle " + (activo ? "h-btn-secondary" : "h-btn-success");
-      btn.textContent = activo ? "Deshabilitar" : "Habilitar";
-      btn.setAttribute("onclick", `toggleUsuario(${id}, this, ${!activo})`);
-      window.hilfeToast?.(activo ? "Usuario habilitado." : "Usuario deshabilitado.", "info");
-      filtrar();
-    };
+        const fila = document.getElementById("fila-" + id);
+        const badge = fila.querySelector(".js-estado .h-badge");
+        badge.className = "h-badge " + (activo ? "h-badge-success" : "h-badge-danger");
+        badge.textContent = activo ? "Activo" : "Inactivo";
+        fila.dataset.estado = activo ? "Activo" : "Inactivo";
 
-    window.eliminarUsuarioPermanente = async function (id, btn) {
-      const ok = window.hilfeConfirm
-        ? await window.hilfeConfirm({ title: "Eliminar usuario", message: "¿Eliminar este usuario permanentemente? Esta acción no se puede deshacer.", confirmText: "Eliminar", variant: "danger" })
-        : window.confirm("¿Eliminar este usuario permanentemente?");
-      if (!ok) return;
-      btn.closest("tr").remove();
-      filtrar();
-      window.hilfeToast?.("Usuario eliminado de la vista.", "success");
+        btn.className = "h-btn h-btn-sm js-toggle " + (activo ? "h-btn-secondary" : "h-btn-success");
+        btn.textContent = activo ? "Deshabilitar" : "Habilitar";
+        btn.dataset.activo = String(activo);
+        window.hilfeToast?.(activo ? "Usuario habilitado." : "Usuario deshabilitado.", "info");
+        filtrar();
+      } catch (error) {
+        window.hilfeToast?.(error instanceof Error ? error.message : "No se pudo cambiar el estado.", "error");
+      } finally {
+        btn.disabled = false;
+      }
     };
 
     modal?.addEventListener("click", (e) => { if (e.target === modal) window.cerrarModalUsuario(); });
     document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !modal.hidden) window.cerrarModalUsuario(); });
+    cargarUsuarios();
   })();
 </script>

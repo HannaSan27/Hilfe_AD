@@ -212,6 +212,7 @@ const grupos = agruparPorFecha(movimientos);
       <h3 id="modal-title">Recargar saldo</h3>
 
       <div id="step-form">
+<<<<<<< HEAD
         <input
           id="modal-monto"
           type="number"
@@ -219,6 +220,10 @@ const grupos = agruparPorFecha(movimientos);
           step="1000"
           placeholder="Monto en COP"
         />
+=======
+        <input id="modal-monto" type="number" min="1000" step="1000" placeholder="Monto en COP" />
+        <label id="modal-banco-label" for="modal-banco">Banco o billetera de destino</label>
+>>>>>>> origin/develop
         <select id="modal-banco">
           <option value="">Elige tu banco</option>
           <option value="Bancolombia">Bancolombia</option>
@@ -228,6 +233,7 @@ const grupos = agruparPorFecha(movimientos);
           <option value="Nequi">Nequi</option>
           <option value="Daviplata">Daviplata</option>
         </select>
+<<<<<<< HEAD
         <input
           id="modal-cuenta"
           type="text"
@@ -236,6 +242,11 @@ const grupos = agruparPorFecha(movimientos);
           placeholder="Últimos 4 dígitos (solo retiro)"
           hidden
         />
+=======
+        <label id="modal-destino-label" for="modal-cuenta" hidden>Cuenta, celular o llave Bre‑B de destino</label>
+        <input id="modal-cuenta" type="text" maxlength="120" autocomplete="off" placeholder="Últimos 4 dígitos (opcional)" hidden />
+        <small id="modal-destino-ayuda" hidden>En esta demostración no se envía dinero real; el retiro solo se descuenta de tu saldo y queda registrado.</small>
+>>>>>>> origin/develop
         <p id="modal-error" class="modal__error" hidden></p>
         <div class="modal__actions">
           <button type="button" class="btn btn--ghost" id="modal-cancel">
@@ -347,18 +358,22 @@ const grupos = agruparPorFecha(movimientos);
     }).format(n);
 
   /* ========== MODAL RECARGA / RETIRO ========== */
+<<<<<<< HEAD
+=======
+  const walletEl = document.querySelector(".wallet") as HTMLElement | null;
+  const esAdmin = walletEl?.dataset.admin === "true";
+>>>>>>> origin/develop
   const modal = document.getElementById("modal") as HTMLDialogElement;
   const modalTitle = document.getElementById("modal-title")!;
   const stepForm = document.getElementById("step-form")!;
   const stepBank = document.getElementById("step-bank")!;
   const stepCode = document.getElementById("step-code")!;
   const montoInput = document.getElementById("modal-monto") as HTMLInputElement;
-  const bancoSelect = document.getElementById(
-    "modal-banco",
-  ) as HTMLSelectElement;
-  const cuentaInput = document.getElementById(
-    "modal-cuenta",
-  ) as HTMLInputElement;
+  const bancoSelect = document.getElementById("modal-banco") as HTMLSelectElement;
+  const cuentaInput = document.getElementById("modal-cuenta") as HTMLInputElement;
+  const bancoLabel = document.getElementById("modal-banco-label")!;
+  const destinoLabel = document.getElementById("modal-destino-label")!;
+  const destinoAyuda = document.getElementById("modal-destino-ayuda")!;
   const modalError = document.getElementById("modal-error")!;
   const modalOk = document.getElementById("modal-ok") as HTMLButtonElement;
   const bankName = document.getElementById("bank-name")!;
@@ -387,12 +402,37 @@ const grupos = agruparPorFecha(movimientos);
     montoInput.value = "";
     bancoSelect.value = "";
     cuentaInput.value = "";
+<<<<<<< HEAD
     // Recargar va por Wompi: no necesita banco ni últimos 4 dígitos
     bancoSelect.hidden = accion === "recargar";
     cuentaInput.hidden = accion !== "retirar";
+=======
+
+    const esRecarga = accion === "recargar";
+    bancoSelect.hidden = esRecarga || esAdmin;
+    bancoLabel.hidden = esRecarga || esAdmin;
+    cuentaInput.hidden = esRecarga;
+    destinoLabel.hidden = esRecarga;
+    destinoAyuda.hidden = esRecarga;
+
+    if (!esRecarga) {
+      if (esAdmin) {
+        destinoLabel.textContent = "Cuenta, celular o llave Bre-B de destino";
+        cuentaInput.placeholder = "Ej. 3001234567 o nombre@banco";
+        cuentaInput.maxLength = 120;
+        cuentaInput.inputMode = "text";
+      } else {
+        destinoLabel.textContent = "Últimos 4 dígitos de tu cuenta (opcional)";
+        cuentaInput.placeholder = "Ej. 1234 (opcional)";
+        cuentaInput.maxLength = 4;
+        cuentaInput.inputMode = "numeric";
+      }
+    }
+
+>>>>>>> origin/develop
     modalOk.disabled = false;
     modalOk.textContent =
-      accion === "recargar" ? "Ir a pagar con Wompi" : "Continuar";
+      esRecarga ? "Ir a pagar con Wompi" : "Continuar";
     modalError.hidden = true;
     codeError.hidden = true;
     codeInput.value = "";
@@ -405,6 +445,7 @@ const grupos = agruparPorFecha(movimientos);
     modal.close();
   }
 
+<<<<<<< HEAD
   document.getElementById('wallet-retry')?.addEventListener('click', () => location.reload());
   document
     .getElementById("btn-recargar")
@@ -415,6 +456,12 @@ const grupos = agruparPorFecha(movimientos);
   document
     .getElementById("modal-cancel")
     ?.addEventListener("click", cerrarModal);
+=======
+  document.getElementById("wallet-retry")?.addEventListener("click", () => location.reload());
+  document.getElementById("btn-recargar")?.addEventListener("click", () => abrir("recargar"));
+  document.getElementById("btn-retirar")?.addEventListener("click", () => abrir("retirar"));
+  document.getElementById("modal-cancel")?.addEventListener("click", cerrarModal);
+>>>>>>> origin/develop
 
   modalOk.addEventListener("click", async () => {
     const monto = Number(montoInput.value);
@@ -425,7 +472,12 @@ const grupos = agruparPorFecha(movimientos);
       modalError.hidden = false;
       return;
     }
+<<<<<<< HEAD
     /* ---------- RECARGA: abre el Widget de Wompi ---------- */
+=======
+
+    /* ---------- RECARGA: abre el Widget de Wompi (con respaldo Web Checkout) ---------- */
+>>>>>>> origin/develop
     if (accionActual === "recargar") {
       modalOk.disabled = true;
       modalOk.textContent = "Abriendo Wompi…";
@@ -437,26 +489,35 @@ const grupos = agruparPorFecha(movimientos);
           body: JSON.stringify({ monto, tipo: "RECARGA" }),
         });
         const data = await res.json();
-        if (!data.ok || !data.widget)
+        if (!data.ok || (!data.widget && !data.checkoutUrl)) {
           throw new Error(data.error || "ERROR_INTERNO");
-
-        const WidgetCheckout = (window as any).WidgetCheckout;
-        if (typeof WidgetCheckout !== "function") {
-          throw new Error(
-            "No se pudo cargar el widget de Wompi. Desactiva bloqueadores de anuncios o prueba en modo incógnito.",
-          );
         }
 
-        cerrarModal();
-        const checkout = new WidgetCheckout(data.widget);
-        checkout.open((result: any) => {
-          const tx = result?.transaction;
-          if (tx?.id) {
-            window.location.href = `/billetera/pago-exitoso?id=${encodeURIComponent(tx.id)}`;
-          } else {
-            window.location.reload();
-          }
-        });
+        const WidgetCheckout = (window as any).WidgetCheckout;
+        if (typeof WidgetCheckout === "function" && data.widget) {
+          cerrarModal();
+          const checkout = new WidgetCheckout(data.widget);
+          checkout.open((result: any) => {
+            const tx = result?.transaction;
+            if (tx?.id) {
+              const refParam = data.referencia ? `&ref=${encodeURIComponent(data.referencia)}` : "";
+              window.location.href = `/billetera/pago-exitoso?id=${encodeURIComponent(tx.id)}${refParam}`;
+            } else {
+              window.location.reload();
+            }
+          });
+          return;
+        }
+
+        if (data.checkoutUrl) {
+          cerrarModal();
+          window.location.href = data.checkoutUrl;
+          return;
+        }
+
+        throw new Error(
+          "No se pudo cargar la pasarela de Wompi. Desactiva bloqueadores de anuncios o intenta más tarde.",
+        );
       } catch (e: any) {
         modalError.textContent = mensajeError(e.message) || e.message;
         modalError.hidden = false;
@@ -466,8 +527,9 @@ const grupos = agruparPorFecha(movimientos);
       return;
     }
 
-    /* ---------- RETIRO: simulado, con código por correo ---------- */
+    /* ---------- RETIRO: admin simulado directo / cliente-trabajador con código ---------- */
     const banco = bancoSelect.value;
+<<<<<<< HEAD
     if (!banco) {
       modalError.textContent = "Selecciona un banco";
       modalError.hidden = false;
@@ -477,21 +539,52 @@ const grupos = agruparPorFecha(movimientos);
       modalError.textContent = "Los últimos 4 dígitos deben ser numéricos";
       modalError.hidden = false;
       return;
+=======
+    const cuentaVal = cuentaInput.value.trim();
+
+    if (esAdmin) {
+      if (cuentaVal.length < 4 || cuentaVal.length > 120 || !/^[\p{L}\p{N}._@+\- ]+$/u.test(cuentaVal)) {
+        modalError.textContent = "Escribe un número, correo o llave Bre-B válida (mínimo 4 caracteres).";
+        modalError.hidden = false;
+        return;
+      }
+    } else {
+      if (!banco) {
+        modalError.textContent = "Selecciona un banco";
+        modalError.hidden = false;
+        return;
+      }
+      if (cuentaVal && !/^\d{4}$/.test(cuentaVal)) {
+        modalError.textContent = "Los últimos 4 dígitos deben ser 4 números";
+        modalError.hidden = false;
+        return;
+      }
+>>>>>>> origin/develop
     }
 
     montoActual = monto;
     bancoActual = banco;
 
     mostrarPaso("bank");
-    bankName.textContent = banco;
+    bankName.textContent = esAdmin ? "Retiro simulado" : banco;
     bankSpin.hidden = false;
     bankActions.hidden = true;
+<<<<<<< HEAD
     bankMsg.textContent = "Conectando con tu banco…";
+=======
+    bankMsg.textContent = esAdmin ? "Preparando la simulación de retiro…" : "Conectando con tu banco…";
+>>>>>>> origin/develop
 
-    await new Promise((r) => setTimeout(r, 1800));
+    await new Promise((r) => setTimeout(r, 1200));
 
     bankSpin.hidden = true;
+<<<<<<< HEAD
     bankMsg.textContent = `¿Autorizas el retiro de ${cop(monto)} hacia ${banco}?`;
+=======
+    bankMsg.textContent = esAdmin
+      ? `¿Confirmas descontar ${cop(monto)} y simular el envío a ${cuentaVal}?`
+      : `¿Autorizas el retiro de ${cop(monto)} hacia ${banco}?`;
+>>>>>>> origin/develop
     bankActions.hidden = false;
   });
 
@@ -499,45 +592,77 @@ const grupos = agruparPorFecha(movimientos);
     cerrarModal();
   });
 
+<<<<<<< HEAD
   document
     .getElementById("bank-approve")
     ?.addEventListener("click", async () => {
       bankActions.hidden = true;
       bankSpin.hidden = false;
       bankMsg.textContent = "Enviando código de verificación…";
+=======
+  document.getElementById("bank-approve")?.addEventListener("click", async () => {
+    bankActions.hidden = true;
+    bankSpin.hidden = false;
+>>>>>>> origin/develop
 
+    if (esAdmin) {
+      bankMsg.textContent = "Descontando el retiro de demostración…";
       try {
-        const res = await fetch("/api/billetera/codigo", {
+        const res = await fetch("/api/billetera/retirar", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           credentials: "same-origin",
-          body: JSON.stringify({
-            accion: "retirar",
-            monto: montoActual,
-            banco: bancoActual,
-          }),
+          body: JSON.stringify({ monto: montoActual, destino: cuentaInput.value.trim() }),
         });
-        const data = await res.json();
-
-        if (!data.ok) {
-          bankMsg.textContent = mensajeError(data.error);
-          bankSpin.hidden = true;
-          bankActions.hidden = false;
-          return;
-        }
-
-        correoEnmascarado = data.correo || "tu correo";
-        codeMsg.textContent = `Ingresa el código de 6 dígitos que enviamos a ${correoEnmascarado}`;
-        codeInput.value = "";
-        codeError.hidden = true;
-        mostrarPaso("code");
-        codeInput.focus();
-      } catch {
-        bankMsg.textContent = "Error de conexión. Intenta de nuevo.";
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok || !data.ok) throw new Error(mensajeError(data.error));
+        bankSpin.hidden = true;
+        bankMsg.textContent = `Retiro simulado de ${cop(montoActual)} registrado. El saldo se descontó; no se envió dinero real.`;
+        window.setTimeout(() => {
+          cerrarModal();
+          location.reload();
+        }, 1200);
+      } catch (error) {
+        bankMsg.textContent = error instanceof Error ? error.message : "No se pudo completar el retiro.";
         bankSpin.hidden = true;
         bankActions.hidden = false;
       }
-    });
+      return;
+    }
+
+    bankMsg.textContent = "Enviando código de verificación…";
+    try {
+      const res = await fetch("/api/billetera/codigo", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        credentials: "same-origin",
+        body: JSON.stringify({
+          accion: "retirar",
+          monto: montoActual,
+          banco: bancoActual,
+        }),
+      });
+      const data = await res.json();
+
+      if (!data.ok) {
+        bankMsg.textContent = mensajeError(data.error);
+        bankSpin.hidden = true;
+        bankActions.hidden = false;
+        return;
+      }
+
+      correoEnmascarado = data.correo || "tu correo";
+      codeMsg.textContent = `Ingresa el código de 6 dígitos que enviamos a ${correoEnmascarado}`;
+      codeInput.value = "";
+      codeError.hidden = true;
+      mostrarPaso("code");
+      codeInput.focus();
+    } catch {
+      bankMsg.textContent = "Error de conexión. Intenta de nuevo.";
+      bankSpin.hidden = true;
+      bankActions.hidden = false;
+    }
+  });
 
   document.getElementById("code-ok")?.addEventListener("click", async () => {
     const codigo = codeInput.value.trim();
@@ -554,8 +679,8 @@ const grupos = agruparPorFecha(movimientos);
     btn.textContent = "Procesando…";
 
     try {
-      const body: any = { monto: montoActual, banco: bancoActual, codigo };
-      if (cuentaInput.value) body.ultimos = cuentaInput.value;
+      const body: Record<string, unknown> = { monto: montoActual, banco: bancoActual, codigo };
+      if (cuentaInput.value.trim()) body.ultimos = cuentaInput.value.trim();
 
       const res = await fetch("/api/billetera/retirar", {
         method: "POST",
@@ -583,47 +708,46 @@ const grupos = agruparPorFecha(movimientos);
     }
   });
 
-  document
-    .getElementById("code-resend")
-    ?.addEventListener("click", async () => {
-      const btn = document.getElementById("code-resend") as HTMLButtonElement;
-      btn.disabled = true;
-      btn.textContent = "Enviando…";
+  document.getElementById("code-resend")?.addEventListener("click", async () => {
+    const btn = document.getElementById("code-resend") as HTMLButtonElement;
+    btn.disabled = true;
+    btn.textContent = "Enviando…";
 
-      try {
-        const res = await fetch("/api/billetera/codigo", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          credentials: "same-origin",
-          body: JSON.stringify({
-            accion: "retirar",
-            monto: montoActual,
-            banco: bancoActual,
-          }),
-        });
-        const data = await res.json();
+    try {
+      const res = await fetch("/api/billetera/codigo", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        credentials: "same-origin",
+        body: JSON.stringify({
+          accion: "retirar",
+          monto: montoActual,
+          banco: bancoActual,
+        }),
+      });
+      const data = await res.json();
 
-        if (data.ok) {
-          codeMsg.textContent = `Nuevo código enviado a ${data.correo || correoEnmascarado}`;
-          codeError.hidden = true;
-        } else {
-          codeError.textContent = mensajeError(data.error);
-          codeError.hidden = false;
-        }
-      } catch {
-        codeError.textContent = "No se pudo reenviar. Intenta más tarde.";
+      if (data.ok) {
+        codeMsg.textContent = `Nuevo código enviado a ${data.correo || correoEnmascarado}`;
+        codeError.hidden = true;
+      } else {
+        codeError.textContent = mensajeError(data.error);
         codeError.hidden = false;
-      } finally {
-        btn.disabled = false;
-        btn.textContent = "Reenviar";
       }
-    });
+    } catch {
+      codeError.textContent = "No se pudo reenviar. Intenta más tarde.";
+      codeError.hidden = false;
+    } finally {
+      btn.disabled = false;
+      btn.textContent = "Reenviar";
+    }
+  });
 
   function mensajeError(code: string): string {
     const map: Record<string, string> = {
       MONTO_INVALIDO: "Monto no válido",
       BANCO_INVALIDO: "Banco no válido",
       SALDO_INSUFICIENTE: "Saldo insuficiente",
+      DESTINO_INVALIDO: "Escribe un número, correo o llave Bre-B válida.",
       CODIGO_INVALIDO: "Código incorrecto",
       CODIGO_EXPIRADO: "El código ha expirado",
       DEMASIADOS_INTENTOS: "Demasiados intentos. Solicita uno nuevo",
@@ -635,8 +759,12 @@ const grupos = agruparPorFecha(movimientos);
       NO_PAGABLE: "El servicio aún no está listo para pagar",
       NO_AUTORIZADO: "No puedes pagar esta solicitud",
       RECARGA_NO_PERMITIDA: "Los administradores no pueden recargar",
+<<<<<<< HEAD
       ERROR_INTERNO:
         "No se pudo iniciar el pago. Revisa la configuración de Wompi.",
+=======
+      ERROR_INTERNO: "No se pudo iniciar el pago. Revisa la configuración de Wompi.",
+>>>>>>> origin/develop
     };
     return map[code] || "Ocurrió un error. Intenta de nuevo.";
   }
@@ -870,25 +998,37 @@ const grupos = agruparPorFecha(movimientos);
 
 <style>
   .wallet {
-    --primary: var(--color-primary, #1d4ed8);
-    --primary-soft: var(--color-primary-soft, #e8f0fe);
-    --bg-card: var(--color-surface, #ffffff);
-    --text: var(--color-text, #0f172a);
-    --muted: var(--color-muted, #64748b);
-    --border: var(--color-border, #e2e8f0);
+    --primary: var(--app-blue, #2563eb);
+    --primary-soft: var(--primary-soft, #e8f0fe);
+    --bg-card: var(--app-surface, #ffffff);
+    --bg-card-alt: var(--app-surface-2, #eef2f8);
+    --text: var(--app-ink, #0f172a);
+    --muted: var(--app-muted, #55647a);
+    --border: var(--app-line, #e2e8f0);
 
     font-family:
-      "Inter",
-      system-ui,
-      -apple-system,
-      "Segoe UI",
-      sans-serif;
+      var(--font-sans, "Plus Jakarta Sans", "Inter", system-ui, -apple-system, "Segoe UI", sans-serif);
     color: var(--text);
     max-width: 920px;
     margin: 0 auto;
     padding: 3rem 1.25rem 5rem;
     display: grid;
     gap: 1.75rem;
+  }
+
+  :global(html[data-theme="dark"]) .wallet {
+    --primary: var(--app-blue, #6b9bff);
+    --primary-soft: rgba(107, 155, 255, 0.16);
+    --bg-card: var(--app-surface, #131c2e);
+    --bg-card-alt: var(--app-surface-2, #1a263d);
+    --text: var(--app-ink, #eef2f9);
+    --muted: var(--app-muted, #9aa8be);
+    --border: var(--app-line, #24334d);
+  }
+
+  :global(html[data-theme="dark"]) .wallet .demo {
+    background: rgba(245, 158, 11, 0.14);
+    color: #fde68a;
   }
 
   .wallet__head {
@@ -1399,9 +1539,15 @@ const grupos = agruparPorFecha(movimientos);
     --primary-soft: #202b39;
     color: var(--text);
   }
-  :global(html[data-theme="dark"]) .wallet--admin .card,
-  :global(html[data-theme="dark"]) .wallet--admin .modal,
-  :global(html[data-theme="dark"]) .wallet--admin .hist { background: var(--bg-card); color: var(--text); }
+  :global(html[data-theme="dark"]) .wallet .card,
+  :global(html[data-theme="dark"]) .wallet .modal,
+  :global(html[data-theme="dark"]) .wallet .hist { background: var(--bg-card); color: var(--text); }
+  :global(html[data-theme="dark"]) .wallet .modal input,
+  :global(html[data-theme="dark"]) .wallet .modal select {
+    background: var(--bg-card-alt);
+    color: var(--text);
+    border-color: var(--border);
+  }
   :global(html[data-theme="dark"]) .wallet--admin .demo { border-color: var(--primary); background: var(--bg-card-alt); color: var(--text); }
   :global(html[data-theme="dark"]) .wallet--admin .hist__head { background: #202b39; }
   @media (max-width: 640px) {

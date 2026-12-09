@@ -149,6 +149,10 @@ export async function aplicarMigraciones() {
     ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
   `);
 
+<<<<<<< HEAD
+=======
+  // 6. Tabla wompi_referencias para rastrear recargas Wompi de forma idempotente
+>>>>>>> origin/develop
   await client.execute(`
     CREATE TABLE IF NOT EXISTS wompi_referencias (
       id INT AUTO_INCREMENT PRIMARY KEY,
@@ -161,8 +165,13 @@ export async function aplicarMigraciones() {
       created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
       updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
       UNIQUE KEY uq_wompi_referencia (referencia),
+<<<<<<< HEAD
       INDEX idx_wompi_user (user_id, created_at),
       CONSTRAINT fk_wompi_referencia_user FOREIGN KEY (user_id) REFERENCES usuarios (Id_Usuario) ON DELETE CASCADE
+=======
+      INDEX idx_wompi_user (user_id),
+      CONSTRAINT fk_wompi_user FOREIGN KEY (user_id) REFERENCES usuarios (Id_Usuario) ON DELETE CASCADE
+>>>>>>> origin/develop
     ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
   `);
 

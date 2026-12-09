@@ -9,133 +9,369 @@ if (!usuarioId) return Astro.redirect("/login/login");
 ---
 
 <Layout title="Resultado de tu recarga | Hilf'e">
-    <main class="res">
-        <div class="res__icon" id="res-icon">
-            ⏳
+  <main class="res-page">
+    <section class="res-card" aria-live="polite">
+      <div class="res__badge" id="res-badge" data-state="pending">
+        <span class="res__icon" id="res-icon" aria-hidden="true">⏳</span>
+        <span id="res-badge-text">Verificando con Wompi</span>
+      </div>
+
+      <h1 id="res-title">Verificando tu pago…</h1>
+      <p class="res__desc" id="res-text">Un momento, estamos confirmando el estado de tu transacción.</p>
+
+      <div class="res__details" id="res-details" hidden>
+        <div class="res__row" id="row-monto" hidden>
+          <span>Monto acreditado</span>
+          <strong id="det-monto">—</strong>
         </div>
-        <h1 id="res-title">Verificando tu pago…</h1>
-        <p id="res-text">Un momento, estamos confirmando con Wompi.</p>
-        <p class="res__saldo" id="res-saldo" hidden></p>
+        <div class="res__row" id="row-saldo" hidden>
+          <span>Saldo actual</span>
+          <strong id="det-saldo">—</strong>
+        </div>
+        <div class="res__row" id="row-ref" hidden>
+          <span>Referencia</span>
+          <code id="det-ref">—</code>
+        </div>
+        <div class="res__row" id="row-tx" hidden>
+          <span>ID Wompi</span>
+          <code id="det-tx">—</code>
+        </div>
+        <div class="res__row" id="row-metodo" hidden>
+          <span>Método</span>
+          <strong id="det-metodo">—</strong>
+        </div>
+      </div>
+
+      <div class="res__actions">
+        <button type="button" class="res__btn res__btn--ghost" id="res-retry" hidden>
+          Reintentar verificación
+        </button>
         <a href="/billetera" class="res__btn">
-            Volver a mi billetera
+          Volver a mi billetera
         </a>
-    </main>
+      </div>
+    </section>
+  </main>
 </Layout>
 
 <script>
-    const id = new URLSearchParams(location.search).get("id");
-    const icon = document.getElementById("res-icon")!;
-    const title = document.getElementById("res-title")!;
-    const text = document.getElementById("res-text")!;
-    const saldoEl = document.getElementById("res-saldo")!;
+  const params = new URLSearchParams(location.search);
+  const id = params.get("id");
+  const refQuery = params.get("ref") || "";
 
-    const cop = (n: number) =>
-        new Intl.NumberFormat("es-CO", {
-            style: "currency",
-            currency: "COP",
-            maximumFractionDigits: 0,
-        }).format(n);
+  const badge = document.getElementById("res-badge") as HTMLElement;
+  const badgeText = document.getElementById("res-badge-text") as HTMLElement;
+  const icon = document.getElementById("res-icon") as HTMLElement;
+  const title = document.getElementById("res-title") as HTMLElement;
+  const text = document.getElementById("res-text") as HTMLElement;
+  const details = document.getElementById("res-details") as HTMLElement;
+  const retryBtn = document.getElementById("res-retry") as HTMLButtonElement;
 
-    function pintar(i: string, t: string, m: string) {
-        icon.textContent = i;
-        title.textContent = t;
-        text.textContent = m;
+  const rowMonto = document.getElementById("row-monto") as HTMLElement;
+  const detMonto = document.getElementById("det-monto") as HTMLElement;
+  const rowSaldo = document.getElementById("row-saldo") as HTMLElement;
+  const detSaldo = document.getElementById("det-saldo") as HTMLElement;
+  const rowRef = document.getElementById("row-ref") as HTMLElement;
+  const detRef = document.getElementById("det-ref") as HTMLElement;
+  const rowTx = document.getElementById("row-tx") as HTMLElement;
+  const detTx = document.getElementById("det-tx") as HTMLElement;
+  const rowMetodo = document.getElementById("row-metodo") as HTMLElement;
+  const detMetodo = document.getElementById("det-metodo") as HTMLElement;
+
+  const cop = (n: number) =>
+    new Intl.NumberFormat("es-CO", {
+      style: "currency",
+      currency: "COP",
+      maximumFractionDigits: 0,
+    }).format(n);
+
+  function mostrarMeta(meta: {
+    monto?: number;
+    saldo?: number;
+    referencia?: string;
+    transaccionId?: string;
+    metodo?: string;
+  }) {
+    let any = false;
+    if (typeof meta.monto === "number" && meta.monto > 0) {
+      detMonto.textContent = cop(meta.monto);
+      rowMonto.hidden = false;
+      any = true;
+    }
+    if (typeof meta.saldo === "number") {
+      detSaldo.textContent = cop(meta.saldo);
+      rowSaldo.hidden = false;
+      any = true;
+    }
+    if (meta.referencia) {
+      detRef.textContent = meta.referencia;
+      rowRef.hidden = false;
+      any = true;
+    }
+    if (meta.transaccionId) {
+      detTx.textContent = meta.transaccionId;
+      rowTx.hidden = false;
+      any = true;
+    }
+    if (meta.metodo) {
+      detMetodo.textContent = meta.metodo;
+      rowMetodo.hidden = false;
+      any = true;
+    }
+    if (any) details.hidden = false;
+  }
+
+  function pintar(
+    state: "ok" | "pending" | "error",
+    i: string,
+    tag: string,
+    t: string,
+    m: string,
+    showRetry = false,
+  ) {
+    badge.dataset.state = state;
+    icon.textContent = i;
+    badgeText.textContent = tag;
+    title.textContent = t;
+    text.textContent = m;
+    retryBtn.hidden = !showRetry;
+  }
+
+  if (refQuery || id) {
+    mostrarMeta({ referencia: refQuery || undefined, transaccionId: id || undefined });
+  }
+
+  let timer: number | undefined;
+
+  async function consultar(intento = 0): Promise<void> {
+    if (timer) window.clearTimeout(timer);
+
+    if (!id) {
+      return pintar(
+        "error",
+        "⚠️",
+        "Parámetro faltante",
+        "Falta el ID de la transacción",
+        "Revisa tu billetera para confirmar el historial de movimientos.",
+      );
     }
 
-    async function consultar(intento = 0): Promise<void> {
-        if (!id)
-            return pintar(
-                "⚠️",
-                "Falta el ID de la transacción",
-                "Revisa tu billetera para ver el estado.",
-            );
+    try {
+      const res = await fetch(`/api/wompi/confirmar?id=${encodeURIComponent(id)}`, {
+        credentials: "same-origin",
+      });
+      const data = await res.json();
 
-        try {
-            const res = await fetch(
-                `/api/wompi/confirmar?id=${encodeURIComponent(id)}`,
-                {
-                    credentials: "same-origin",
-                },
-            );
-            const data = await res.json();
+      if (!data.ok) {
+        return pintar(
+          "error",
+          "⚠️",
+          "Error al verificar",
+          "No pudimos verificar el pago",
+          "Revisa tu billetera o vuelve a intentarlo en unos segundos.",
+          true,
+        );
+      }
 
-            if (!data.ok)
-                return pintar(
-                    "⚠️",
-                    "No pudimos verificar el pago",
-                    "Revisa tu billetera o intenta de nuevo.",
-                );
+      mostrarMeta({
+        monto: data.estado === "APPROVED" ? Number(data.monto) : undefined,
+        saldo: typeof data.saldo === "number" ? data.saldo : undefined,
+        referencia: data.referencia || refQuery || undefined,
+        transaccionId: data.transaccionId || id,
+        metodo: data.metodo || undefined,
+      });
 
-            if (data.estado === "APPROVED") {
-                pintar(
-                    "✅",
-                    "¡Recarga exitosa!",
-                    `Se acreditaron ${cop(data.monto)}. Te enviamos un correo con el detalle.`,
-                );
-                saldoEl.textContent = `Saldo actual: ${cop(data.saldo)}`;
-                saldoEl.hidden = false;
-            } else if (data.estado === "PENDING") {
-                pintar(
-                    "⏳",
-                    "Pago en proceso",
-                    "Estamos esperando la confirmación de Wompi…",
-                );
-                if (intento < 10)
-                    setTimeout(() => consultar(intento + 1), 3000);
-            } else {
-                pintar(
-                    "❌",
-                    "Pago no aprobado",
-                    data.mensaje ?? "No se realizó ningún cobro.",
-                );
-            }
-        } catch {
-            pintar(
-                "⚠️",
-                "Error de conexión",
-                "Revisa tu billetera en unos minutos.",
-            );
+      if (data.estado === "APPROVED") {
+        pintar(
+          "ok",
+          "✅",
+          "Aprobada",
+          "¡Recarga exitosa!",
+          `Se acreditaron ${cop(Number(data.monto))}. También enviamos el comprobante a tu correo.`,
+        );
+      } else if (data.estado === "PENDING") {
+        pintar(
+          "pending",
+          "⏳",
+          "En proceso",
+          "Pago en validación",
+          "Estamos esperando la confirmación definitiva de Wompi…",
+          intento >= 10,
+        );
+        if (intento < 10) {
+          timer = window.setTimeout(() => consultar(intento + 1), 3000);
         }
+      } else {
+        pintar(
+          "error",
+          "❌",
+          data.estado || "No aprobada",
+          "Pago no aprobado",
+          data.mensaje ?? "No se realizó ningún cobro en tu cuenta.",
+        );
+      }
+    } catch {
+      pintar(
+        "error",
+        "⚠️",
+        "Sin conexión",
+        "Error de conexión",
+        "No pudimos contactar con el servidor. Puedes reintentar ahora o revisar tu billetera.",
+        true,
+      );
     }
+  }
 
-    consultar();
+  retryBtn.addEventListener("click", () => consultar(0));
+  consultar();
 </script>
 
 <style>
-    .res {
-        max-width: 460px;
-        margin: 6rem auto;
-        padding: 0 1.25rem;
-        text-align: center;
-        font-family: "Inter", system-ui, sans-serif;
-    }
-    .res__icon {
-        font-size: 3.2rem;
-        margin-bottom: 1rem;
-    }
-    .res h1 {
-        font-size: 1.7rem;
-        font-weight: 800;
-        margin: 0 0 0.5rem;
-        letter-spacing: -0.02em;
-    }
-    .res p {
-        color: #64748b;
-        margin: 0 0 0.5rem;
-    }
-    .res__saldo {
-        font-weight: 700;
-        color: #0f172a !important;
-        font-size: 1.1rem;
-    }
-    .res__btn {
-        display: inline-block;
-        margin-top: 1.5rem;
-        padding: 0.8rem 1.6rem;
-        border-radius: 999px;
-        background: #1d4ed8;
-        color: #fff;
-        font-weight: 600;
-        text-decoration: none;
-    }
+  .res-page {
+    min-height: calc(100dvh - 4rem);
+    display: grid;
+    place-items: center;
+    padding: 2rem 1.25rem;
+    background: var(--app-bg, #f6f8fc);
+    color: var(--app-ink, #0f172a);
+    font-family: var(--font-sans, "Plus Jakarta Sans", "Inter", system-ui, sans-serif);
+  }
+
+  .res-card {
+    width: min(100%, 480px);
+    background: var(--app-surface, #ffffff);
+    border: 1px solid var(--app-line, #e2e8f0);
+    border-radius: 22px;
+    padding: 2.25rem 1.75rem;
+    text-align: center;
+    box-shadow: var(--app-shadow, 0 18px 44px rgba(15, 23, 42, 0.08));
+  }
+
+  .res__badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    padding: 0.4rem 0.9rem;
+    border-radius: 999px;
+    font-size: 0.85rem;
+    font-weight: 700;
+    margin-bottom: 1.15rem;
+    background: rgba(37, 99, 235, 0.12);
+    color: var(--app-blue, #2563eb);
+  }
+
+  .res__badge[data-state="ok"] {
+    background: rgba(16, 185, 129, 0.14);
+    color: #047857;
+  }
+
+  .res__badge[data-state="error"] {
+    background: rgba(239, 68, 68, 0.14);
+    color: #b91c1c;
+  }
+
+  :global([data-theme="dark"]) .res__badge[data-state="ok"] {
+    background: rgba(16, 185, 129, 0.2);
+    color: #6ee7b7;
+  }
+
+  :global([data-theme="dark"]) .res__badge[data-state="error"] {
+    background: rgba(239, 68, 68, 0.2);
+    color: #fca5a5;
+  }
+
+  .res__icon {
+    font-size: 1.05rem;
+    line-height: 1;
+  }
+
+  .res-card h1 {
+    font-size: 1.65rem;
+    font-weight: 800;
+    margin: 0 0 0.55rem;
+    letter-spacing: -0.02em;
+    color: var(--app-ink, #0f172a);
+  }
+
+  .res__desc {
+    color: var(--app-muted, #55647a);
+    margin: 0;
+    line-height: 1.55;
+    font-size: 0.96rem;
+  }
+
+  .res__details {
+    margin-top: 1.5rem;
+    padding: 1rem 1.1rem;
+    border-radius: 14px;
+    background: var(--app-surface-2, #eef2f8);
+    border: 1px solid var(--app-line, #e2e8f0);
+    display: grid;
+    gap: 0.65rem;
+    text-align: left;
+  }
+
+  .res__row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    font-size: 0.88rem;
+  }
+
+  .res__row span {
+    color: var(--app-muted, #55647a);
+  }
+
+  .res__row strong,
+  .res__row code {
+    color: var(--app-ink, #0f172a);
+    font-weight: 700;
+    word-break: break-all;
+    text-align: right;
+  }
+
+  .res__row code {
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 0.82rem;
+    background: var(--app-surface, #ffffff);
+    padding: 0.15rem 0.45rem;
+    border-radius: 6px;
+    border: 1px solid var(--app-line, #e2e8f0);
+  }
+
+  .res__actions {
+    margin-top: 1.75rem;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.75rem;
+  }
+
+  .res__btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0.82rem 1.5rem;
+    border-radius: 999px;
+    background: var(--app-blue, #2563eb);
+    color: #fff;
+    font-weight: 700;
+    font-size: 0.94rem;
+    text-decoration: none;
+    border: 1px solid transparent;
+    cursor: pointer;
+    transition: transform 0.15s ease, filter 0.15s ease;
+  }
+
+  .res__btn:hover {
+    filter: brightness(1.06);
+    transform: translateY(-1px);
+  }
+
+  .res__btn--ghost {
+    background: transparent;
+    color: var(--app-ink, #0f172a);
+    border-color: var(--app-line, #e2e8f0);
+  }
 </style>

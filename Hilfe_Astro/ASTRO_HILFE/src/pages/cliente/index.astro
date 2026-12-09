@@ -1294,8 +1294,13 @@ import "../../components/styles/calificarcliente.css";
           const btnPay = document.createElement("button");
           btnPay.type = "button";
           btnPay.className = "h-btn h-btn-primary h-btn-sm";
+<<<<<<< HEAD
           btnPay.textContent = Number(solicitud.saldoPendiente ?? solicitud.total ?? 0) > 0 ? "Pagar saldo restante" : "Confirmar pago";
           btnPay.addEventListener("click", () => pagarCita(btnPay, { id: solicitud.Id_Solicitud, saldoPendiente: solicitud.saldoPendiente, total: solicitud.total }));
+=======
+          btnPay.textContent = Number(solicitud.saldoPendiente) > 0 ? "Pagar saldo restante" : "Confirmar pago";
+          btnPay.addEventListener("click", () => pagarCita(btnPay, solicitud));
+>>>>>>> origin/develop
           accWrap.appendChild(btnPay);
         } else if (estado === "finalizado" && !calificada) {
           const btnCal = document.createElement("button");
@@ -1308,7 +1313,7 @@ import "../../components/styles/calificarcliente.css";
         } else if (estado === "finalizado" && calificada) {
           const done = document.createElement("span");
           done.className = "h-badge h-badge-neutral";
-          done.textContent = "Calificada";
+          done.textContent = solicitud.calificacion?.puntaje ? `★ ${Number(solicitud.calificacion.puntaje)}/5` : "Calificada";
           accWrap.appendChild(done);
         }
         tdAcciones.appendChild(accWrap);
@@ -1341,8 +1346,13 @@ import "../../components/styles/calificarcliente.css";
           const mPay = document.createElement("button");
           mPay.type = "button";
           mPay.className = "h-btn h-btn-primary h-btn-sm";
+<<<<<<< HEAD
           mPay.textContent = Number(solicitud.saldoPendiente ?? solicitud.total ?? 0) > 0 ? "Pagar" : "Confirmar pago";
           mPay.addEventListener("click", () => pagarCita(mPay, { id: solicitud.Id_Solicitud, saldoPendiente: solicitud.saldoPendiente, total: solicitud.total }));
+=======
+          mPay.textContent = Number(solicitud.saldoPendiente) > 0 ? "Pagar saldo" : "Confirmar pago";
+          mPay.addEventListener("click", () => pagarCita(mPay, solicitud));
+>>>>>>> origin/develop
           mBtns.appendChild(mPay);
         } else if (estado === "finalizado" && !calificada) {
           const mCal = document.createElement("button");
@@ -1357,6 +1367,7 @@ import "../../components/styles/calificarcliente.css";
         mCard.append(mTop, mMeta, mFoot);
         mobileList.appendChild(mCard);
       });
+<<<<<<< HEAD
 
       /* ========== PAGO DE SERVICIOS ========== */
       const MSG_PAGO = {
@@ -1401,6 +1412,58 @@ import "../../components/styles/calificarcliente.css";
           btn.textContent = textoOriginal;
         }
       };
+=======
+    };
+
+    /* ========== PAGO DE SERVICIOS ========== */
+    const MSG_PAGO = {
+      SALDO_INSUFICIENTE: "No tienes saldo suficiente. Recarga tu billetera.",
+      YA_PAGADA: "Este servicio ya fue pagado.",
+      NO_PAGABLE: "El servicio aún no está listo para pagar.",
+      NO_AUTORIZADO: "No puedes pagar esta solicitud.",
+      NO_SESION: "Tu sesión expiró. Inicia sesión de nuevo."
+    };
+    const copCliente = (n) => new Intl.NumberFormat("es-CO", { style: "currency", currency: "COP", maximumFractionDigits: 0 }).format(n);
+
+    const pagarCita = async (btn, cita) => {
+      const saldoPendiente = Number(cita.saldoPendiente ?? cita.total ?? 0);
+      const mensajeConfirm = saldoPendiente > 0
+        ? `¿Pagar el saldo restante de ${copCliente(saldoPendiente)} con tu billetera?`
+        : "El abono ya cubre el total. ¿Confirmas el pago para finalizar el servicio?";
+      const ok = window.hilfeConfirm
+        ? await window.hilfeConfirm({ title: "Confirmar pago", message: mensajeConfirm, confirmText: "Confirmar pago" })
+        : window.confirm(mensajeConfirm);
+      if (!ok) return;
+
+      const labelOriginal = btn.textContent;
+      btn.disabled = true;
+      btn.textContent = "Procesando…";
+      try {
+        const res = await fetch("/api/billetera/pagar", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          credentials: "same-origin",
+          body: JSON.stringify({ solicitudId: cita.Id_Solicitud })
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!data.ok) {
+          window.hilfeToast?.(MSG_PAGO[data.error] || "No se pudo completar el pago.", "error");
+          btn.disabled = false;
+          btn.textContent = labelOriginal;
+          return;
+        }
+        if (data.redirect) {
+          window.location.href = data.redirect;
+        } else {
+          window.hilfeToast?.("Pago completado correctamente.", "success");
+          await cargarSolicitudesCliente(true);
+        }
+      } catch {
+        window.hilfeToast?.("Error de conexión al procesar el pago.", "error");
+        btn.disabled = false;
+        btn.textContent = labelOriginal;
+      }
+>>>>>>> origin/develop
     };
 
     /* ========== CARGA DE SOLICITUDES (desde la base hilfe) ========== */
@@ -1414,10 +1477,15 @@ import "../../components/styles/calificarcliente.css";
 
       const bienvenida = document.getElementById("nombreBienvenidaCliente");
       if (bienvenida && usuario.nombre) bienvenida.textContent = usuario.nombre;
+<<<<<<< HEAD
+=======
+
+>>>>>>> origin/develop
       try {
         const response = await fetch("/api/citas/cliente", { credentials: "same-origin" });
         if (response.status === 401) { window.location.href = "/login/login"; return; }
         const data = await response.json().catch(() => ({}));
+<<<<<<< HEAD
         if (!response.ok || data?.ok === false) throw new Error(data.mensaje || "No se pudieron cargar tus solicitudes.");
 
         const listaCruda = Array.isArray(data?.citas) ? data.citas : leerArreglo(data);
@@ -1436,6 +1504,25 @@ import "../../components/styles/calificarcliente.css";
             Descripcion_Solicitud: item.Descripcion_Solicitud,
           }))
           .sort((a, b) => Number(b.Id_Solicitud || 0) - Number(a.Id_Solicitud || 0));
+=======
+        if (!response.ok || data.ok === false) throw new Error(data.mensaje || "No se pudieron cargar tus solicitudes.");
+
+        const rawCitas = Array.isArray(data?.citas) ? data.citas : leerArreglo(data);
+        solicitudesData = rawCitas.map((s) => ({
+          Id_Solicitud: s.Id_Solicitud ?? s.id,
+          Titulo_Servicio: s.Titulo_Servicio ?? s.servicio ?? "Servicio",
+          Nombre_Trabajador: s.Nombre_Trabajador ?? s.trabajador ?? "Trabajador",
+          Fecha_Servicio: s.Fecha_Servicio ?? s.fecha ?? "",
+          Hora_Servicio: s.Hora_Servicio ?? s.hora ?? "",
+          Direccion: s.Direccion ?? s.direccion ?? "",
+          Descripcion_Solicitud: s.Descripcion_Solicitud ?? "",
+          Estado_Solicitudes: s.Estado_Solicitudes ?? s.estado ?? "pendiente",
+          Calificada: s.Calificada != null ? Number(s.Calificada) : (s.calificacion ? 1 : 0),
+          calificacion: s.calificacion ?? null,
+          saldoPendiente: s.saldoPendiente ?? s.total ?? 0,
+          total: s.total ?? 0,
+        })).sort((a, b) => Number(b.Id_Solicitud || 0) - Number(a.Id_Solicitud || 0));
+>>>>>>> origin/develop
 
         let pendientes = 0, aceptadas = 0, finalizadas = 0, porCalificar = 0;
         for (const sol of solicitudesData) {
@@ -1559,6 +1646,10 @@ import "../../components/styles/calificarcliente.css";
       inputFotos.value = "";
       renderFotosCalificacion();
     });
+<<<<<<< HEAD
+=======
+
+>>>>>>> origin/develop
     const modalCalificar = document.getElementById("modalCalificar");
     const cerrarModalCalificar = () => modalCalificar?.classList.remove("active");
     const abrirModalCalificar = (id, servicioNombre) => {
@@ -1584,11 +1675,7 @@ import "../../components/styles/calificarcliente.css";
       const quitarFoto = target.closest("[data-quitar-foto]");
       if (quitarFoto) {
         const indice = Number(quitarFoto.dataset.quitarFoto);
-        const [quitada] = fotosCalificacion.splice(indice, 1);
-        if (quitada && urlsFotosCalificacion.has(quitada)) {
-          URL.revokeObjectURL(urlsFotosCalificacion.get(quitada));
-          urlsFotosCalificacion.delete(quitada);
-        }
+        fotosCalificacion.splice(indice, 1);
         renderFotosCalificacion();
         return;
       }
@@ -1619,7 +1706,11 @@ import "../../components/styles/calificarcliente.css";
       const idSolicitud = Number(document.getElementById("inputIdSolicitud").value);
       const puntaje = Number(document.getElementById("inputPuntaje").value);
       if (!token || !usuario?.id) return window.hilfeToast?.("Inicia sesión para enviar una calificación.", "warning");
+<<<<<<< HEAD
       if (!idSolicitud) return window.hilfeToast?.("No se encontró el servicio que quieres calificar. Actualiza la página e inténtalo de nuevo.", "warning");
+=======
+      if (!idSolicitud) return window.hilfeToast?.("No se encontró el servicio a calificar.", "warning");
+>>>>>>> origin/develop
       if (!puntaje) return window.hilfeToast?.("Selecciona una calificación de 1 a 5 estrellas.", "warning");
 
       const btn = document.getElementById("btnSubmitCalificar");
@@ -1640,13 +1731,22 @@ import "../../components/styles/calificarcliente.css";
         const data = await response.json().catch(() => ({}));
         if (!response.ok) throw new Error(data.mensaje || `Error ${response.status} al enviar la calificación.`);
         cerrarModalCalificar();
+<<<<<<< HEAD
+=======
+        fotosCalificacion = [];
+        renderFotosCalificacion();
+>>>>>>> origin/develop
         window.hilfeToast?.(data.mensaje || "Calificación enviada correctamente.", "success", "¡Gracias por calificar!");
         await cargarSolicitudesCliente(true);
       } catch (error) {
         if (error instanceof Error && /409|ya fue calificado/i.test(error.message)) {
           cerrarModalCalificar();
           await cargarSolicitudesCliente(true);
+<<<<<<< HEAD
           window.hilfeToast?.("Este servicio ya tiene una calificación. Actualizamos tu lista de solicitudes.", "info");
+=======
+          window.hilfeToast?.("Este servicio ya tiene una calificación. Actualizamos tu lista.", "info");
+>>>>>>> origin/develop
         } else {
           window.hilfeToast?.(error instanceof Error ? error.message : "No se pudo enviar la calificación.", "error");
         }
@@ -1655,6 +1755,10 @@ import "../../components/styles/calificarcliente.css";
         btn.textContent = "Enviar calificación";
       }
     });
+<<<<<<< HEAD
+=======
+
+>>>>>>> origin/develop
     // Inicializar
     cargarCatalogoCliente();
     cargarSolicitudesCliente();
@@ -1662,3 +1766,7 @@ import "../../components/styles/calificarcliente.css";
     window.addEventListener("focus", () => cargarSolicitudesCliente(true));
   })();
 </script>
+<<<<<<< HEAD
+=======
+</Layout>
+>>>>>>> origin/develop

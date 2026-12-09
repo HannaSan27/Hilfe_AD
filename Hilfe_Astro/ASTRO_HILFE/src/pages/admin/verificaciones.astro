@@ -457,7 +457,11 @@ import Skeleton from "../../components/ui/Skeleton.astro";
         });
         const data = await res.json().catch(() => ({}));
         if (!res.ok) throw new Error(data.mensaje || "Error al registrar la decisión.");
-        window.hilfeToast?.(data.mensaje || "Decisión registrada.", "success");
+        const esDecisionConCorreo = endpoint === "aprobar" || endpoint === "rechazar";
+        const detalleCorreo = esDecisionConCorreo && data.correoEnviado === false
+          ? " La decisión quedó registrada, pero el correo no se pudo enviar."
+          : "";
+        window.hilfeToast?.((data.mensaje || "Decisión registrada.") + detalleCorreo, "success");
         cerrarModal();
         cargarSolicitudes();
       } catch (err) {

@@ -1,0 +1,14 @@
+# Dependencias y caché de Deno
+node_modules/
+
+# Variables de entorno locales
+.env
+.env.*
+!.env.example
+
+# Archivos subidos localmente
+uploads/
+
+# Sistema operativo
+.DS_Store
+Thumbs.db
