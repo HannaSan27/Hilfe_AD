@@ -1,29 +1,16 @@
-<<<<<<< HEAD
-import { randomInt, createHmac, timingSafeEqual } from 'node:crypto';
-import type { RowDataPacket, ResultSetHeader } from 'mysql2';
-=======
 import type { ResultSetHeader, RowDataPacket } from 'mysql2';
->>>>>>> origin/develop
 import type { PoolConnection } from 'mysql2/promise';
 import { createHash, randomInt, timingSafeEqual } from 'node:crypto';
 import { pool } from './db';
-<<<<<<< HEAD
-import { enviarCodigo, enviarConfirmacionRecarga } from './correo';
-=======
 import { enviarCodigo, enviarConfirmacionRecarga, enviarConfirmacionRetiro } from './correo';
 
 type Tipo = 'deposit' | 'withdraw' | 'payment' | 'refund';
->>>>>>> origin/develop
 
 const FEE_CLIENTE = 0.05;
 const FEE_TRABAJADOR = 0.05;
 const MAX_RECARGA = 5_000_000;
 const BANCOS = ['Bancolombia', 'Davivienda', 'Banco de Bogotá', 'BBVA', 'Nequi', 'Daviplata'];
-<<<<<<< HEAD
-const MAX_RECARGA = 5_000_000;
-=======
 const CODE_SECRET = import.meta.env.CODE_SECRET ?? 'dev-secret';
->>>>>>> origin/develop
 
 const r2 = (n: number) => Math.round(n * 100) / 100;
 const hashCodigo = (userId: number, codigo: string) =>
@@ -32,16 +19,6 @@ const enmascarar = (correo: string) => {
   const [u, d] = correo.split('@');
   if (!d) return correo;
   return `${u.slice(0, 2)}${'•'.repeat(Math.max(2, u.length - 2))}@${d}`;
-};
-
-const SECRET = import.meta.env.CODE_SECRET ?? 'cambia-este-secreto-en-el-env';
-
-const hashCodigo = (userId: number, codigo: string) =>
-  createHmac('sha256', SECRET).update(`${userId}:${codigo}`).digest('hex');
-
-const enmascarar = (c: string) => {
-  const [u, d] = c.split('@');
-  return `${u.slice(0, 2)}${'*'.repeat(Math.max(u.length - 2, 1))}@${d}`;
 };
 
 /* ---------- helpers ---------- */
@@ -191,17 +168,6 @@ export async function finalizarRecargaWompi(tx: {
   return { ...r, saldo };
 }
 
-/* ---------- recarga de demostración (fallback) ---------- */
-export async function recargar(userId: number, monto: number, banco: string) {
-  if (!Number.isFinite(monto) || monto <= 0 || monto > MAX_RECARGA) throw new Error('MONTO_INVALIDO');
-  if (!BANCOS.includes(banco)) throw new Error('BANCO_INVALIDO');
-
-  return conTransaccion(async (conn) => {
-    await mover(conn, userId, 'deposit', monto, `Recarga simulada · ${banco}`);
-    return { monto, simulada: true };
-  });
-}
-
 /* ---------- verificación por código (solo retiros) ---------- */
 export async function solicitarCodigo(userId: number, accion: string, monto: number, banco: string) {
   if (accion !== 'retirar') throw new Error('RUTA_INVALIDA');
@@ -273,22 +239,6 @@ async function consumirCodigo(
   if (r.affectedRows !== 1) throw new Error('CODIGO_INVALIDO');
 }
 
-<<<<<<< HEAD
-/* ---------- retiro (simulado, con código) ---------- */
-export async function retirar(
-  userId: number,
-  monto: number,
-  banco: string,
-  ultimos?: string,
-  codigo?: string
-) {
-  if (!Number.isFinite(monto) || monto <= 0) throw new Error('MONTO_INVALIDO');
-  if (!BANCOS.includes(banco)) throw new Error('BANCO_INVALIDO');
-  await consumirCodigo(userId, 'retirar', monto, banco, codigo);
-
-  const fin = ultimos && /^\d{4}$/.test(ultimos) ? ` ····${ultimos}` : '';
-  return conTransaccion(async (conn) => {
-=======
 /* ---------- recarga de demostración (respaldo) / retiro ---------- */
 export async function recargar(userId: number, monto: number, banco: string) {
   if (!Number.isFinite(monto) || monto <= 0 || monto > MAX_RECARGA) throw new Error('MONTO_INVALIDO');
@@ -331,10 +281,9 @@ export async function retirar(
   }
 
   const resultado = await conTransaccion(async (conn) => {
->>>>>>> origin/develop
     if ((await saldoDe(conn, userId)) < monto) throw new Error('SALDO_INSUFICIENTE');
-    await mover(conn, userId, 'withdraw', monto, `Retiro a ${banco}${fin}`);
-    return { monto, simulada: true };
+    await mover(conn, userId, 'withdraw', monto, `Retiro simulado a ${destinoVisible}`);
+    return { monto, simulada: true, destino: destinoVisible };
   });
 
   try {

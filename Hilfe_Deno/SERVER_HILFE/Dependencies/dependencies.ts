@@ -1,18 +1,18 @@
-export { Application, Router, Context } from "jsr:@oak/oak";
-export type { RouterContext } from "jsr:@oak/oak";
-export { Client } from "https://deno.land/x/mysql@v2.12.1/mod.ts";
-import bcrypt from "npm:bcryptjs";
-export { create, verify } from "jsr:@zaubrik/djwt";
-export { SMTPClient } from "https://deno.land/x/denomailer@1.6.0/mod.ts";
-export { createRemoteJWKSet, jwtVerify } from "npm:jose@5";
+export { Application, Context, Router } from "@oak/oak";
+export type { RouterContext } from "@oak/oak";
+export { Client } from "mysql";
+import bcrypt from "bcryptjs";
+export { create, verify } from "@zaubrik/djwt";
+export { SMTPClient } from "denomailer";
+export { createRemoteJWKSet, jwtVerify } from "jose";
 
-export const hash = async (password: string): Promise<string> => {
-    return bcrypt.hashSync(password, 10);
+export const hash = (password: string): string => {
+  return bcrypt.hashSync(password, 10);
 };
 
-export const verificarContrasena = async (
-    password: string,
-    hashGuardado: string,
-): Promise<boolean> => {
-    return bcrypt.compareSync(password, hashGuardado);
+export const verificarContrasena = (
+  password: string,
+  hashGuardado: string,
+): boolean => {
+  return bcrypt.compareSync(password, hashGuardado);
 };
