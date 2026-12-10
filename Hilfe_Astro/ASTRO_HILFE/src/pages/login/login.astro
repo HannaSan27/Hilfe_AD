@@ -15,7 +15,7 @@ const mostrarRegistroExitoso = Astro.url.searchParams.get("vista") === "registro
 
 // Client ID de Google (viene del .env del frontend: PUBLIC_GOOGLE_CLIENT_ID)
 const googleClientId = import.meta.env.PUBLIC_GOOGLE_CLIENT_ID ?? "";
-const apiBaseAuth = (import.meta.env.PUBLIC_API_BASE_URL ?? "http://127.0.0.1:8000/api").replace(/\/+$/, "");
+const apiBaseAuth = (import.meta.env.PUBLIC_API_BASE_URL ?? "https://hilfe-ad-htn0.onrender.com/api").replace(/\/+$/, "");
 ---
 
 <Layout title="Hilf'e — Iniciar sesión">

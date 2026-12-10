@@ -21,7 +21,7 @@ import {
 	type UnifiedWorkerProfile,
 } from '../../lib/worker-card-renderer';
 
-const apiBase = (import.meta.env.PUBLIC_API_BASE_URL || 'http://127.0.0.1:8000/api').replace(/\/+$/, '');
+const apiBase = (import.meta.env.PUBLIC_API_BASE_URL || 'https://hilfe-ad-htn0.onrender.com/api').replace(/\/+$/, '');
 const categoriasBase = BASE_CATEGORIES_METADATA.map((cat) => ({
 	...cat,
 	palette: getCategoryPalette(cat.Nombre_Categoria, cat.Id_Categoria),
@@ -368,7 +368,7 @@ try {
 		}
 
 		const root = document.getElementById('prosPage');
-		const apiBase = (root?.dataset.apiBase || 'http://127.0.0.1:8000/api').replace(/\/+$/, '');
+		const apiBase = (root?.dataset.apiBase || 'https://hilfe-ad-htn0.onrender.com/api').replace(/\/+$/, '');
 		const gridEl = document.getElementById('prosGrid') as HTMLElement | null;
 		const cardTemplate = document.getElementById('prosCardTemplate') as HTMLTemplateElement | null;
 		const carouselEl = document.getElementById('prosCarousel') as HTMLElement | null;

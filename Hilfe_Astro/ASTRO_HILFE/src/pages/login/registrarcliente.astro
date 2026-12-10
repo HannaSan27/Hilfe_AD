@@ -3,7 +3,7 @@ import Layout from "../../layouts/Layout.astro";
 import "../../components/styles/design-system.css";
 import "../../components/styles/auth-premium.css";
 import { DEPARTAMENTOS_COLOMBIA } from "../../lib/colombia";
-const apiBaseConfigurada = (import.meta.env.PUBLIC_API_BASE_URL || "http://127.0.0.1:8000/api").replace(/\/+$/, "");
+const apiBaseConfigurada = (import.meta.env.PUBLIC_API_BASE_URL || "https://hilfe-ad-htn0.onrender.com/api").replace(/\/+$/, "");
 const departamentosLista = Object.keys(DEPARTAMENTOS_COLOMBIA);
 ---
 
@@ -601,7 +601,7 @@ const departamentosLista = Object.keys(DEPARTAMENTOS_COLOMBIA);
     (function () {
       let currentStep = 1;
       let formEnviado = false;
-      const apiBase = document.querySelector('.wizard-page-layout')?.dataset.apiBase || "http://127.0.0.1:8000/api";
+      const apiBase = document.querySelector('.wizard-page-layout')?.dataset.apiBase || "https://hilfe-ad-htn0.onrender.com/api";
       async function fetchConTiempoLimite(url, opciones, milisegundos = 20000) {
         const controlador = new AbortController();
         const temporizador = window.setTimeout(() => controlador.abort(), milisegundos);

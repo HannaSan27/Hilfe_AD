@@ -104,7 +104,7 @@ const { title, subtitle = "", active = "solicitudes" } = Astro.props;
       window.location.assign("/");
     });
 
-    const api = "http://127.0.0.1:8000/api/solicitudes";
+    const api = "https://hilfe-ad-htn0.onrender.com/api/solicitudes";
     const claveEstado = (id) => `hilf-e:cliente:${id}:estados-solicitudes`;
     const claveAvisos = (id) => `hilf-e:cliente:${id}:avisos-citas`;
     const relevantes = new Set(["aceptado", "en_proceso", "rumbo_a_ubicacion", "trabajo_realizado", "finalizado", "rechazado"]);

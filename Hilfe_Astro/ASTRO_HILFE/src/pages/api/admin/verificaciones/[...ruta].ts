@@ -100,7 +100,7 @@ export const PUT: APIRoute = async ({ params, request, cookies }) => {
       return json({ mensaje: 'La sesión del administrador venció. Inicia sesión otra vez.' }, 401);
     }
 
-    const apiBase = (import.meta.env.PUBLIC_API_BASE_URL || 'http://127.0.0.1:8000/api').replace(/\/+$/, '');
+    const apiBase = (import.meta.env.PUBLIC_API_BASE_URL || 'https://hilfe-ad-htn0.onrender.com/api').replace(/\/+$/, '');
     try {
       const respuesta = await fetch(`${apiBase}/admin/verificaciones/${id}/${accion}`, {
         method: 'PUT',

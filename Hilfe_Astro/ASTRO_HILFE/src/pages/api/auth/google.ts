@@ -14,7 +14,7 @@ export const POST: APIRoute = async ({ request, cookies }) => {
     return Response.json({ mensaje: 'Falta la credencial de Google.' }, { status: 400 });
   }
 
-  const apiBase = (import.meta.env.PUBLIC_API_BASE_URL || 'http://127.0.0.1:8000/api').replace(/\/+$/, '');
+  const apiBase = (import.meta.env.PUBLIC_API_BASE_URL || 'https://hilfe-ad-htn0.onrender.com/api').replace(/\/+$/, '');
   let upstream: Response;
   try {
     upstream = await fetch(`${apiBase}/auth/google`, {

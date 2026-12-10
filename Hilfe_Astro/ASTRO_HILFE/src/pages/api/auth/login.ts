@@ -15,7 +15,7 @@ export const POST: APIRoute = async ({ request, cookies }) => {
     return Response.json({ ok: false, mensaje: 'Completa correo y contraseña.' }, { status: 400 });
   }
 
-  const apiBase = (import.meta.env.PUBLIC_API_BASE_URL || 'http://127.0.0.1:8000/api').replace(/\/+$/, '');
+  const apiBase = (import.meta.env.PUBLIC_API_BASE_URL || 'https://hilfe-ad-htn0.onrender.com/api').replace(/\/+$/, '');
   let response: Response;
   try {
     response = await fetch(`${apiBase}/auth/login`, {

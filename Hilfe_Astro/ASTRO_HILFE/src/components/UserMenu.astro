@@ -98,9 +98,9 @@ const { variant = 'default' } = Astro.props;
       });
     };
     if (rol === 3 && usuario?.id) {
-      cargarFotoPerfilCliente(`http://127.0.0.1:8000/api/usuarios/${encodeURIComponent(usuario.id)}/foto-perfil?t=${Date.now()}`);
+      cargarFotoPerfilCliente(`https://hilfe-ad-htn0.onrender.com/api/usuarios/${encodeURIComponent(usuario.id)}/foto-perfil?t=${Date.now()}`);
       window.addEventListener('hilfe:profile-photo-updated', (event) => {
-        const url = event.detail?.url || `http://127.0.0.1:8000/api/usuarios/${encodeURIComponent(usuario.id)}/foto-perfil?t=${Date.now()}`;
+        const url = event.detail?.url || `https://hilfe-ad-htn0.onrender.com/api/usuarios/${encodeURIComponent(usuario.id)}/foto-perfil?t=${Date.now()}`;
         cargarFotoPerfilCliente(url);
       });
     }

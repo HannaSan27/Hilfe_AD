@@ -58,7 +58,7 @@ const enProfesionales = rutaActual === '/profesionales' || rutaActual.startsWith
 	</div>
 </nav>
 
-<div class="help-chat" id="helpChat" data-api-base={import.meta.env.PUBLIC_API_BASE_URL || 'http://127.0.0.1:8000/api'}>
+<div class="help-chat" id="helpChat" data-api-base={import.meta.env.PUBLIC_API_BASE_URL || 'https://hilfe-ad-htn0.onrender.com/api'}>
 	<section class="help-chat-panel" id="helpChatPanel" aria-label="Chat de ayuda" hidden>
 		<header class="help-chat-header">
 			<div><strong>Ayuda Hilf'e</strong><span>Pregúntame lo que necesites</span></div>
@@ -171,7 +171,7 @@ const enProfesionales = rutaActual === '/profesionales' || rutaActual.startsWith
 			if (links) links.classList.remove('open');
 			if (actions) actions.classList.remove('open');
 		});
-		var apiAyuda = (helpRoot && helpRoot.dataset.apiBase || 'http://127.0.0.1:8000/api').replace(/\/+$/, '');
+		var apiAyuda = (helpRoot && helpRoot.dataset.apiBase || 'https://hilfe-ad-htn0.onrender.com/api').replace(/\/+$/, '');
 		var flujoReserva = null;
 		var busquedaProfesional = null;
 		var historialAyuda = [{ role: 'assistant', content: bienvenidaChatAyuda, reserva: false }];

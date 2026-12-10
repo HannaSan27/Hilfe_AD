@@ -279,7 +279,7 @@ import Skeleton from "../../components/ui/Skeleton.astro";
 
     async function cargarCitas() {
       try {
-        const respuesta = await fetch("http://127.0.0.1:8000/api/solicitudes", {
+        const respuesta = await fetch("https://hilfe-ad-htn0.onrender.com/api/solicitudes", {
           headers: { Authorization: "Bearer " + (localStorage.getItem("token") || "") }
         });
         const data = await respuesta.json().catch(() => ({}));

@@ -14,7 +14,7 @@ export const GET: APIRoute = async () => {
     console.error('Health check de MySQL en Astro falló:', error);
   }
 
-  const apiBase = (import.meta.env.PUBLIC_API_BASE_URL || 'http://127.0.0.1:8000/api').replace(/\/+$/, '');
+  const apiBase = (import.meta.env.PUBLIC_API_BASE_URL || 'https://hilfe-ad-htn0.onrender.com/api').replace(/\/+$/, '');
   try {
     const response = await fetch(`${apiBase}/health`, { signal: AbortSignal.timeout(4000), cache: 'no-store' });
     if (response.ok) {

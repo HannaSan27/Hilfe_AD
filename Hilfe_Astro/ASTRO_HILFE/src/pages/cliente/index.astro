@@ -667,7 +667,7 @@ import "../../components/styles/calificarcliente.css";
 
 <script is:inline>
   (() => {
-    const apiCliente = "http://127.0.0.1:8000";
+    const apiCliente = "https://hilfe-ad-htn0.onrender.com";
     const leerArreglo = (data) => Array.isArray(data) ? data : Array.isArray(data?.value) ? data.value : [];
     const norm = (s) => String(s || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").trim();
     const formatearFecha = (value) => {

@@ -89,7 +89,7 @@ const { active } = Astro.props;
       if (!token || Number(usuario?.rol) !== 1) return;
 
       try {
-        const res = await fetch('http://127.0.0.1:8000/api/admin/verificaciones?estado=pendiente', {
+        const res = await fetch('https://hilfe-ad-htn0.onrender.com/api/admin/verificaciones?estado=pendiente', {
           headers: { Authorization: `Bearer ${token}` },
         });
         if (!res.ok) return;
